@@ -203,15 +203,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2A1E10;overscroll-beh
 <svg style="position: absolute; left: 0; top: -2px" width="60" height="26" viewBox="0 0 60 26" aria-hidden="true"><path d="M5 24 L11 2 L26 16 Z" fill="{{d.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><path d="M34 16 L49 2 L55 24 Z" fill="{{d.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/></svg>
 </sc-if>
 <div style="position: absolute; left: 0; top: 8px; width: 60px; height: 52px; box-sizing: border-box; border-radius: 50%; background: {{d.c}}; border: 3px solid #2A1E10"></div>
-<div style="position: absolute; left: 19px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
-<div style="position: absolute; left: 35px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="14.5" cy="39" rx="4.6" ry="2.7" fill="#FF8FA8" opacity="0.7"/><ellipse cx="45.5" cy="39" rx="4.6" ry="2.7" fill="#FF8FA8" opacity="0.7"/><circle cx="21" cy="31" r="3.8" fill="#2A1E10"/><circle cx="39" cy="31" r="3.8" fill="#2A1E10"/><circle cx="22.3" cy="29.6" r="1.4" fill="#FFFFFF"/><circle cx="40.3" cy="29.6" r="1.4" fill="#FFFFFF"/></svg>
+<sc-if value="{{d.isBear}}" hint-placeholder-val="{{true}}">
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="30" cy="40.5" rx="8.5" ry="6.2" fill="#FFF6E8" stroke="#2A1E10" stroke-width="1.6"/><ellipse cx="30" cy="37.6" rx="3.2" ry="2.3" fill="#2A1E10"/><path d="M30 39.6 L30 41.2" stroke="#2A1E10" stroke-width="1.6"/><path d="M26.6 42 Q28.3 44.4 30 41.6 Q31.7 44.4 33.4 42" stroke="#2A1E10" stroke-width="1.7"/></svg>
+</sc-if>
+<sc-if value="{{d.isBunny}}" hint-placeholder-val="{{false}}">
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27.4 36.4 L32.6 36.4 L30 39.2 Z" fill="#FF7A9A" stroke="#2A1E10" stroke-width="1.3"/><path d="M30 39.2 L30 40.6" stroke="#2A1E10" stroke-width="1.6"/><path d="M26.2 41.2 Q28.1 44 30 40.6 Q31.9 44 33.8 41.2" stroke="#2A1E10" stroke-width="1.9"/><path d="M28.4 42.4 L28.4 45 Q30 45.8 31.6 45 L31.6 42.4" fill="#FFFFFF" stroke="#2A1E10" stroke-width="1.2"/><path d="M30 42.6 L30 45.3" stroke="#2A1E10" stroke-width="0.9"/></svg>
+</sc-if>
+<sc-if value="{{d.isCat}}" hint-placeholder-val="{{false}}">
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27.4 36.4 L32.6 36.4 L30 39.2 Z" fill="#FF7A9A" stroke="#2A1E10" stroke-width="1.3"/><path d="M30 39.2 L30 40.6" stroke="#2A1E10" stroke-width="1.6"/><path d="M26.2 41.2 Q28.1 44 30 40.6 Q31.9 44 33.8 41.2" stroke="#2A1E10" stroke-width="1.9"/><path d="M2.5 35.5 L12 37 M2.5 41 L12 39.6 M57.5 35.5 L48 37 M57.5 41 L48 39.6" stroke="#2A1E10" stroke-width="1.5"/></svg>
+</sc-if>
 <sc-if value="{{d.isChick}}" hint-placeholder-val="{{false}}">
 <div style="position: absolute; left: 24px; top: 36px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 9px solid #F08A24"></div>
 <div style="position: absolute; left: 26px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(-20deg)"></div>
 <div style="position: absolute; left: 31px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(20deg)"></div>
-</sc-if>
-<sc-if value="{{d.notChick}}" hint-placeholder-val="{{true}}">
-<div style="position: absolute; left: 25px; top: 38px; width: 10px; height: 5px; border-bottom: 3px solid #2A1E10; border-radius: 0 0 6px 6px; box-sizing: border-box"></div>
 </sc-if>
 </div>
 </div>
@@ -242,15 +247,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2A1E10;overscroll-beh
 <svg style="position: absolute; left: 0; top: -2px" width="60" height="26" viewBox="0 0 60 26" aria-hidden="true"><path d="M5 24 L11 2 L26 16 Z" fill="{{h.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><path d="M34 16 L49 2 L55 24 Z" fill="{{h.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/></svg>
 </sc-if>
 <div style="position: absolute; left: 0; top: 8px; width: 60px; height: 52px; box-sizing: border-box; border-radius: 50%; background: {{h.c}}; border: 3px solid #2A1E10"></div>
-<div style="position: absolute; left: 19px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
-<div style="position: absolute; left: 35px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="14.5" cy="39" rx="4.6" ry="2.7" fill="#FF8FA8" opacity="0.7"/><ellipse cx="45.5" cy="39" rx="4.6" ry="2.7" fill="#FF8FA8" opacity="0.7"/><circle cx="21" cy="31" r="3.8" fill="#2A1E10"/><circle cx="39" cy="31" r="3.8" fill="#2A1E10"/><circle cx="22.3" cy="29.6" r="1.4" fill="#FFFFFF"/><circle cx="40.3" cy="29.6" r="1.4" fill="#FFFFFF"/></svg>
+<sc-if value="{{h.isBear}}" hint-placeholder-val="{{true}}">
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="30" cy="40.5" rx="8.5" ry="6.2" fill="#FFF6E8" stroke="#2A1E10" stroke-width="1.6"/><ellipse cx="30" cy="37.6" rx="3.2" ry="2.3" fill="#2A1E10"/><path d="M30 39.6 L30 41.2" stroke="#2A1E10" stroke-width="1.6"/><path d="M26.6 42 Q28.3 44.4 30 41.6 Q31.7 44.4 33.4 42" stroke="#2A1E10" stroke-width="1.7"/></svg>
+</sc-if>
+<sc-if value="{{h.isBunny}}" hint-placeholder-val="{{false}}">
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27.4 36.4 L32.6 36.4 L30 39.2 Z" fill="#FF7A9A" stroke="#2A1E10" stroke-width="1.3"/><path d="M30 39.2 L30 40.6" stroke="#2A1E10" stroke-width="1.6"/><path d="M26.2 41.2 Q28.1 44 30 40.6 Q31.9 44 33.8 41.2" stroke="#2A1E10" stroke-width="1.9"/><path d="M28.4 42.4 L28.4 45 Q30 45.8 31.6 45 L31.6 42.4" fill="#FFFFFF" stroke="#2A1E10" stroke-width="1.2"/><path d="M30 42.6 L30 45.3" stroke="#2A1E10" stroke-width="0.9"/></svg>
+</sc-if>
+<sc-if value="{{h.isCat}}" hint-placeholder-val="{{false}}">
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27.4 36.4 L32.6 36.4 L30 39.2 Z" fill="#FF7A9A" stroke="#2A1E10" stroke-width="1.3"/><path d="M30 39.2 L30 40.6" stroke="#2A1E10" stroke-width="1.6"/><path d="M26.2 41.2 Q28.1 44 30 40.6 Q31.9 44 33.8 41.2" stroke="#2A1E10" stroke-width="1.9"/><path d="M2.5 35.5 L12 37 M2.5 41 L12 39.6 M57.5 35.5 L48 37 M57.5 41 L48 39.6" stroke="#2A1E10" stroke-width="1.5"/></svg>
+</sc-if>
 <sc-if value="{{h.isChick}}" hint-placeholder-val="{{false}}">
 <div style="position: absolute; left: 24px; top: 36px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 9px solid #F08A24"></div>
 <div style="position: absolute; left: 26px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(-20deg)"></div>
 <div style="position: absolute; left: 31px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(20deg)"></div>
-</sc-if>
-<sc-if value="{{h.notChick}}" hint-placeholder-val="{{true}}">
-<div style="position: absolute; left: 25px; top: 38px; width: 10px; height: 5px; border-bottom: 3px solid #2A1E10; border-radius: 0 0 6px 6px; box-sizing: border-box"></div>
 </sc-if>
 </div>
 </div>
@@ -286,15 +296,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2A1E10;overscroll-beh
 <svg style="position: absolute; left: 0; top: -2px" width="60" height="26" viewBox="0 0 60 26" aria-hidden="true"><path d="M5 24 L11 2 L26 16 Z" fill="{{sd.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><path d="M34 16 L49 2 L55 24 Z" fill="{{sd.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/></svg>
 </sc-if>
 <div style="position: absolute; left: 0; top: 8px; width: 60px; height: 52px; box-sizing: border-box; border-radius: 50%; background: {{sd.c}}; border: 3px solid #2A1E10"></div>
-<div style="position: absolute; left: 19px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
-<div style="position: absolute; left: 35px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="14.5" cy="39" rx="4.6" ry="2.7" fill="#FF8FA8" opacity="0.7"/><ellipse cx="45.5" cy="39" rx="4.6" ry="2.7" fill="#FF8FA8" opacity="0.7"/><circle cx="21" cy="31" r="3.8" fill="#2A1E10"/><circle cx="39" cy="31" r="3.8" fill="#2A1E10"/><circle cx="22.3" cy="29.6" r="1.4" fill="#FFFFFF"/><circle cx="40.3" cy="29.6" r="1.4" fill="#FFFFFF"/></svg>
+<sc-if value="{{sd.isBear}}" hint-placeholder-val="{{true}}">
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="30" cy="40.5" rx="8.5" ry="6.2" fill="#FFF6E8" stroke="#2A1E10" stroke-width="1.6"/><ellipse cx="30" cy="37.6" rx="3.2" ry="2.3" fill="#2A1E10"/><path d="M30 39.6 L30 41.2" stroke="#2A1E10" stroke-width="1.6"/><path d="M26.6 42 Q28.3 44.4 30 41.6 Q31.7 44.4 33.4 42" stroke="#2A1E10" stroke-width="1.7"/></svg>
+</sc-if>
+<sc-if value="{{sd.isBunny}}" hint-placeholder-val="{{false}}">
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27.4 36.4 L32.6 36.4 L30 39.2 Z" fill="#FF7A9A" stroke="#2A1E10" stroke-width="1.3"/><path d="M30 39.2 L30 40.6" stroke="#2A1E10" stroke-width="1.6"/><path d="M26.2 41.2 Q28.1 44 30 40.6 Q31.9 44 33.8 41.2" stroke="#2A1E10" stroke-width="1.9"/><path d="M28.4 42.4 L28.4 45 Q30 45.8 31.6 45 L31.6 42.4" fill="#FFFFFF" stroke="#2A1E10" stroke-width="1.2"/><path d="M30 42.6 L30 45.3" stroke="#2A1E10" stroke-width="0.9"/></svg>
+</sc-if>
+<sc-if value="{{sd.isCat}}" hint-placeholder-val="{{false}}">
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27.4 36.4 L32.6 36.4 L30 39.2 Z" fill="#FF7A9A" stroke="#2A1E10" stroke-width="1.3"/><path d="M30 39.2 L30 40.6" stroke="#2A1E10" stroke-width="1.6"/><path d="M26.2 41.2 Q28.1 44 30 40.6 Q31.9 44 33.8 41.2" stroke="#2A1E10" stroke-width="1.9"/><path d="M2.5 35.5 L12 37 M2.5 41 L12 39.6 M57.5 35.5 L48 37 M57.5 41 L48 39.6" stroke="#2A1E10" stroke-width="1.5"/></svg>
+</sc-if>
 <sc-if value="{{sd.isChick}}" hint-placeholder-val="{{false}}">
 <div style="position: absolute; left: 24px; top: 36px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 9px solid #F08A24"></div>
 <div style="position: absolute; left: 26px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(-20deg)"></div>
 <div style="position: absolute; left: 31px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(20deg)"></div>
-</sc-if>
-<sc-if value="{{sd.notChick}}" hint-placeholder-val="{{true}}">
-<div style="position: absolute; left: 25px; top: 38px; width: 10px; height: 5px; border-bottom: 3px solid #2A1E10; border-radius: 0 0 6px 6px; box-sizing: border-box"></div>
 </sc-if>
 </div>
 </button>
@@ -358,15 +373,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2A1E10;overscroll-beh
 <svg style="position: absolute; left: 0; top: -2px" width="60" height="26" viewBox="0 0 60 26" aria-hidden="true"><path d="M5 24 L11 2 L26 16 Z" fill="{{pz.doll.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><path d="M34 16 L49 2 L55 24 Z" fill="{{pz.doll.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/></svg>
 </sc-if>
 <div style="position: absolute; left: 0; top: 8px; width: 60px; height: 52px; box-sizing: border-box; border-radius: 50%; background: {{pz.doll.c}}; border: 3px solid #2A1E10"></div>
-<div style="position: absolute; left: 19px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
-<div style="position: absolute; left: 35px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="14.5" cy="39" rx="4.6" ry="2.7" fill="#FF8FA8" opacity="0.7"/><ellipse cx="45.5" cy="39" rx="4.6" ry="2.7" fill="#FF8FA8" opacity="0.7"/><circle cx="21" cy="31" r="3.8" fill="#2A1E10"/><circle cx="39" cy="31" r="3.8" fill="#2A1E10"/><circle cx="22.3" cy="29.6" r="1.4" fill="#FFFFFF"/><circle cx="40.3" cy="29.6" r="1.4" fill="#FFFFFF"/></svg>
+<sc-if value="{{pz.doll.isBear}}" hint-placeholder-val="{{true}}">
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="30" cy="40.5" rx="8.5" ry="6.2" fill="#FFF6E8" stroke="#2A1E10" stroke-width="1.6"/><ellipse cx="30" cy="37.6" rx="3.2" ry="2.3" fill="#2A1E10"/><path d="M30 39.6 L30 41.2" stroke="#2A1E10" stroke-width="1.6"/><path d="M26.6 42 Q28.3 44.4 30 41.6 Q31.7 44.4 33.4 42" stroke="#2A1E10" stroke-width="1.7"/></svg>
+</sc-if>
+<sc-if value="{{pz.doll.isBunny}}" hint-placeholder-val="{{false}}">
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27.4 36.4 L32.6 36.4 L30 39.2 Z" fill="#FF7A9A" stroke="#2A1E10" stroke-width="1.3"/><path d="M30 39.2 L30 40.6" stroke="#2A1E10" stroke-width="1.6"/><path d="M26.2 41.2 Q28.1 44 30 40.6 Q31.9 44 33.8 41.2" stroke="#2A1E10" stroke-width="1.9"/><path d="M28.4 42.4 L28.4 45 Q30 45.8 31.6 45 L31.6 42.4" fill="#FFFFFF" stroke="#2A1E10" stroke-width="1.2"/><path d="M30 42.6 L30 45.3" stroke="#2A1E10" stroke-width="0.9"/></svg>
+</sc-if>
+<sc-if value="{{pz.doll.isCat}}" hint-placeholder-val="{{false}}">
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27.4 36.4 L32.6 36.4 L30 39.2 Z" fill="#FF7A9A" stroke="#2A1E10" stroke-width="1.3"/><path d="M30 39.2 L30 40.6" stroke="#2A1E10" stroke-width="1.6"/><path d="M26.2 41.2 Q28.1 44 30 40.6 Q31.9 44 33.8 41.2" stroke="#2A1E10" stroke-width="1.9"/><path d="M2.5 35.5 L12 37 M2.5 41 L12 39.6 M57.5 35.5 L48 37 M57.5 41 L48 39.6" stroke="#2A1E10" stroke-width="1.5"/></svg>
+</sc-if>
 <sc-if value="{{pz.doll.isChick}}" hint-placeholder-val="{{false}}">
 <div style="position: absolute; left: 24px; top: 36px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 9px solid #F08A24"></div>
 <div style="position: absolute; left: 26px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(-20deg)"></div>
 <div style="position: absolute; left: 31px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(20deg)"></div>
-</sc-if>
-<sc-if value="{{pz.doll.notChick}}" hint-placeholder-val="{{true}}">
-<div style="position: absolute; left: 25px; top: 38px; width: 10px; height: 5px; border-bottom: 3px solid #2A1E10; border-radius: 0 0 6px 6px; box-sizing: border-box"></div>
 </sc-if>
 </div>
 </div>
@@ -421,15 +441,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2A1E10;overscroll-beh
 <svg style="position: absolute; left: 0; top: -2px" width="60" height="26" viewBox="0 0 60 26" aria-hidden="true"><path d="M5 24 L11 2 L26 16 Z" fill="{{rv.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><path d="M34 16 L49 2 L55 24 Z" fill="{{rv.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/></svg>
 </sc-if>
 <div style="position: absolute; left: 0; top: 8px; width: 60px; height: 52px; box-sizing: border-box; border-radius: 50%; background: {{rv.c}}; border: 3px solid #2A1E10"></div>
-<div style="position: absolute; left: 19px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
-<div style="position: absolute; left: 35px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="14.5" cy="39" rx="4.6" ry="2.7" fill="#FF8FA8" opacity="0.7"/><ellipse cx="45.5" cy="39" rx="4.6" ry="2.7" fill="#FF8FA8" opacity="0.7"/><circle cx="21" cy="31" r="3.8" fill="#2A1E10"/><circle cx="39" cy="31" r="3.8" fill="#2A1E10"/><circle cx="22.3" cy="29.6" r="1.4" fill="#FFFFFF"/><circle cx="40.3" cy="29.6" r="1.4" fill="#FFFFFF"/></svg>
+<sc-if value="{{rv.isBear}}" hint-placeholder-val="{{true}}">
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="30" cy="40.5" rx="8.5" ry="6.2" fill="#FFF6E8" stroke="#2A1E10" stroke-width="1.6"/><ellipse cx="30" cy="37.6" rx="3.2" ry="2.3" fill="#2A1E10"/><path d="M30 39.6 L30 41.2" stroke="#2A1E10" stroke-width="1.6"/><path d="M26.6 42 Q28.3 44.4 30 41.6 Q31.7 44.4 33.4 42" stroke="#2A1E10" stroke-width="1.7"/></svg>
+</sc-if>
+<sc-if value="{{rv.isBunny}}" hint-placeholder-val="{{false}}">
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27.4 36.4 L32.6 36.4 L30 39.2 Z" fill="#FF7A9A" stroke="#2A1E10" stroke-width="1.3"/><path d="M30 39.2 L30 40.6" stroke="#2A1E10" stroke-width="1.6"/><path d="M26.2 41.2 Q28.1 44 30 40.6 Q31.9 44 33.8 41.2" stroke="#2A1E10" stroke-width="1.9"/><path d="M28.4 42.4 L28.4 45 Q30 45.8 31.6 45 L31.6 42.4" fill="#FFFFFF" stroke="#2A1E10" stroke-width="1.2"/><path d="M30 42.6 L30 45.3" stroke="#2A1E10" stroke-width="0.9"/></svg>
+</sc-if>
+<sc-if value="{{rv.isCat}}" hint-placeholder-val="{{false}}">
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="60" height="60" viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27.4 36.4 L32.6 36.4 L30 39.2 Z" fill="#FF7A9A" stroke="#2A1E10" stroke-width="1.3"/><path d="M30 39.2 L30 40.6" stroke="#2A1E10" stroke-width="1.6"/><path d="M26.2 41.2 Q28.1 44 30 40.6 Q31.9 44 33.8 41.2" stroke="#2A1E10" stroke-width="1.9"/><path d="M2.5 35.5 L12 37 M2.5 41 L12 39.6 M57.5 35.5 L48 37 M57.5 41 L48 39.6" stroke="#2A1E10" stroke-width="1.5"/></svg>
+</sc-if>
 <sc-if value="{{rv.isChick}}" hint-placeholder-val="{{false}}">
 <div style="position: absolute; left: 24px; top: 36px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 9px solid #F08A24"></div>
 <div style="position: absolute; left: 26px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(-20deg)"></div>
 <div style="position: absolute; left: 31px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(20deg)"></div>
-</sc-if>
-<sc-if value="{{rv.notChick}}" hint-placeholder-val="{{true}}">
-<div style="position: absolute; left: 25px; top: 38px; width: 10px; height: 5px; border-bottom: 3px solid #2A1E10; border-radius: 0 0 6px 6px; box-sizing: border-box"></div>
 </sc-if>
 </div>
 </div>
@@ -982,14 +1007,23 @@ class Component extends DCLogic {
       if (this.state.phase !== 'idle') return;
       if (this.moveRaf) cancelAnimationFrame(this.moveRaf);
       this.moveDir = dir;
-      let last = performance.now(), acc = 0;
-      this.tone(330, 0, 0.06, 'square', 0.05);
+      let last = performance.now(), acc = 0.2;
+      /* 움직이는 동안 흐르는 신나는 멜로디 (멈춘 곳에서 이어짐) */
+      const N = { C4: 262, D4: 294, E4: 330, F4: 349, G4: 392, A4: 440, C5: 523, D5: 587, E5: 659, F5: 698, G5: 784, A5: 880, C6: 1047, C3: 131, F3: 175, G3: 196, A3: 220 };
+      const MEL = ['C5', 'E5', 'G5', 'E5', 'A5', 'G5', 'E5', 'G5', 'F5', 'A5', 'C6', 'A5', 'G5', 'E5', 'D5', 'E5', 'C5', 'E5', 'G5', 'C6', 'A5', 'G5', 'F5', 'A5', 'G5', 'E5', 'D5', 'F5', 'E5', 'D5', 'C5', '-'];
+      const BASS = ['C3', 'C3', 'F3', 'G3', 'A3', 'F3', 'G3', 'C3'];
+      const step = () => {
+        const i = this.melIdx = ((this.melIdx || 0) + 1) % MEL.length;
+        const m = MEL[i];
+        if (m !== '-') { this.tone(N[m], 0, 0.13, 'triangle', 0.09); this.tone(N[m] * 2, 0, 0.05, 'square', 0.012); }
+        if (i % 4 === 0) this.tone(N[BASS[(i / 4) % BASS.length]], 0, 0.2, 'square', 0.03);
+      };
       this.setState({ moving: true, miss: false, nudge: '', clawDur: 0 });
       const tick = () => {
         const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
         const nx = Math.max(-10, Math.min(298, this.state.clawX + dir * 84 * dt));
         acc += dt;
-        if (acc > 0.13) { acc = 0; this.tone(95, 0, 0.08, 'sawtooth', 0.03); }
+        if (acc > 0.14) { acc = 0; step(); }
         this.setState({ clawX: nx });
         this.moveRaf = requestAnimationFrame(tick);
       };
