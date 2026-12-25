@@ -42,7 +42,8 @@
     var kids = compileChildren(node);
     if (tag === 'sc-if') {
       var cond = node.getAttribute('value') || '';
-      return function (scope) { return attrValue(cond, scope) ? kids(scope) : []; };
+      /* 항상 한 덩어리로 돌려줘야 뒤에 오는 형제 요소의 자리가 밀리지 않음 */
+      return function (scope) { return [h(P.Fragment, null, attrValue(cond, scope) ? kids(scope) : null)]; };
     }
     if (tag === 'sc-for') {
       var listExpr = node.getAttribute('list') || '', as = node.getAttribute('as') || 'item';
@@ -51,10 +52,10 @@
         var out = [];
         for (var i = 0; i < list.length; i++) {
           var sc = Object.create(scope); sc[as] = list[i];
-          var vs = kids(sc);
-          for (var j = 0; j < vs.length; j++) out.push(vs[j]);
+          var it = list[i], key = (it && typeof it === 'object' && (it.id != null ? it.id : it.key)) ;
+          out.push(h(P.Fragment, { key: key != null ? 'k' + key : 'i' + i }, kids(sc)));
         }
-        return out;
+        return [h(P.Fragment, null, out)];
       };
     }
     var attrs = [];
@@ -102,6 +103,7 @@
       }
     };
     inst.__host = host;
+    window.__board = inst;
     host.draw();
     if (inst.componentDidMount) inst.componentDidMount();
     window.addEventListener('pagehide', function () { if (inst.componentWillUnmount) inst.componentWillUnmount(); });
