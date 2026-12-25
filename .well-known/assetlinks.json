@@ -3,6 +3,6 @@
   "target": {
     "namespace": "android_app",
     "package_name": "com.johnnypark.rewardgacha",
-    "sha256_cert_fingerprints": ["4D:17:6C:69:0F:E8:05:EE:74:A4:3F:D2:0A:B0:36:88:E6:B3:4C:D3:C4:86:30:23:D4:78:9B:C1:97:A6:2A:E8"]
+    "sha256_cert_fingerprints": ["4D:17:6C:69:0F:E8:05:EE:74:A4:3F:D2:0A:B0:36:88:E6:B3:4C:D3:C4:86:30:23:D4:78:9B:C1:97:A6:2A:E8", "39:97:59:83:FA:BD:17:6B:7F:D2:92:ED:1E:31:BE:C3:CC:6B:D2:8C:C6:21:75:F9:ED:EE:6A:6A:2F:0A:80:FE"]
   }
 }]
