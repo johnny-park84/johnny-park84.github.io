@@ -42,6 +42,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2A1E10;overscroll-beh
 </style>
 <script src="preact.min.js"></script>
 <script src="runtime.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});</script>
 </head>
 <body>
 <div id="stage"></div>
