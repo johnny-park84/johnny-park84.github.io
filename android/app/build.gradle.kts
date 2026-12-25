@@ -4,12 +4,12 @@ plugins {
 
 android {
     namespace = "com.johnnypark.rewardgacha"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.johnnypark.rewardgacha"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         // GitHub 빌드 번호 = 앱 버전
         val buildNo = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionCode = buildNo
