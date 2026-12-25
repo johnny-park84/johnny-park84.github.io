@@ -272,6 +272,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2A1E10;overscroll-beh
 </template>
 <script>
 
+/* 소리: 기기는 손가락으로 처음 누를 때 소리를 켜 줘야 해서, 첫 터치에 소리 장치를 깨워 둠 */
+if (!window.__rewardAudio) {
+  window.__rewardAudio = function () {
+    try { if (!window.__rewardAC) window.__rewardAC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+    return window.__rewardAC;
+  };
+  const wake = function () {
+    const ac = window.__rewardAudio(); if (!ac) return;
+    if (ac.state !== 'running') { try { ac.resume(); } catch (e) {} }
+    try { const b = ac.createBuffer(1, 1, 22050); const src = ac.createBufferSource(); src.buffer = b; src.connect(ac.destination); src.start(0); } catch (e) {}
+  };
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (ev) { window.addEventListener(ev, wake, { capture: true, passive: true }); });
+}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -299,7 +312,9 @@ class Component extends DCLogic {
   tone(freq, start, dur, type, vol) {
     if (!this.state.sound) return;
     try {
-      this.ac = this.ac || new (window.AudioContext || window.webkitAudioContext)();
+      this.ac = window.__rewardAudio();
+      if (!this.ac) return;
+      if (this.ac.state !== 'running') { try { this.ac.resume(); } catch (e) {} }
       const t = this.ac.currentTime + start;
       const o = this.ac.createOscillator(), g = this.ac.createGain();
       o.type = type || 'sine';
