@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#FFF3D6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>밤 숲 보물찾기</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2A1E10}
+button{font-family:inherit;cursor:pointer}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes fly1{0%{transform:translate(0,0)}25%{transform:translate(40px,-30px)}50%{transform:translate(80px,10px)}75%{transform:translate(30px,40px)}100%{transform:translate(0,0)}}
+@keyframes fly2{0%{transform:translate(0,0)}25%{transform:translate(-50px,20px)}50%{transform:translate(-20px,-40px)}75%{transform:translate(30px,-10px)}100%{transform:translate(0,0)}}
+@keyframes blink{0%,100%{opacity:.15}40%{opacity:1}60%{opacity:1}}
+@keyframes flicker{0%,100%{transform:scale(1) translateY(0)}30%{transform:scale(1.08,.94) translateY(2px)}60%{transform:scale(.94,1.08) translateY(-3px)}}
+@keyframes peek{0%{transform:translateY(40px) scale(.3);opacity:0}60%{transform:translateY(-12px) scale(1.12);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes glowPulse{0%,100%{filter:drop-shadow(0 0 6px rgba(255,214,90,.6))}50%{filter:drop-shadow(0 0 22px rgba(255,214,90,1))}}
+@keyframes sparkle{0%{transform:scale(.2) rotate(0);opacity:0}50%{transform:scale(1.2) rotate(45deg);opacity:1}100%{transform:scale(.2) rotate(90deg);opacity:0}}
+@keyframes flyToBar{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(.25);opacity:0}}
+@keyframes bubbleIn{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes rise{0%{transform:translateY(30px) scale(.4);opacity:0}60%{transform:translateY(-14px) scale(1.1);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes meteor{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(420px,140px);opacity:0}}
+@keyframes runOff{0%{transform:translate(0,0)}100%{transform:translate(var(--rx),var(--ry)) scale(.5);opacity:0}}
+@keyframes bump{0%,100%{transform:scale(1)}40%{transform:scale(1.35)}}
+</style>
+
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#2A1E10;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+#stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;overflow:hidden}
+</style>
+<script src="preact.min.js"></script>
+<script src="runtime.js"></script>
+</head>
+<body>
+<div id="stage"></div>
+<template id="tpl">
+
+<div ref="{{rootRef}}" onPointerDown="{{pMove}}" onPointerMove="{{pMove}}" style="width: 1280px; height: 800px; box-sizing: border-box; position: relative; overflow: hidden; background: #0E1A3A; font-family: 'Gowun Dodum', sans-serif; color: #2A1E10; touch-action: none; user-select: none; -webkit-user-select: none">
+
+<!-- 숲 그림 -->
+<svg style="position: absolute; left: 0; top: 0; z-index: 1" width="1280" height="800" viewBox="0 0 1280 800" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1532"/><stop offset="1" stop-color="#2A3F73"/></linearGradient>
+<linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E6B3A"/><stop offset="1" stop-color="#2B4B28"/></linearGradient>
+</defs>
+<rect width="1280" height="800" fill="url(#sky)"/>
+<circle cx="1090" cy="140" r="46" fill="#FFF3C4"/><circle cx="1110" cy="128" r="40" fill="#22366A"/>
+<path d="M0 470 Q160 360 330 440 T680 420 T1000 400 T1280 430 V600 H0Z" fill="#1F3460"/>
+<g fill="#24503A">
+<path d="M40 560 L110 330 L180 560Z"/><path d="M860 540 L930 300 L1000 540Z"/><path d="M1000 540 L1060 350 L1120 540Z"/><path d="M180 540 L230 380 L280 540Z"/>
+</g>
+<path d="M0 540 Q300 500 640 530 T1280 520 V800 H0Z" fill="url(#ground)"/>
+</svg>
+
+<!-- 캠핑장 물건 (판마다 자리가 바뀜) -->
+<sc-for list="{{objs}}" as="o" hint-placeholder-count="6">
+<div style="position: absolute; left: {{o.x}}px; top: {{o.y}}px; z-index: 2">
+<sc-if value="{{o.is_tree}}" hint-placeholder-val="{{false}}"><svg width="220" height="500" viewBox="0 0 220 500" style="overflow: visible; display: block" aria-hidden="true"><rect x="78" y="240" width="64" height="260" rx="10" fill="#7A4E2D"/><path d="M10 270 Q110 60 210 270 Q110 240 10 270Z" fill="#2F6B45"/><path d="M0 200 Q110 0 220 200 Q110 170 0 200Z" fill="#3A7D50"/><ellipse cx="110" cy="340" rx="20" ry="26" fill="#3A2414"/></svg></sc-if>
+<sc-if value="{{o.is_tent}}" hint-placeholder-val="{{false}}"><svg width="280" height="240" viewBox="0 0 280 240" style="overflow: visible; display: block" aria-hidden="true"><path d="M0 240 L140 20 L280 240Z" fill="#F08A24"/><path d="M140 20 L280 240 L220 240Z" fill="#C96A12"/><path d="M100 240 L140 110 L180 240Z" fill="#7A3E08"/><path d="M140 20 L140 0" stroke="#5A3A1A" stroke-width="5"/><circle cx="60" cy="110" r="11" fill="#FFD66B"/><path d="M60 92 L60 99" stroke="#5A3A1A" stroke-width="3"/></svg></sc-if>
+<sc-if value="{{o.is_pack}}" hint-placeholder-val="{{false}}"><svg width="80" height="120" viewBox="0 0 80 120" style="overflow: visible; display: block" aria-hidden="true"><rect x="5" y="30" width="70" height="86" rx="20" fill="#3D7BD9"/><rect x="18" y="65" width="44" height="30" rx="8" fill="#2C5FB0"/><path d="M22 35 Q40 5 58 35" stroke="#2C5FB0" stroke-width="7" fill="none"/></svg></sc-if>
+<sc-if value="{{o.is_cooler}}" hint-placeholder-val="{{false}}"><svg width="120" height="92" viewBox="0 0 120 92" style="overflow: visible; display: block" aria-hidden="true"><rect x="5" y="15" width="110" height="74" rx="10" fill="#E5484D"/><rect x="5" y="15" width="110" height="22" rx="8" fill="#FFFFFF"/><rect x="43" y="5" width="34" height="12" rx="5" fill="#FFFFFF"/></svg></sc-if>
+<sc-if value="{{o.is_rock}}" hint-placeholder-val="{{false}}"><svg width="145" height="68" viewBox="0 0 145 68" style="overflow: visible; display: block" aria-hidden="true"><path d="M5 65 Q15 5 75 5 Q135 7 140 65Z" fill="#8A93A6"/><path d="M45 25 Q75 15 105 29" stroke="#6B7386" stroke-width="4" fill="none"/></svg></sc-if>
+<sc-if value="{{o.is_log}}" hint-placeholder-val="{{false}}"><svg width="218" height="58" viewBox="0 0 218 58" style="overflow: visible; display: block" aria-hidden="true"><rect x="5" y="7" width="190" height="46" rx="23" fill="#8B5A33"/><ellipse cx="195" cy="30" rx="18" ry="23" fill="#C89A6A"/><ellipse cx="195" cy="30" rx="8" ry="11" fill="none" stroke="#8B5A33" stroke-width="3"/></svg></sc-if>
+<sc-if value="{{o.is_stump}}" hint-placeholder-val="{{false}}"><svg width="110" height="78" viewBox="0 0 110 78" style="overflow: visible; display: block" aria-hidden="true"><path d="M5 75 L15 15 L95 15 L105 75Z" fill="#8B5A33"/><ellipse cx="55" cy="15" rx="40" ry="12" fill="#C89A6A"/></svg></sc-if>
+<sc-if value="{{o.is_bushBig}}" hint-placeholder-val="{{false}}"><svg width="190" height="115" viewBox="0 0 190 115" style="overflow: visible; display: block" aria-hidden="true"><g fill="#3F8A4C"><circle cx="45" cy="65" r="40"/><circle cx="95" cy="55" r="48"/><circle cx="145" cy="73" r="36"/></g></svg></sc-if>
+<sc-if value="{{o.is_bushMid}}" hint-placeholder-val="{{false}}"><svg width="140" height="85" viewBox="0 0 140 85" style="overflow: visible; display: block" aria-hidden="true"><g fill="#4C9A58"><circle cx="35" cy="50" r="30"/><circle cx="70" cy="40" r="36"/><circle cx="105" cy="55" r="26"/></g></svg></sc-if>
+<sc-if value="{{o.is_bushSmall}}" hint-placeholder-val="{{false}}"><svg width="155" height="95" viewBox="0 0 155 95" style="overflow: visible; display: block" aria-hidden="true"><g fill="#3F8A4C"><circle cx="40" cy="55" r="34"/><circle cx="80" cy="45" r="40"/><circle cx="120" cy="63" r="30"/></g></svg></sc-if>
+<sc-if value="{{o.is_fire}}" hint-placeholder-val="{{false}}"><svg width="160" height="72" viewBox="0 0 160 72" style="overflow: visible; display: block" aria-hidden="true"><path d="M25 45 L135 15 M25 15 L135 45" stroke="#6B3E1E" stroke-width="16" stroke-linecap="round"/><g fill="#9AA3B2"><circle cx="15" cy="50" r="12"/><circle cx="145" cy="50" r="12"/><circle cx="80" cy="59" r="12"/></g></svg></sc-if>
+</div>
+</sc-for>
+<sc-for list="{{tufts}}" as="tf" hint-placeholder-count="4">
+<svg style="position: absolute; left: {{tf.x}}px; top: {{tf.y}}px; z-index: 2" width="60" height="40" viewBox="0 0 60 40" aria-hidden="true"><path d="M4 38 Q10 8 18 36 Q26 4 34 36 Q42 10 48 36 Q54 18 58 38Z" fill="#4F9A4A"/></svg>
+</sc-for>
+
+<!-- 모닥불 불꽃 (항상 보임) -->
+<div style="position: absolute; left: {{flameX}}px; top: {{flameY}}px; width: 70px; height: 80px; z-index: 8; transform-origin: 50% 100%; animation: flicker 0.6s ease-in-out infinite">
+<svg width="70" height="80" viewBox="0 0 70 80" aria-hidden="true"><path d="M35 2 C50 24 64 36 60 56 C57 72 46 78 35 78 C24 78 13 72 10 56 C6 36 20 24 35 2Z" fill="#FF8A3D"/><path d="M35 26 C44 40 50 48 47 60 C45 70 40 74 35 74 C30 74 25 70 23 60 C20 48 26 40 35 26Z" fill="#FFD66B"/></svg>
+</div>
+
+<!-- 어둠 (손전등 구멍) -->
+<svg style="position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none" width="1280" height="800" viewBox="0 0 1280 800" aria-hidden="true">
+<defs>
+<radialGradient id="hole"><stop offset="0" stop-color="#000"/><stop offset="0.62" stop-color="#000"/><stop offset="1" stop-color="#FFF"/></radialGradient>
+<radialGradient id="soft"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#FFF"/></radialGradient>
+<mask id="dark" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="800">
+<rect width="1280" height="800" fill="#FFF"/>
+<circle ref="{{lightRef}}" cx="{{lx}}" cy="{{ly}}" r="140" fill="url(#hole)" style="mix-blend-mode: multiply"/>
+<circle cx="{{fireLX}}" cy="{{fireLY}}" r="120" fill="url(#soft)" style="mix-blend-mode: multiply"/>
+<circle cx="{{lampX}}" cy="{{lampY}}" r="60" fill="url(#soft)" style="mix-blend-mode: multiply"/>
+<circle cx="1090" cy="140" r="90" fill="url(#soft)" style="mix-blend-mode: multiply"/>
+</mask>
+</defs>
+<rect width="1280" height="800" fill="#050A1E" opacity="{{darkOp}}" mask="url(#dark)" style="transition: opacity 0.35s"/>
+</svg>
+
+<!-- 별, 반딧불이 -->
+<div style="position: absolute; inset: 0; z-index: 7; pointer-events: none">
+<sc-for list="{{stars}}" as="st" hint-placeholder-count="6">
+<div style="position: absolute; left: {{st.x}}px; top: {{st.y}}px; width: {{st.s}}px; height: {{st.s}}px; border-radius: 50%; background: #FFFFFF; animation: twinkle {{st.d}}s ease-in-out {{st.delay}}s infinite"></div>
+</sc-for>
+<sc-for list="{{flies}}" as="fl" hint-placeholder-count="4">
+<div style="position: absolute; left: {{fl.x}}px; top: {{fl.y}}px; animation: {{fl.path}} {{fl.d}}s ease-in-out infinite">
+<div style="width: 8px; height: 8px; border-radius: 50%; background: #E9FF7A; box-shadow: 0 0 12px 4px rgba(233,255,122,.7); animation: blink {{fl.b}}s ease-in-out infinite"></div>
+</div>
+</sc-for>
+</div>
+
+<!-- 별똥별 -->
+<sc-if value="{{meteor}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: {{meteorX}}px; top: 110px; z-index: 8; pointer-events: none; animation: meteor 1s ease-out forwards">
+<div style="width: 160px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, rgba(255,255,255,0), #FFFFFF); transform: rotate(18deg); box-shadow: 0 0 10px 3px rgba(255,255,255,.7)"></div>
+</div>
+</sc-if>
+<!-- 다람쥐 장난 -->
+<sc-if value="{{hasThief}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: {{thief.x}}px; top: {{thief.y}}px; z-index: 11; pointer-events: none; animation: peek 0.4s ease-out">
+<div style="animation: runOff 1.6s ease-in 0.9s forwards; --rx: {{thief.rx}}px; --ry: {{thief.ry}}px; display: flex; align-items: flex-end">
+<svg width="70" height="58" viewBox="0 0 100 82" aria-hidden="true"><path d="M8 34 Q8 6 50 6 Q92 6 92 34Z" fill="#B5702F" stroke="#2A1E10" stroke-width="5" stroke-linejoin="round"/><rect x="8" y="34" width="84" height="44" rx="4" fill="#9A5A22" stroke="#2A1E10" stroke-width="5"/><rect x="42" y="6" width="16" height="72" fill="#FFC93C" stroke="#2A1E10" stroke-width="4"/></svg>
+<svg width="80" height="72" viewBox="0 0 96 86" aria-hidden="true"><path d="M62 80 Q96 70 90 36 Q86 10 66 16 Q80 30 70 50 Q62 64 62 80Z" fill="#C9772F" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/><ellipse cx="40" cy="60" rx="24" ry="22" fill="#D98A3E" stroke="#2A1E10" stroke-width="4"/><circle cx="38" cy="30" r="20" fill="#D98A3E" stroke="#2A1E10" stroke-width="4"/><path d="M24 16 L22 4 L32 12Z M48 14 L54 3 L56 16Z" fill="#D98A3E" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><circle cx="31" cy="29" r="3.5" fill="#2A1E10"/><circle cx="45" cy="29" r="3.5" fill="#2A1E10"/><ellipse cx="38" cy="38" rx="4" ry="3" fill="#2A1E10"/></svg>
+</div>
+</div>
+</sc-if>
+<!-- 반짝이 (보물 근처) -->
+<sc-for list="{{glints}}" as="g" hint-placeholder-count="0">
+<div style="position: absolute; left: {{g.x}}px; top: {{g.y}}px; z-index: 9; pointer-events: none; animation: sparkle 0.7s ease-in-out infinite">
+<svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.5 8.5L23 12l-8.5 2.5L12 23l-2.5-8.5L1 12l8.5-2.5z" fill="#FFF1A8"/></svg>
+</div>
+</sc-for>
+
+<!-- 찾은 것들 -->
+<sc-for list="{{found}}" as="f" hint-placeholder-count="2">
+<div onPointerDown="{{f.tap}}" style="position: absolute; left: {{f.x}}px; top: {{f.y}}px; width: 110px; height: 100px; z-index: 10; display: flex; align-items: flex-end; justify-content: center; animation: peek 0.6s ease-out; cursor: {{f.cursor}}; --tx: {{f.tx}}px; --ty: {{f.ty}}px">
+<div style="animation: {{f.anim}}; display: flex; align-items: flex-end; justify-content: center">
+<sc-if value="{{f.isOpen}}" hint-placeholder-val="{{false}}">
+<div style="position: relative; width: 100px; height: 82px">
+<svg width="100" height="82" viewBox="0 0 100 82" style="overflow: visible; display: block" aria-hidden="true"><path d="M10 36 L2 6 Q50 -8 98 6 L90 36Z" fill="#7A4518" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/><path d="M42 36 L40 2 L60 2 L58 36Z" fill="#E0A82A" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><ellipse cx="50" cy="36" rx="40" ry="6" fill="#3A2414"/><ellipse cx="50" cy="34" rx="26" ry="8" fill="#FFE27A" opacity="0.85"/><rect x="8" y="36" width="84" height="42" rx="4" fill="#9A5A22" stroke="#2A1E10" stroke-width="4"/><rect x="42" y="36" width="16" height="42" fill="#FFC93C" stroke="#2A1E10" stroke-width="3"/></svg>
+<sc-if value="{{f.openGift}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); z-index: 3; animation: rise 0.5s ease-out; display: flex; flex-direction: column; align-items: center; gap: 6px; background: #FFFFFF; border: 4px solid #2A1E10; border-radius: 22px; padding: 12px 16px; box-shadow: 0 0 30px 10px rgba(255,214,90,.8); white-space: nowrap">
+<div style="width: 70px; height: 70px; border-radius: 50%; border: 4px solid #2A1E10; background: #FFE08A; display: flex; align-items: center; justify-content: center"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{f.openIcon}}"/></svg></div>
+<span style="font-size: 14px; font-weight: 700; color: #FFFFFF; background: {{f.openTagBg}}; border-radius: 10px; padding: 2px 10px">{{f.openTag}}</span>
+<span style="font-family: 'Jua', sans-serif; font-size: 24px">{{f.openName}}</span>
+</div>
+</sc-if>
+<sc-if value="{{f.openEmpty}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); animation: rise 0.4s ease-out; display: flex; align-items: center; gap: 6px; background: #FFFFFF; border: 3px solid #2A1E10; border-radius: 18px; padding: 6px 14px; font-family: 'Jua', sans-serif; font-size: 20px; white-space: nowrap"><svg width="26" height="26" viewBox="0 0 24 24" fill="#7CC46A" stroke="#2A1E10" stroke-width="1.6" aria-hidden="true"><path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15zM5 19l8-8"/></svg>텅!</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{f.isClosedChest}}" hint-placeholder-val="{{true}}">
+<svg width="100" height="82" viewBox="0 0 100 82" aria-hidden="true"><path d="M8 34 Q8 6 50 6 Q92 6 92 34Z" fill="#B5702F" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/><rect x="8" y="34" width="84" height="44" rx="4" fill="#9A5A22" stroke="#2A1E10" stroke-width="4"/><rect x="42" y="6" width="16" height="72" fill="#FFC93C" stroke="#2A1E10" stroke-width="3"/><rect x="40" y="38" width="20" height="18" rx="3" fill="#FFE27A" stroke="#2A1E10" stroke-width="3"/><circle cx="50" cy="47" r="3" fill="#2A1E10"/></svg>
+</sc-if>
+<sc-if value="{{f.isOwl}}" hint-placeholder-val="{{false}}">
+<svg width="84" height="90" viewBox="0 0 84 90" aria-hidden="true"><path d="M14 22 L22 4 L32 18 L52 18 L62 4 L70 22 Q80 50 70 76 Q60 88 42 88 Q24 88 14 76 Q4 50 14 22Z" fill="#9C6B43" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/><ellipse cx="42" cy="64" rx="18" ry="18" fill="#E8C9A0"/><circle cx="29" cy="36" r="13" fill="#FFFFFF" stroke="#2A1E10" stroke-width="3"/><circle cx="55" cy="36" r="13" fill="#FFFFFF" stroke="#2A1E10" stroke-width="3"/><circle cx="31" cy="37" r="6" fill="#2A1E10"/><circle cx="53" cy="37" r="6" fill="#2A1E10"/><path d="M38 46 L42 54 L46 46Z" fill="#F0A020" stroke="#2A1E10" stroke-width="2" stroke-linejoin="round"/></svg>
+</sc-if>
+<sc-if value="{{f.isSquirrel}}" hint-placeholder-val="{{false}}">
+<svg width="96" height="86" viewBox="0 0 96 86" aria-hidden="true"><path d="M62 80 Q96 70 90 36 Q86 10 66 16 Q80 30 70 50 Q62 64 62 80Z" fill="#C9772F" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/><ellipse cx="40" cy="60" rx="24" ry="22" fill="#D98A3E" stroke="#2A1E10" stroke-width="4"/><circle cx="38" cy="30" r="20" fill="#D98A3E" stroke="#2A1E10" stroke-width="4"/><path d="M24 16 L22 4 L32 12Z M48 14 L54 3 L56 16Z" fill="#D98A3E" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><circle cx="31" cy="29" r="3.5" fill="#2A1E10"/><circle cx="45" cy="29" r="3.5" fill="#2A1E10"/><ellipse cx="38" cy="38" rx="4" ry="3" fill="#2A1E10"/><ellipse cx="40" cy="64" rx="12" ry="12" fill="#F3D3A6"/></svg>
+</sc-if>
+<sc-if value="{{f.isRabbit}}" hint-placeholder-val="{{false}}">
+<svg width="80" height="96" viewBox="0 0 80 96" aria-hidden="true"><ellipse cx="28" cy="22" rx="9" ry="22" fill="#FFFFFF" stroke="#2A1E10" stroke-width="4"/><ellipse cx="52" cy="22" rx="9" ry="22" fill="#FFFFFF" stroke="#2A1E10" stroke-width="4"/><ellipse cx="28" cy="24" rx="4" ry="14" fill="#FFB4C2"/><ellipse cx="52" cy="24" rx="4" ry="14" fill="#FFB4C2"/><ellipse cx="40" cy="64" rx="30" ry="28" fill="#FFFFFF" stroke="#2A1E10" stroke-width="4"/><circle cx="30" cy="58" r="4" fill="#2A1E10"/><circle cx="50" cy="58" r="4" fill="#2A1E10"/><path d="M36 68 Q40 72 44 68" stroke="#2A1E10" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="24" cy="68" r="5" fill="#FFB4C2"/><circle cx="56" cy="68" r="5" fill="#FFB4C2"/></svg>
+</sc-if>
+<sc-if value="{{f.isHedgehog}}" hint-placeholder-val="{{false}}">
+<svg width="100" height="70" viewBox="0 0 100 70" aria-hidden="true"><path d="M10 62 L14 40 L6 34 L20 28 L18 14 L32 20 L38 6 L48 18 L60 6 L64 20 L78 14 L76 30 L92 34 L80 42 L86 62Z" fill="#7A5A3A" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/><path d="M60 62 Q60 36 80 36 Q96 40 96 56 Q96 64 88 64Z" fill="#F0D2A8" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/><circle cx="80" cy="47" r="3.5" fill="#2A1E10"/><circle cx="95" cy="55" r="4" fill="#2A1E10"/></svg>
+</sc-if>
+<sc-if value="{{f.isFrog}}" hint-placeholder-val="{{false}}">
+<svg width="96" height="72" viewBox="0 0 96 72" aria-hidden="true"><circle cx="28" cy="20" r="15" fill="#6CC46A" stroke="#2A1E10" stroke-width="4"/><circle cx="68" cy="20" r="15" fill="#6CC46A" stroke="#2A1E10" stroke-width="4"/><ellipse cx="48" cy="48" rx="40" ry="22" fill="#6CC46A" stroke="#2A1E10" stroke-width="4"/><circle cx="28" cy="19" r="7" fill="#FFFFFF"/><circle cx="68" cy="19" r="7" fill="#FFFFFF"/><circle cx="29" cy="20" r="4" fill="#2A1E10"/><circle cx="67" cy="20" r="4" fill="#2A1E10"/><path d="M30 50 Q48 62 66 50" stroke="#2A1E10" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+</sc-if>
+<sc-if value="{{f.isRaccoon}}" hint-placeholder-val="{{false}}">
+<svg width="96" height="84" viewBox="0 0 96 84" aria-hidden="true"><path d="M16 24 L20 4 L36 16Z M80 24 L76 4 L60 16Z" fill="#8A8F99" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/><ellipse cx="48" cy="48" rx="38" ry="32" fill="#9DA3AE" stroke="#2A1E10" stroke-width="4"/><path d="M14 44 Q30 30 44 44 Q30 54 14 44Z M82 44 Q66 30 52 44 Q66 54 82 44Z" fill="#3A3F4A"/><circle cx="32" cy="43" r="4" fill="#FFFFFF"/><circle cx="64" cy="43" r="4" fill="#FFFFFF"/><ellipse cx="48" cy="64" rx="16" ry="11" fill="#F2F2F2"/><ellipse cx="48" cy="59" rx="5" ry="4" fill="#2A1E10"/></svg>
+</sc-if>
+</div>
+</div>
+</sc-for>
+
+<!-- 동물 말풍선 힌트 -->
+<sc-if value="{{hasHint}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: {{hint.x}}px; top: {{hint.y}}px; z-index: 12; pointer-events: none; transform-origin: 50% 100%; animation: bubbleIn 0.3s ease-out">
+<div style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 4px solid #2A1E10; border-radius: 22px; padding: 10px 16px; font-family: 'Jua', sans-serif; font-size: 22px; white-space: nowrap">
+{{hint.text}}
+<svg width="34" height="34" viewBox="0 0 24 24" style="transform: rotate({{hint.deg}}deg)" aria-hidden="true"><path d="M3 12h14M12 6l6 6-6 6" fill="none" stroke="#E5484D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+</div>
+</sc-if>
+
+<!-- 위쪽 막대 -->
+<div style="position: absolute; left: 0; top: 0; right: 0; height: 84px; display: flex; justify-content: space-between; align-items: center; padding: 0 28px; box-sizing: border-box; z-index: 20">
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="width: 50px; height: 50px; border-radius: 50%; border: 4px solid #2A1E10; box-sizing: border-box; background: #FFC93C; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2A1E10" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6v6l-1 2h-4L9 8z"/><path d="M10 10h4v11a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1z"/><path d="M12 13v3"/></svg></div>
+<span style="font-family: 'Jua', sans-serif; font-size: 32px; color: #FFFFFF">밤 숲 보물찾기</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.95); border: 3px solid #2A1E10; border-radius: 28px; padding: 8px 18px; animation: {{barAnim}}">
+<span style="font-size: 18px; font-weight: 700">찾은 선물</span>
+<sc-for list="{{ticketDots}}" as="td" hint-placeholder-count="3">
+<svg width="34" height="26" viewBox="0 0 30 22" aria-hidden="true"><path d="M2 2h26v6a3 3 0 0 0 0 6v6H2v-6a3 3 0 0 0 0-6z" fill="{{td.fill}}" stroke="#2A1E10" stroke-width="2" stroke-linejoin="round"/></svg>
+</sc-for>
+<span style="width: 2px; height: 28px; background: #2A1E10; opacity: 0.25"></span>
+<svg width="34" height="28" viewBox="0 0 100 82" aria-hidden="true"><path d="M8 34 Q8 6 50 6 Q92 6 92 34Z" fill="#B5702F" stroke="#2A1E10" stroke-width="6" stroke-linejoin="round"/><rect x="8" y="34" width="84" height="44" rx="4" fill="#9A5A22" stroke="#2A1E10" stroke-width="6"/><rect x="42" y="6" width="16" height="72" fill="#FFC93C" stroke="#2A1E10" stroke-width="4"/></svg>
+<span style="font-family: 'Jua', sans-serif; font-size: 24px">{{chestCount}}</span>
+</div>
+<div style="display: flex; gap: 10px">
+<button onClick="{{toggleSound}}" onPointerDown="{{stop}}" style="height: 50px; padding: 0 18px; border-radius: 25px; border: 3px solid #2A1E10; background: #FFFFFF; font-size: 17px; font-weight: 700; color: #2A1E10">{{soundLabel}}</button>
+<sc-if value="{{navFree}}" hint-placeholder-val="{{true}}"><sc-if value="{{demo}}" hint-placeholder-val="{{true}}"><button onClick="{{restart}}" onPointerDown="{{stop}}" style="height: 50px; padding: 0 18px; border-radius: 25px; border: 3px solid #2A1E10; background: #FFFFFF; font-size: 17px; font-weight: 700; color: #2A1E10">새 숲</button></sc-if>
+<a href="index.html" style="height: 50px; padding: 0 18px; border-radius: 25px; border: 3px solid #2A1E10; background: #FFFFFF; font-size: 17px; font-weight: 700; display: flex; align-items: center; text-decoration: none; box-sizing: border-box">처음으로</a></sc-if>
+
+</div>
+</div>
+
+<!-- 아래 안내 -->
+<sc-if value="{{isPlay}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 20; pointer-events: none; background: rgba(255,255,255,0.95); border: 4px solid #2A1E10; border-radius: 30px; padding: 12px 28px; font-family: 'Jua', sans-serif; font-size: 26px; white-space: nowrap">{{prompt}}</div>
+</sc-if>
+<sc-if value="{{isDone}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 14px">
+<div style="background: rgba(255,255,255,0.95); border: 4px solid #2A1E10; border-radius: 30px; padding: 10px 26px; font-family: 'Jua', sans-serif; font-size: 26px; white-space: nowrap">선물을 다 찾았어! 모두 {{giftCount}}개!</div>
+<button onClick="{{toCollection}}" onPointerDown="{{stop}}" style="height: 84px; padding: 0 46px; border-radius: 42px; border: 4px solid #2A1E10; background: #E5484D; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 32px; box-shadow: 0 7px 0 #2A1E10; animation: pulse 1.2s ease-in-out infinite">선물 모아 보기</button>
+</div>
+</sc-if>
+
+<!-- 모은 보물 -->
+<sc-if value="{{isCollection}}" hint-placeholder-val="{{false}}">
+<div onPointerDown="{{stop}}" onPointerMove="{{stop}}" style="position: absolute; inset: 0; z-index: 30; background: #FFF3D6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px">
+<h1 style="margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 48px">오늘 숲에서 찾은 선물</h1>
+<span style="font-size: 20px; font-weight: 700">{{collectHint}}</span>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 1220px">
+<sc-for list="{{prizes}}" as="pz" hint-placeholder-count="3">
+<button onClick="{{pz.open}}" style="width: 210px; height: 250px; border-radius: 28px; border: 4px solid #2A1E10; background: #FFFFFF; box-shadow: 0 7px 0 #2A1E10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 14px; color: #2A1E10">
+<sc-if value="{{pz.closed}}" hint-placeholder-val="{{true}}">
+<div style="animation: {{pz.anim}}"><svg width="130" height="106" viewBox="0 0 100 82" aria-hidden="true"><path d="M8 34 Q8 6 50 6 Q92 6 92 34Z" fill="#B5702F" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/><rect x="8" y="34" width="84" height="44" rx="4" fill="#9A5A22" stroke="#2A1E10" stroke-width="4"/><rect x="42" y="6" width="16" height="72" fill="#FFC93C" stroke="#2A1E10" stroke-width="3"/><rect x="40" y="38" width="20" height="18" rx="3" fill="#FFE27A" stroke="#2A1E10" stroke-width="3"/><circle cx="50" cy="47" r="3" fill="#2A1E10"/></svg></div>
+<span style="font-family: 'Jua', sans-serif; font-size: 24px">눌러서 열어 봐!</span>
+</sc-if>
+<sc-if value="{{pz.opened}}" hint-placeholder-val="{{false}}">
+<div style="width: 96px; height: 96px; border-radius: 50%; border: 4px solid #2A1E10; background: #FFE08A; display: flex; align-items: center; justify-content: center"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{pz.icon}}"/></svg></div>
+<span style="font-size: 15px; font-weight: 700; color: #FFFFFF; background: {{pz.tagBg}}; border-radius: 12px; padding: 3px 12px">{{pz.tag}}</span>
+<span style="font-family: 'Jua', sans-serif; font-size: 26px; text-align: center; line-height: 1.25">{{pz.name}}</span>
+</sc-if>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{allOpened}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{showLabelBtn}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<button onClick="{{printLabels}}" style="height: 60px; padding: 0 30px; border-radius: 30px; border: 4px solid #2A1E10; background: #FFC93C; font-family: 'Jua', sans-serif; font-size: 24px; color: #2A1E10">선물 라벨 뽑기 ({{labelCount}}장)</button>
+<span style="font-size: 16px; font-weight: 700">{{labelMsg}}</span>
+</div>
+</sc-if>
+<a href="index.html" style="height: 70px; padding: 0 40px; border-radius: 35px; border: 4px solid #2A1E10; background: #2F6FDE; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 28px; box-shadow: 0 6px 0 #2A1E10; display: flex; align-items: center; text-decoration: none; box-sizing: border-box">처음으로</a>
+</sc-if>
+</div>
+</sc-if>
+
+<!-- 보물 결과 -->
+<sc-if value="{{isResult}}" hint-placeholder-val="{{false}}">
+<div onPointerDown="{{stop}}" onPointerMove="{{stop}}" style="position: absolute; inset: 0; z-index: 31; background: #FFF3D6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px">
+<span style="font-family: 'Jua', sans-serif; font-size: 34px">{{resultTitle}}</span>
+<div style="width: 420px; display: flex; flex-direction: column; align-items: center; gap: 16px; background: #FFFFFF; border: 5px solid #2A1E10; border-radius: 36px; padding: 34px 30px; box-shadow: 0 10px 0 #2A1E10; animation: rise 0.6s ease-out">
+<div style="width: 140px; height: 140px; border-radius: 50%; border: 5px solid #2A1E10; background: #FFE08A; display: flex; align-items: center; justify-content: center"><svg width="78" height="78" viewBox="0 0 24 24" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{result.icon}}"/></svg></div>
+<span style="font-family: 'Jua', sans-serif; font-size: 40px; text-align: center; line-height: 1.2">{{result.name}}</span>
+<span style="font-size: 19px; font-weight: 700; color: #6B5A40">{{resultNote}}</span>
+</div>
+<button onClick="{{backToCollection}}" style="height: 70px; padding: 0 40px; border-radius: 35px; border: 4px solid #2A1E10; background: #2F6FDE; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 28px; box-shadow: 0 6px 0 #2A1E10">{{backLabel}}</button>
+</div>
+</sc-if>
+
+</div>
+</template>
+<script>
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    /* 물건 크기와 숨는 자리(물건 왼쪽 위 기준, 나타나는 그림 상자의 왼쪽 위) */
+    this.objDefs = {
+      tree: { w: 220, h: 500, sx: 55, sy: 270 }, tent: { w: 280, h: 240, sx: 85, sy: 140 },
+      pack: { w: 80, h: 120, sx: -15, sy: -45 }, cooler: { w: 120, h: 92, sx: 5, sy: -85 },
+      rock: { w: 145, h: 68, sx: 20, sy: -65 }, log: { w: 218, h: 58, sx: 45, sy: -75 },
+      stump: { w: 110, h: 78, sx: 0, sy: -75 }, bushBig: { w: 190, h: 115, sx: 40, sy: -35 },
+      bushMid: { w: 140, h: 85, sx: 15, sy: -55 }, bushSmall: { w: 155, h: 95, sx: 25, sy: -50 },
+      fire: { w: 160, h: 72, sx: 125, sy: -35 }
+    };
+    this.animals = ['owl', 'squirrel', 'rabbit', 'hedgehog', 'frog', 'raccoon'];
+    this.animalSay = { owl: '부엉부엉!', squirrel: '도토리 찾아?', rabbit: '깡총!', hedgehog: '쉿, 나 숨었어', frog: '개굴개굴!', raccoon: '안녕?' };
+    this.lx = 640; this.ly = 470;
+    this.timers = [];
+    this.stars = Array.from({ length: 28 }, (_, i) => ({ x: Math.round((i * 197) % 1260 + 10), y: Math.round(90 + ((i * 89) % 240)), s: 2 + (i % 3), d: (1.6 + (i % 5) * 0.5).toFixed(1), delay: ((i * 0.37) % 3).toFixed(2) }));
+    this.flies = Array.from({ length: 9 }, (_, i) => ({ x: 80 + ((i * 151) % 1100), y: 420 + ((i * 67) % 300), path: i % 2 ? 'fly1' : 'fly2', d: 7 + (i % 4) * 2, b: (1.4 + (i % 3) * 0.6).toFixed(1) }));
+    this.state = { sound: true, used: {} };
+    Object.assign(this.state, this.fresh());
+  }
+  componentDidMount() { this.loop(); }
+  componentWillUnmount() { this.timers.forEach(clearTimeout); if (this.raf) cancelAnimationFrame(this.raf); }
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  tone(freq, start, dur, type, vol) {
+    if (!this.state.sound) return;
+    try {
+      this.ac = this.ac || new (window.AudioContext || window.webkitAudioContext)();
+      const t = this.ac.currentTime + start;
+      const o = this.ac.createOscillator(), g = this.ac.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol || 0.08, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(this.ac.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+  today(game) {
+    try {
+      const t = JSON.parse(localStorage.getItem('rewardToday') || 'null');
+      if (t && t.game === game && Date.now() - t.t < 6 * 3600 * 1000) return t;
+    } catch (e) {}
+    return null;
+  }
+  fresh() {
+    this.real = this.today('forest');
+    const n = this.real ? Math.max(1, Math.min(3, this.real.tickets)) : Math.max(1, Math.min(3, Number(this.props.tickets) || 3));
+    this.layout();
+    const picked = this.spots;
+    const ids = picked.map((o) => o.id);
+    /* 보물 상자 5~8개, 그중 티켓 수만큼만 선물이 들어 있음 */
+    const chests = 5 + Math.floor(Math.random() * 4);
+    const content = {}, gift = {};
+    ids.forEach((id, i) => {
+      if (i < chests) { content[id] = 'chest'; if (i < n) gift[id] = true; }
+      else if (i < chests + 4) content[id] = this.animals[(i - chests) % this.animals.length];
+      else content[id] = 'none';
+    });
+    this.dwell = {};
+    this.thiefArmed = Math.random() < 0.5;
+    this.thiefUsed = false;
+    this.later(() => this.meteorLater(), 0);
+    return { opening: {}, meteor: false, meteorX: 0, darkOp: 0.93, thief: null, stage: 'play', tickets: n, chests, left: chests, gift, content, revealed: {}, collected: {}, flying: {}, prizes: [], hint: null, glints: [], barBump: 0, result: null, resultBonus: false, prompt: '손가락으로 숲을 비춰 봐!' };
+  }
+
+  /* 판마다 캠핑장 배치를 새로 만듦 */
+  layout() {
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const shuffle = (arr) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+    const D = this.objDefs;
+    const objs = [];
+    shuffle([90, 300, 960, 1170]).slice(0, 2).forEach((x) => objs.push({ k: 'tree', cx: x + rnd(-20, 20), by: 560 }));
+    const back = shuffle([150, 390, 640, 870, 1100]);
+    const mid = shuffle([110, 330, 560, 790, 1010, 1190]);
+    const front = shuffle([90, 290, 1000, 1190]);
+    objs.push({ k: 'tent', cx: [390, 640, 870][Math.floor(Math.random() * 3)], by: 600 });
+    const used = (x, by) => objs.some((o) => o.k !== 'tree' && Math.abs(o.by - by) < 20 && Math.abs(o.cx - x) < 150);
+    const take = (row, by) => { for (const x of row) if (!used(x, by)) return x; return null; };
+    shuffle(['fire', 'pack', 'cooler', 'rock', 'log', 'stump', 'bushBig', 'bushMid', 'bushSmall']).forEach((k) => {
+      const order = k === 'fire' ? [[back, 600], [mid, 690]] : shuffle([[back, 600], [mid, 690], [front, 778]]);
+      for (const [row, by] of order) { const x = take(row, by); if (x !== null) { objs.push({ k, cx: x + rnd(-25, 25), by }); break; } }
+    });
+    this.objs = objs.map((o) => { const d = D[o.k]; return { k: o.k, x: Math.round(o.cx - d.w / 2), y: Math.round(o.by - d.h + rnd(-5, 5)), w: d.w, h: d.h, by: o.by }; })
+      .sort((a, b) => ((a.k === 'tree' ? 0 : 1) - (b.k === 'tree' ? 0 : 1)) || (a.by - b.by));
+    const fire = this.objs.find((o) => o.k === 'fire'), tent = this.objs.find((o) => o.k === 'tent');
+    this.fireAt = fire ? { x: fire.x + 80, y: fire.y } : { x: -500, y: -500 };
+    this.lampAt = { x: tent.x + 60, y: tent.y + 110 };
+    const spots = this.objs.map((o, i) => {
+      const d = D[o.k];
+      const x = Math.round(Math.max(0, Math.min(1170, o.x + d.sx))), y = Math.round(Math.max(96, Math.min(690, o.y + d.sy)));
+      return { id: 'o' + i, x, y, cx: x + 55, cy: y + 70 };
+    }).filter((p, i, arr) => !arr.slice(0, i).some((q) => Math.hypot(q.cx - p.cx, q.cy - p.cy) < 95));
+    const tufts = [];
+    for (let t = 0; t < 500 && tufts.length < 9; t++) {
+      const cx = rnd(50, 1230), cy = rnd(575, 775);
+      if (cx > 400 && cx < 880 && cy > 700) continue;
+      if (this.objs.some((o) => o.k !== 'tree' && cx > o.x - 30 && cx < o.x + o.w + 30 && cy > o.y - 20 && cy < o.y + o.h + 20)) continue;
+      if (spots.concat(tufts).some((p) => Math.hypot(p.cx - cx, p.cy - cy) < 110)) continue;
+      tufts.push({ id: 'g' + tufts.length, x: Math.round(cx - 55), y: Math.round(cy - 90), cx: Math.round(cx), cy: Math.round(cy) });
+    }
+    this.tufts = tufts.map((t) => ({ x: t.cx - 30, y: t.cy - 30 }));
+    this.spots = shuffle(spots.concat(tufts));
+    this.stars = Array.from({ length: 26 + Math.floor(Math.random() * 10) }, () => ({ x: Math.round(rnd(10, 1270)), y: Math.round(rnd(90, 330)), s: 2 + Math.floor(Math.random() * 3), d: rnd(1.4, 3.6).toFixed(1), delay: rnd(0, 3).toFixed(2) }));
+    this.flies = Array.from({ length: 6 + Math.floor(Math.random() * 6) }, (_, i) => ({ x: Math.round(rnd(60, 1200)), y: Math.round(rnd(400, 740)), path: i % 2 ? 'fly1' : 'fly2', d: Math.round(rnd(6, 13)), b: rnd(1.2, 2.6).toFixed(1) }));
+  }
+  /* 별똥별: 잠깐 숲 전체가 희미하게 보임 */
+  meteorLater() {
+    const id = (this.round = (this.round || 0) + 1);
+    const go = (ms) => this.later(() => {
+      if (this.round !== id || this.state.stage !== 'play') return;
+      this.setState({ meteor: true, meteorX: Math.round(100 + Math.random() * 600), darkOp: 0.55 });
+      [1568, 1319, 1047].forEach((f, i) => this.tone(f, i * 0.07, 0.25, 'sine', 0.05));
+      this.later(() => this.setState({ darkOp: 0.93 }), 700);
+      this.later(() => this.setState({ meteor: false }), 1100);
+      if (Math.random() < 0.6) go(12000 + Math.random() * 14000);
+    }, ms);
+    go(7000 + Math.random() * 12000);
+  }
+  /* 부모 설정 (라벨 뽑기, 테스트 모드) */
+  opts() { try { return JSON.parse(localStorage.getItem('rewardOpts') || '{}') || {}; } catch (e) { return {}; } }
+  setOpt(k, v) { const o = this.opts(); o[k] = v; try { localStorage.setItem('rewardOpts', JSON.stringify(o)); } catch (e) {} this.setState({ optTick: (this.state.optTick || 0) + 1 }); }
+  loadLabelLib() {
+    if (window.RewardLabel) return Promise.resolve();
+    if (!this.lpLoading) this.lpLoading = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = './labelprint.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+    return this.lpLoading;
+  }
+  printLabels(ids) {
+    const say = (t) => this.setState({ labelMsg: t });
+    say('라벨 준비 중...');
+    this.loadLabelLib().then(() => window.RewardLabel.print(ids, say)).catch(() => say('라벨 프로그램을 불러오지 못했어요'));
+  }
+  local(e) {
+    const el = this.rootEl || e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const sc = r.width / 1280;
+    return { x: (e.clientX - r.left) / sc, y: (e.clientY - r.top) / sc };
+  }
+  moveLight(x, y) {
+    this.lx = Math.max(0, Math.min(1280, x)); this.ly = Math.max(90, Math.min(800, y));
+    if (this.lightEl) { this.lightEl.setAttribute('cx', this.lx); this.lightEl.setAttribute('cy', this.ly); }
+  }
+
+  loop() {
+    let last = performance.now();
+    const step = (now) => {
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      if (this.state.stage === 'play') this.check(dt);
+      this.raf = requestAnimationFrame(step);
+    };
+    this.raf = requestAnimationFrame(step);
+  }
+  check(dt) {
+    const s = this.state;
+    const glints = [];
+    for (const sp of this.spots) {
+      if (s.revealed[sp.id]) continue;
+      const d = Math.hypot(sp.cx - this.lx, sp.cy - this.ly);
+      if (d < 85) {
+        this.dwell[sp.id] = (this.dwell[sp.id] || 0) + dt;
+        if (s.content[sp.id] === 'chest' && this.dwell[sp.id] > 0.12) glints.push({ x: sp.cx - 18, y: sp.cy - 40 });
+        if (s.content[sp.id] === 'chest' && this.thiefArmed && !this.thiefUsed && this.dwell[sp.id] > 0.3) { this.steal(sp); return; }
+        if (this.dwell[sp.id] > 0.55) { this.reveal(sp); return; }
+      } else if (this.dwell[sp.id]) {
+        this.dwell[sp.id] = Math.max(0, this.dwell[sp.id] - dt * 0.5);
+      }
+    }
+    const key = glints.map((g) => g.x + ',' + g.y).join('|');
+    if (key !== this.glintKey) { this.glintKey = key; this.setState({ glints }); }
+  }
+  reveal(sp) {
+    const s = this.state;
+    const kind = s.content[sp.id];
+    const revealed = { ...s.revealed, [sp.id]: true };
+    this.glintKey = '';
+    if (kind === 'chest') {
+      this.setState({ revealed, glints: [], hint: null, prompt: '보물 상자다! 눌러서 가져가자!' });
+      [523, 659, 784, 1047].forEach((f, i) => this.tone(f, i * 0.09, 0.18, 'triangle', 0.12));
+      this.buzz([40, 30, 60]);
+      return;
+    }
+    if (kind === 'none') {
+      this.setState({ revealed, glints: [], prompt: '여기는 아무것도 없네. 다른 곳도 비춰 봐!' });
+      this.tone(330, 0, 0.12, 'sine', 0.06);
+      return;
+    }
+    /* 동물 친구: 아직 못 찾은 보물 쪽을 알려 줌 */
+    const target = this.spots.filter((o) => s.content[o.id] === 'chest' && !revealed[o.id])
+      .sort((a, b) => Math.hypot(a.cx - sp.cx, a.cy - sp.cy) - Math.hypot(b.cx - sp.cx, b.cy - sp.cy))[0];
+    let hint = null;
+    if (target) {
+      const deg = Math.round(Math.atan2(target.cy - sp.cy, target.cx - sp.cx) * 57.3);
+      const hx = Math.max(20, Math.min(1000, sp.x - 40)), hy = Math.max(96, sp.y - 70);
+      hint = { x: hx, y: hy, deg, text: this.animalSay[kind] + ' 보물은 저쪽!', id: sp.id };
+    }
+    this.setState({ revealed, glints: [], hint, prompt: '동물 친구가 길을 알려 줬어!' });
+    const sounds = { owl: [[392, 0], [330, 0.28]], squirrel: [[1200, 0], [1400, 0.08], [1200, 0.16]], rabbit: [[700, 0], [900, 0.1]], hedgehog: [[500, 0], [480, 0.12]], frog: [[180, 0], [160, 0.18]], raccoon: [[600, 0], [750, 0.12]] };
+    (sounds[kind] || []).forEach(([f, t]) => this.tone(f, t, 0.2, kind === 'frog' ? 'square' : 'sine', 0.1));
+    this.later(() => { if (this.state.hint && this.state.hint.id === sp.id) this.setState({ hint: null }); }, 3200);
+  }
+  /* 다람쥐가 상자를 들고 다른 곳으로 도망감 */
+  steal(sp) {
+    const s = this.state;
+    const far = this.spots.filter((o) => o.id !== sp.id && !s.revealed[o.id] && s.content[o.id] !== 'chest' && Math.hypot(o.cx - this.lx, o.cy - this.ly) > 260);
+    this.thiefUsed = true;
+    if (!far.length) return;
+    const to = far[Math.floor(Math.random() * far.length)];
+    const content = { ...s.content, [to.id]: 'chest', [sp.id]: s.content[to.id] };
+    const gift = { ...s.gift };
+    if (gift[sp.id]) { delete gift[sp.id]; gift[to.id] = true; }
+    this.dwell[sp.id] = 0;
+    const deg = Math.round(Math.atan2(to.cy - sp.cy, to.cx - sp.cx) * 57.3);
+    this.glintKey = '';
+    this.setState({ content, gift, glints: [], thief: { x: sp.x, y: sp.y + 20, rx: Math.round(Math.cos(deg / 57.3) * 260), ry: Math.round(Math.sin(deg / 57.3) * 120) },
+      hint: { x: Math.max(20, Math.min(900, sp.x - 40)), y: Math.max(96, sp.y - 60), deg, text: '앗! 다람쥐가 상자를 들고 도망갔다!', id: 'thief' }, prompt: '다람쥐가 간 쪽을 비춰 봐!' });
+    [1400, 1200, 1500, 1100].forEach((f, i) => this.tone(f, i * 0.07, 0.08, 'square', 0.05));
+    this.later(() => this.setState({ thief: null }), 2600);
+    this.later(() => { if (this.state.hint && this.state.hint.id === 'thief') this.setState({ hint: null }); }, 3600);
+  }
+  /* 상자를 누르면 그 자리에서 바로 열림 */
+  collect(sp) {
+    const s = this.state;
+    if (s.stage !== 'play' || s.collected[sp.id] || s.opening[sp.id]) return;
+    const { pools, bonusPool } = this.data();
+    let reward = null, bonus = false;
+    if (s.gift[sp.id]) {
+      bonus = Math.random() < 0.25;
+      reward = bonus ? bonusPool[Math.floor(Math.random() * bonusPool.length)] : this.draw(pools.mix);
+    }
+    const used = { ...s.used };
+    if (reward && !bonus && reward.id) used[reward.id] = (used[reward.id] || 0) + 1;
+    const prizes = reward ? s.prizes.concat([{ reward, bonus, opened: true }]) : s.prizes;
+    const giftsLeft = s.tickets - prizes.length;
+    const left = s.left - 1;
+    this.setState({ used, opening: { ...s.opening, [sp.id]: { reward, bonus } }, prizes, left,
+      prompt: reward ? (giftsLeft > 0 ? '선물이다! 선물이 ' + giftsLeft + '개 더 숨어 있어!' : '선물을 다 찾았어!') : (giftsLeft > 0 ? '텅 비었네! 다른 상자를 찾아 봐!' : '선물을 다 찾았어!') });
+    if (reward) { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, i * 0.1, i === 3 ? 0.45 : 0.15, 'triangle', 0.13)); this.buzz([50, 30, 90]); }
+    else [440, 392].forEach((f, i) => this.tone(f, i * 0.15, 0.18, 'sine', 0.1));
+    this.later(() => {
+      const opening = { ...this.state.opening }; delete opening[sp.id];
+      this.setState({ opening, collected: { ...this.state.collected, [sp.id]: true }, barBump: this.state.barBump + 1 });
+      if (this.state.prizes.length >= this.state.tickets || this.state.left <= 0) this.later(() => this.setState({ stage: 'done', hint: null, glints: [] }), 300);
+    }, reward ? 2400 : 1400);
+  }
+  data() {
+    const I = {
+      star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
+      book: 'M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z',
+      heart: 'M12 20s-7-4.5-9-9a4.5 4.5 0 0 1 9-3 4.5 4.5 0 0 1 9 3c-2 4.5-9 9-9 9z',
+      bowl: 'M3 11h18a9 9 0 0 1-18 0zM8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5',
+      ticket: 'M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v10',
+      tree: 'M12 2l6 8h-3l4 6H5l4-6H6zM12 16v6',
+      film: 'M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4',
+      gift: 'M3 8h18v4H3zM12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5',
+      smile: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01'
+    };
+    const pools = {
+      mix: [
+        { id: 'kids', name: '키즈카페 30분', w: 14, max: 4, icon: I.ticket },
+        { id: 'park', name: '아빠랑 공원 소풍', w: 4, max: 1, icon: I.tree },
+        { id: 'movie', name: '우리 집 영화의 밤', w: 4, max: 1, icon: I.film },
+        { id: 'toy', name: '장난감 고르기', w: 2, max: 1, icon: I.gift },
+        { id: 'color', name: '색칠나라 30분', w: 14, icon: 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8zM7.5 11h.01M9.5 7h.01M14.5 7h.01M17 10.5h.01' },
+        { id: 'date', name: '엄마랑 단둘이 놀기', w: 8, icon: I.heart },
+        { id: 'dad', name: '아빠랑 단둘이 놀기', w: 8, icon: 'M12 3a4 4 0 1 0 0.01 0zM4 21c0-4.5 3.5-7 8-7s8 2.5 8 7' },
+        { id: 'basket', name: '보물 바구니', w: 12, icon: 'M3 10h18l-2 10H5zM7 10l5-6 5 6M9 14v3M12 14v3M15 14v3' },
+        { id: 'book', name: '잠자리 책 한 권 더', w: 14, icon: I.book },
+        { id: 'menu', name: '저녁 메뉴 고르기', w: 10, icon: I.bowl }
+      ]
+    };
+    const bonusPool = [
+      { name: '뽀뽀해 주기', icon: I.heart }, { name: '하이파이브 하기', icon: I.star }, { name: '꼭 안아 주기', icon: I.heart },
+      { name: '간지럼 10초', icon: I.smile }, { name: '칭찬 한마디', icon: I.star }, { name: '박수 짝짝짝', icon: I.star }
+    ];
+    return { pools, bonusPool };
+  }
+  draw(pool) {
+    const used = { ...this.state.used };
+    (this.state.prizes || []).forEach((p) => { if (false && p.reward) used[p.reward.id] = (used[p.reward.id] || 0) + 1; });
+    const open = pool.filter((r) => !r.max || (used[r.id] || 0) < r.max);
+    const total = open.reduce((a, r) => a + r.w, 0);
+    let x = Math.random() * total;
+    for (const r of open) { x -= r.w; if (x <= 0) return r; }
+    return open[open.length - 1];
+  }
+
+  renderVals() {
+    const s = this.state;
+    const test = !!this.opts().test;
+    const labelIds = s.prizes.filter((p) => !p.bonus && p.reward && p.reward.id).map((p) => p.reward.id);
+    const found = this.spots.filter((sp) => s.revealed[sp.id] && s.content[sp.id] !== 'none' && !s.collected[sp.id]).map((sp) => {
+      const kind = s.content[sp.id];
+      const chest = kind === 'chest';
+      const op = s.opening[sp.id];
+      const flying = false;
+      return {
+        isOpen: !!op, isClosedChest: chest && !op, openGift: !!(op && op.reward), openEmpty: !!(op && !op.reward),
+        openName: op && op.reward ? op.reward.name : '', openIcon: op && op.reward ? op.reward.icon : '', openTag: op && op.bonus ? '보너스' : '선물', openTagBg: op && op.bonus ? '#7B5CE0' : '#E5484D',
+        x: sp.x, y: sp.y, isChest: chest, isOwl: kind === 'owl', isSquirrel: kind === 'squirrel', isRabbit: kind === 'rabbit', isHedgehog: kind === 'hedgehog', isFrog: kind === 'frog', isRaccoon: kind === 'raccoon',
+        anim: op ? 'none' : (chest ? 'glowPulse 1.2s ease-in-out infinite, bob 1.4s ease-in-out infinite' : 'bob 2s ease-in-out infinite'),
+        tx: Math.round(640 - sp.x - 55), ty: Math.round(40 - sp.y - 50),
+        cursor: chest && !op ? 'pointer' : 'default',
+        tap: chest ? (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.collect(sp); } : () => {}
+      };
+    });
+    const openPrize = (i) => () => {
+      const p = this.state.prizes[i];
+      if (!p || p.opened) return;
+      const prizes = this.state.prizes.map((q, k) => k === i ? { ...q, opened: true } : q);
+      const used = { ...this.state.used };
+      if (p.empty) {
+        this.setState({ prizes, stage: 'result', result: null, resultBonus: false, resultEmpty: true });
+        [440, 392].forEach((f, k) => this.tone(f, k * 0.15, 0.18, 'sine', 0.1));
+        return;
+      }
+      if (!p.bonus && p.reward.id) used[p.reward.id] = (used[p.reward.id] || 0) + 1;
+      this.setState({ prizes, used, stage: 'result', result: p.reward, resultBonus: p.bonus, resultEmpty: false });
+      [523, 659, 784, 1047].forEach((f, k) => this.tone(f, k * 0.12, k === 3 ? 0.5 : 0.14, 'triangle', 0.14));
+      this.buzz([60, 40, 120]);
+    };
+    const leaf = 'M5 19c0-8 6-14 15-14 0 9-6 15-14 15zM5 19l8-8';
+    const r = s.resultEmpty ? { name: '나뭇잎만 있어요', icon: leaf } : (s.result || { name: '', icon: '' });
+    let resultNote = '언제 할지 엄마 아빠랑 정해요';
+    if (r.max) resultNote = '이번 달 남은 횟수 ' + Math.max(0, r.max - (s.used[r.id] || 0)) + '번';
+    if (s.resultBonus) resultNote = '지금 바로 해 줘요!';
+    const giftsLeft = s.prizes.filter((p) => !p.opened && !p.empty).length;
+    if (s.resultEmpty) resultNote = giftsLeft > 0 ? '선물이 든 상자가 ' + giftsLeft + '개 남았어!' : '다른 상자에 선물이 있었지!';
+    return {
+      rootRef: (el) => { if (el) this.rootEl = el; },
+      showLabelBtn: !!this.opts().label && labelIds.length > 0 && s.stage === 'collection',
+      labelCount: labelIds.length,
+      labelMsg: s.labelMsg || '라벨 프린터를 켜 두세요',
+      printLabels: () => this.printLabels(labelIds),
+
+      demo: !this.real,
+      navFree: test || !(s.chests - s.left > 0 || Object.keys(s.opening || {}).length > 0) || s.stage === 'collection',
+      lightRef: (el) => { if (el) this.lightEl = el; },
+      lx: Math.round(this.lx), ly: Math.round(this.ly),
+      pMove: (e) => { if (this.state.stage !== 'play') return; const p = this.local(e); this.moveLight(p.x, p.y); },
+      stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
+      stars: this.stars, flies: this.flies,
+      objs: this.objs.map((o) => { const v = { x: o.x, y: o.y }; Object.keys(this.objDefs).forEach((k) => { v['is_' + k] = o.k === k; }); return v; }),
+      tufts: this.tufts,
+      flameX: this.fireAt.x - 35, flameY: this.fireAt.y - 55, fireLX: this.fireAt.x, fireLY: this.fireAt.y + 10,
+      lampX: this.lampAt.x, lampY: this.lampAt.y,
+      darkOp: s.darkOp, meteor: !!s.meteor, meteorX: s.meteorX || 0,
+      hasThief: !!s.thief, thief: s.thief || { x: 0, y: 0, rx: 0, ry: 0 },
+      glints: s.glints || [],
+      found,
+      hasHint: !!s.hint, hint: s.hint || { x: 0, y: 0, deg: 0, text: '' },
+      ticketDots: Array.from({ length: s.tickets }, (_, i) => ({ fill: i < s.prizes.length ? '#FFC93C' : '#FFFFFF' })),
+      giftCount: s.prizes.length,
+      chestCount: (s.chests - s.left) + ' / ' + s.chests,
+      barAnim: s.barBump % 2 ? 'bump 0.4s ease-out' : (s.barBump ? 'pulse 0.4s ease-out' : 'none'),
+      soundLabel: s.sound ? '소리 켜짐' : '소리 꺼짐',
+      toggleSound: () => this.setState({ sound: !this.state.sound }),
+      restart: () => { this.moveLight(640, 470); this.setState(this.fresh()); },
+      isPlay: s.stage === 'play', isDone: s.stage === 'done',
+      isCollection: s.stage === 'collection', isResult: s.stage === 'result',
+      prompt: s.prompt,
+      toCollection: () => this.setState({ stage: 'collection' }),
+      collectHint: '언제 할지 엄마 아빠랑 정해요. 보너스는 지금 바로!',
+      prizes: s.prizes.map((p, i) => ({ open: () => {}, closed: !p.opened, opened: p.opened, anim: 'pulse 1.2s ease-in-out infinite', icon: p.reward.icon, name: p.reward.name, tag: p.bonus ? '보너스' : '선물', tagBg: p.bonus ? '#7B5CE0' : '#E5484D' })),
+      allOpened: s.prizes.length > 0 && s.prizes.every((p) => p.opened),
+      result: r, resultNote,
+      resultTitle: s.resultEmpty ? '이 상자는 텅 비었네!' : (s.resultBonus ? '보너스 선물은' : '보물 상자 속 선물은'),
+      backLabel: s.prizes.some((p) => !p.opened) ? '다른 상자 열기' : '상자 모아 보기',
+      backToCollection: () => this.setState({ stage: 'collection' })
+    };
+  }
+}
+
+mountBoard({ template: 'tpl', stage: 'stage', component: Component, props: {"tickets": 3} });
+</script>
+</body>
+</html>

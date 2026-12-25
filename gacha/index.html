@@ -1,0 +1,1259 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#FFF3D6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>보상 뽑기</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2A1E10}a:hover{color:#000}
+button{font-family:inherit;cursor:pointer}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes tumble{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-16px,-50px) rotate(100deg)}50%{transform:translate(12px,-90px) rotate(210deg)}75%{transform:translate(14px,-30px) rotate(290deg)}100%{transform:translate(0,0) rotate(360deg)}}
+@keyframes drop{0%{transform:translateY(-80px);opacity:0}55%{transform:translateY(8px);opacity:1}75%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@keyframes zoomIn{0%{transform:translateY(260px) scale(.2)}70%{transform:translateY(-10px) scale(1.08)}100%{transform:translateY(0) scale(1)}}
+@keyframes wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-10deg)}40%{transform:rotate(9deg)}60%{transform:rotate(-7deg)}80%{transform:rotate(5deg)}}
+@keyframes flyUp{to{transform:translate(-90px,-320px) rotate(-50deg);opacity:0}}
+@keyframes fallDown{to{transform:translate(70px,300px) rotate(40deg);opacity:0}}
+@keyframes flash{0%{transform:scale(.2);opacity:1}100%{transform:scale(4);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fall{0%{transform:translateY(-60px) rotate(0)}100%{transform:translateY(880px) rotate(720deg)}}
+@keyframes jumpAway{to{transform:translateY(-340px) rotate(25deg) scale(.6);opacity:0}}
+@keyframes sway{0%,100%{transform:rotate(0)}25%{transform:rotate(7deg)}75%{transform:rotate(-7deg)}}
+@keyframes swaySoft{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes nudgeRa{0%{transform:rotate(0)}18%{transform:rotate(6deg)}38%{transform:rotate(-4deg)}58%{transform:rotate(2.5deg)}78%{transform:rotate(-1deg)}100%{transform:rotate(0)}}
+@keyframes nudgeRb{0%{transform:rotate(0)}18%{transform:rotate(6deg)}38%{transform:rotate(-4deg)}58%{transform:rotate(2.5deg)}78%{transform:rotate(-1deg)}100%{transform:rotate(0)}}
+@keyframes nudgeLa{0%{transform:rotate(0)}18%{transform:rotate(-6deg)}38%{transform:rotate(4deg)}58%{transform:rotate(-2.5deg)}78%{transform:rotate(1deg)}100%{transform:rotate(0)}}
+@keyframes nudgeLb{0%{transform:rotate(0)}18%{transform:rotate(-6deg)}38%{transform:rotate(4deg)}58%{transform:rotate(-2.5deg)}78%{transform:rotate(1deg)}100%{transform:rotate(0)}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}65%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+</style>
+
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#2A1E10;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+#stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;overflow:hidden}
+</style>
+<script src="preact.min.js"></script>
+<script src="runtime.js"></script>
+</head>
+<body>
+<div id="stage"></div>
+<template id="tpl">
+
+<div style="width: 1280px; height: 800px; box-sizing: border-box; position: relative; overflow: hidden; background: #FFF3D6; font-family: 'Gowun Dodum', sans-serif; color: #2A1E10; display: flex; flex-direction: column">
+
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 24px 40px; position: relative; z-index: 2">
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="width: 48px; height: 48px; border-radius: 50%; background: #E5484D; border: 4px solid #2A1E10; box-sizing: border-box"></div>
+<span style="font-family: 'Jua', sans-serif; font-size: 34px">칭찬 뽑기</span>
+</div>
+<div style="display: flex; gap: 12px">
+<button onClick="{{toggleSound}}" style="height: 52px; padding: 0 20px; border-radius: 26px; border: 3px solid #2A1E10; background: #FFFFFF; font-size: 18px; font-weight: 700; color: #2A1E10">{{soundLabel}}</button>
+<sc-if value="{{notHome}}" hint-placeholder-val="{{false}}">
+<button onClick="{{goHome}}" style="height: 52px; padding: 0 22px; border-radius: 26px; border: 3px solid #2A1E10; background: #FFFFFF; font-size: 18px; font-weight: 700; color: #2A1E10">처음으로</button>
+</sc-if>
+<sc-if value="{{isHome}}" hint-placeholder-val="{{true}}">
+<button onClick="{{toggleLabel}}" style="height: 52px; padding: 0 18px; border-radius: 26px; border: 3px solid #2A1E10; background: {{labelBg}}; font-size: 17px; font-weight: 700; color: #2A1E10">라벨 뽑기 {{labelText}}</button>
+<button onClick="{{toggleTest}}" style="height: 52px; padding: 0 18px; border-radius: 26px; border: 3px solid #2A1E10; background: {{testBg}}; font-size: 17px; font-weight: 700; color: #2A1E10">테스트 모드 {{testText}}</button>
+</sc-if>
+<sc-if value="{{navFree}}" hint-placeholder-val="{{true}}"><a href="settings.html" style="height: 52px; padding: 0 22px; border-radius: 26px; border: 3px solid #2A1E10; background: #FFFFFF; font-size: 18px; font-weight: 700; display: flex; align-items: center; text-decoration: none; box-sizing: border-box">보상 설정</a></sc-if>
+</div>
+</div>
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{true}}">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 40px; padding-top: 30px">
+<h1 style="margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 52px">누가 뽑을 차례인가요?</h1>
+<div style="display: flex; gap: 36px">
+<sc-for list="{{kids}}" as="k" hint-placeholder-count="3">
+<button onClick="{{k.pick}}" style="width: 300px; height: 380px; border-radius: 32px; border: 4px solid #2A1E10; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #2A1E10; box-shadow: 0 8px 0 #2A1E10">
+<div style="width: 150px; height: 150px; border-radius: 50%; border: 4px solid #2A1E10; box-sizing: border-box; background: {{k.color}}; display: flex; align-items: center; justify-content: center; font-family: 'Jua', sans-serif; font-size: 72px">{{k.initial}}</div>
+<span style="font-family: 'Jua', sans-serif; font-size: 40px">{{k.name}}</span>
+<span style="font-size: 18px; font-weight: 700">{{k.board}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isPin}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 80px; padding-bottom: 40px">
+<div style="width: 460px; display: flex; flex-direction: column; gap: 16px">
+<span style="font-size: 20px; font-weight: 700">엄마 아빠가 정해 주세요</span>
+<h1 style="margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 42px; line-height: 1.2">{{kid.name}}이 오늘<br>칭찬 도장은 몇 개?</h1>
+<div style="display: flex; align-items: center; gap: 18px">
+<button onClick="{{stampMinus}}" aria-label="도장 하나 빼기" style="width: 72px; height: 72px; border-radius: 50%; border: 4px solid #2A1E10; background: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 40px; color: #2A1E10">−</button>
+<div style="width: 120px; height: 84px; box-sizing: border-box; border-radius: 22px; border: 4px solid #2A1E10; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Jua', sans-serif; font-size: 52px">{{stamps}}</div>
+<button onClick="{{stampPlus}}" aria-label="도장 하나 더하기" style="width: 72px; height: 72px; border-radius: 50%; border: 4px solid #2A1E10; background: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 40px; color: #2A1E10">+</button>
+</div>
+<span style="font-size: 15px; font-weight: 700; color: #6B5A40">{{ruleText}}</span>
+<span style="font-size: 18px; font-weight: 700; margin-top: 4px">오늘 뽑기 티켓 {{ticketCount}}장</span>
+<div style="display: flex; gap: 16px">
+<sc-for list="{{ticketMeter}}" as="tm" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+<div style="width: 120px; height: 86px; animation: {{tm.anim}}">
+<svg width="120" height="86" viewBox="0 0 120 86" aria-hidden="true">
+<defs><clipPath id="{{tm.clip}}"><path d="M6 6h108v24a10 10 0 0 0 0 26v24H6V56a10 10 0 0 0 0-26z"/></clipPath></defs>
+<path d="M6 6h108v24a10 10 0 0 0 0 26v24H6V56a10 10 0 0 0 0-26z" fill="#FFFFFF"/>
+<g clip-path="url(#{{tm.clip}})"><rect x="0" y="0" width="120" height="86" fill="{{tm.color}}" style="transform: scaleY({{tm.level}}); transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.5s ease-out, fill 0.3s"/></g>
+<path d="M6 6h108v24a10 10 0 0 0 0 26v24H6V56a10 10 0 0 0 0-26z" fill="none" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/>
+<path d="M88 10v66" stroke="#2A1E10" stroke-width="2" stroke-dasharray="5 5" opacity="0.35"/>
+<text x="48" y="54" text-anchor="middle" font-family="Jua, sans-serif" font-size="26" fill="{{tm.textColor}}">{{tm.inner}}</text>
+</svg>
+</div>
+<span style="font-size: 15px; font-weight: 700; color: {{tm.labelColor}}">{{tm.label}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="width: 360px; display: flex; flex-direction: column; align-items: center; gap: 16px; background: #FFFFFF; border: 4px solid #2A1E10; border-radius: 32px; padding: 26px 28px">
+<span style="font-size: 18px; font-weight: 700">문제를 풀어 주세요</span>
+<div style="font-family: 'Jua', sans-serif; font-size: 40px; white-space: nowrap">{{quizText}} = ?</div>
+<div style="width: 150px; height: 64px; box-sizing: border-box; border-radius: 16px; border: 3px solid {{ansBorder}}; background: #FFF3D6; display: flex; align-items: center; justify-content: center; font-family: 'Jua', sans-serif; font-size: 38px; animation: {{ansAnim}}">{{ansText}}</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%">
+<sc-for list="{{keys}}" as="key" hint-placeholder-count="12">
+<button onClick="{{key.press}}" aria-label="{{key.aria}}" style="height: 58px; border-radius: 18px; border: 3px solid #2A1E10; background: {{key.bg}}; font-family: 'Jua', sans-serif; font-size: 26px; color: {{key.fg}}">{{key.label}}</button>
+</sc-for>
+</div>
+<span style="font-size: 15px; color: #6B5A40">{{quizHint}}</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isChoose}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 26px; padding-top: 10px">
+<h1 style="margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 46px">{{kid.name}}이는 오늘 어떤 뽑기를 할까?</h1>
+<div style="display: flex; align-items: center; gap: 14px; font-size: 20px; font-weight: 700">
+<span style="background: #FFFFFF; border: 3px solid #2A1E10; border-radius: 22px; padding: 6px 18px">오늘 칭찬 도장 {{stamps}}개</span>
+<span style="background: #FFC93C; border: 3px solid #2A1E10; border-radius: 22px; padding: 6px 18px">선물 {{ticketCount}}개</span>
+<span>하나만 고를 수 있어요</span>
+</div>
+<div style="display: flex; gap: 34px">
+<button onClick="{{chooseClaw}}" style="width: 330px; height: 430px; border-radius: 36px; border: 5px solid #2A1E10; background: #FFFFFF; box-shadow: 0 9px 0 #2A1E10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #2A1E10; padding: 0 20px">
+<svg width="200" height="210" viewBox="0 0 200 210" aria-hidden="true"><rect x="20" y="10" width="160" height="190" rx="18" fill="#E5484D" stroke="#2A1E10" stroke-width="6"/><rect x="38" y="30" width="124" height="110" rx="8" fill="#E3F1FF" stroke="#2A1E10" stroke-width="5"/><path d="M100 30 V66" stroke="#2A1E10" stroke-width="4"/><path d="M86 66 H114 M88 66 Q80 84 90 92 M112 66 Q120 84 110 92" stroke="#2A1E10" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="66" cy="122" r="16" fill="#FFB4A8" stroke="#2A1E10" stroke-width="4"/><circle cx="102" cy="124" r="16" fill="#A8D8FF" stroke="#2A1E10" stroke-width="4"/><circle cx="136" cy="120" r="16" fill="#C6EDB0" stroke="#2A1E10" stroke-width="4"/><rect x="50" y="156" width="40" height="28" rx="6" fill="#2A1E10"/><circle cx="136" cy="170" r="14" fill="#FFC93C" stroke="#2A1E10" stroke-width="4"/></svg>
+<span style="font-family: 'Jua', sans-serif; font-size: 40px">인형뽑기</span>
+<span style="font-size: 18px; font-weight: 700; color: #6B5A40; text-align: center">도장만큼 동전을 받아서<br>집게로 인형을 잡아 봐</span>
+</button>
+<a href="forest.html" onClick="{{chooseForest}}" style="width: 330px; height: 430px; box-sizing: border-box; border-radius: 36px; border: 5px solid #2A1E10; background: #1F3460; box-shadow: 0 9px 0 #2A1E10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #FFFFFF; padding: 0 20px; text-decoration: none">
+<svg width="200" height="210" viewBox="0 0 200 210" aria-hidden="true"><circle cx="160" cy="36" r="16" fill="#FFF3C4"/><path d="M10 190 L50 80 L90 190Z" fill="#24503A"/><path d="M80 190 L130 60 L180 190Z" fill="#2F6B45"/><circle cx="100" cy="150" r="56" fill="#FFE9A8" opacity="0.35"/><path d="M84 170 Q84 140 110 140 Q136 140 136 170Z" fill="#B5702F" stroke="#2A1E10" stroke-width="4"/><rect x="84" y="166" width="52" height="26" rx="3" fill="#9A5A22" stroke="#2A1E10" stroke-width="4"/><rect x="104" y="140" width="10" height="52" fill="#FFC93C" stroke="#2A1E10" stroke-width="3"/><circle cx="40" cy="120" r="4" fill="#E9FF7A"/><circle cx="160" cy="110" r="4" fill="#E9FF7A"/></svg>
+<span style="font-family: 'Jua', sans-serif; font-size: 40px">밤 숲 보물찾기</span>
+<span style="font-size: 18px; font-weight: 700; color: #DDE6FF; text-align: center">손전등으로 숲을 비춰서<br>보물 상자를 찾아 봐</span>
+</a>
+<a href="gacha.html" onClick="{{chooseGacha}}" style="width: 330px; height: 430px; box-sizing: border-box; border-radius: 36px; border: 5px solid #2A1E10; background: #FFFFFF; box-shadow: 0 9px 0 #2A1E10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #2A1E10; padding: 0 20px; text-decoration: none">
+<svg width="200" height="210" viewBox="0 0 200 210" aria-hidden="true"><circle cx="100" cy="76" r="66" fill="#E3F4FF" stroke="#2A1E10" stroke-width="6"/><circle cx="74" cy="94" r="16" fill="#FF8A80" stroke="#2A1E10" stroke-width="4"/><circle cx="108" cy="102" r="16" fill="#7CC4FF" stroke="#2A1E10" stroke-width="4"/><circle cx="136" cy="86" r="16" fill="#FFC93C" stroke="#2A1E10" stroke-width="4"/><circle cx="92" cy="66" r="16" fill="#9BE38A" stroke="#2A1E10" stroke-width="4"/><rect x="40" y="132" width="120" height="70" rx="14" fill="#E5484D" stroke="#2A1E10" stroke-width="6"/><circle cx="76" cy="166" r="16" fill="#FFFFFF" stroke="#2A1E10" stroke-width="4"/><path d="M64 166 H88" stroke="#2F6FDE" stroke-width="6" stroke-linecap="round"/><circle cx="130" cy="166" r="11" fill="#FFC93C" stroke="#2A1E10" stroke-width="4"/></svg>
+<span style="font-family: 'Jua', sans-serif; font-size: 40px">캡슐 뽑기</span>
+<span style="font-size: 18px; font-weight: 700; color: #6B5A40; text-align: center">도장만큼 동전을 받아서<br>손잡이를 빙글빙글</span>
+</a>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isMachine}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 90px; padding-bottom: 30px">
+<sc-if value="{{isCapsule}}" hint-placeholder-val="{{true}}">
+<div style="position: relative; width: 400px; height: 600px; animation: {{bodyAnim}}">
+<div style="position: absolute; top: 0; left: 30px; width: 340px; height: 340px; box-sizing: border-box; border-radius: 50%; background: #E3F1FF; border: 8px solid #2A1E10; overflow: hidden">
+<sc-for list="{{balls}}" as="b" hint-placeholder-count="10">
+<div style="position: absolute; left: {{b.x}}px; top: {{b.y}}px; width: 62px; height: 62px; box-sizing: border-box; border-radius: 50%; border: 3px solid #2A1E10; background: linear-gradient({{b.c}} 50%, #FFFFFF 50%); animation: {{b.anim}}"></div>
+</sc-for>
+<div style="position: absolute; top: 34px; left: 52px; width: 70px; height: 34px; border-radius: 50%; background: #FFFFFF; opacity: 0.7; transform: rotate(-30deg)"></div>
+</div>
+<div style="position: absolute; top: 318px; left: 110px; width: 180px; height: 36px; box-sizing: border-box; background: #E5484D; border: 5px solid #2A1E10; border-radius: 8px"></div>
+<div style="position: absolute; top: 348px; left: 20px; width: 360px; height: 250px; box-sizing: border-box; background: #E5484D; border: 5px solid #2A1E10; border-radius: 30px">
+<button onClick="{{turn}}" aria-label="손잡이 돌리기" style="position: absolute; top: 24px; left: 120px; width: 110px; height: 110px; border-radius: 50%; border: 5px solid #2A1E10; background: #FFFFFF; padding: 0; display: flex; align-items: center; justify-content: center">
+<div style="width: 22px; height: 84px; border-radius: 11px; background: #2A1E10; transform: rotate({{knobDeg}}deg); transition: transform 2s cubic-bezier(.5,0,.3,1)"></div>
+</button>
+<div style="position: absolute; bottom: 22px; left: 105px; width: 140px; height: 76px; border-radius: 18px; background: #2A1E10; display: flex; align-items: flex-end; justify-content: center">
+<sc-if value="{{dropped}}" hint-placeholder-val="{{false}}">
+<button onClick="{{openCap}}" aria-label="캡슐 열기" style="width: 64px; height: 64px; margin-bottom: 6px; padding: 0; box-sizing: border-box; border-radius: 50%; border: 3px solid #FFFFFF; background: linear-gradient({{capColor}} 50%, #FFFFFF 50%); animation: drop 0.7s ease-out, pulse 0.9s ease-in-out 0.7s infinite"></button>
+</sc-if>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{isClaw}}" hint-placeholder-val="{{false}}">
+<div style="position: relative; width: 420px; height: 620px">
+<div style="position: absolute; top: 0; left: 0; width: 420px; height: 64px; box-sizing: border-box; background: #FFC93C; border: 5px solid #2A1E10; border-radius: 24px 24px 8px 8px; display: flex; align-items: center; justify-content: center; font-family: 'Jua', sans-serif; font-size: 32px">인형뽑기</div>
+<div style="position: absolute; top: 60px; left: 0; width: 420px; height: 380px; box-sizing: border-box; background: #7B5CE0; border: 5px solid #2A1E10; border-top: none; padding: 14px">
+<div style="position: relative; width: 382px; height: 352px; box-sizing: border-box; background: #E3F1FF; border: 6px solid #2A1E10; border-radius: 12px; overflow: hidden">
+<div style="position: absolute; top: 0; left: 0; right: 0; height: 12px; background: #2A1E10"></div>
+<div style="position: absolute; left: 0; bottom: 0; width: 64px; height: 14px; background: #2A1E10"></div>
+<div style="position: absolute; left: 0; top: 206px; width: 64px; text-align: center; font-size: 15px; font-weight: 700">출구</div>
+<sc-for list="{{dolls}}" as="d" hint-placeholder-count="9">
+<div style="position: absolute; left: {{d.x}}px; top: {{d.y}}px; z-index: {{d.z}}; transform: rotate({{d.r}}deg); transform-origin: 30px 34px">
+<div style="position: relative; width: 60px; height: 60px">
+<sc-if value="{{d.strap}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 20px; top: -20px; width: 20px; height: 26px; box-sizing: border-box; border: 4px solid #2A1E10; border-bottom: none; border-radius: 10px 10px 0 0; background: transparent"></div>
+<div style="position: absolute; left: 23px; top: -17px; width: 14px; height: 22px; box-sizing: border-box; border: 2px solid #E5484D; border-bottom: none; border-radius: 7px 7px 0 0"></div>
+</sc-if>
+<sc-if value="{{d.isBear}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; left: 4px; top: 0; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; background: {{d.c}}; border: 3px solid #2A1E10"></div>
+<div style="position: absolute; left: 36px; top: 0; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; background: {{d.c}}; border: 3px solid #2A1E10"></div>
+</sc-if>
+<sc-if value="{{d.isBunny}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 9px; top: -16px; width: 15px; height: 32px; box-sizing: border-box; border-radius: 8px; background: {{d.c}}; border: 3px solid #2A1E10; transform: rotate(-10deg)"></div>
+<div style="position: absolute; left: 36px; top: -16px; width: 15px; height: 32px; box-sizing: border-box; border-radius: 8px; background: {{d.c}}; border: 3px solid #2A1E10; transform: rotate(10deg)"></div>
+</sc-if>
+<sc-if value="{{d.isCat}}" hint-placeholder-val="{{false}}">
+<svg style="position: absolute; left: 0; top: -2px" width="60" height="26" viewBox="0 0 60 26" aria-hidden="true"><path d="M5 24 L11 2 L26 16 Z" fill="{{d.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><path d="M34 16 L49 2 L55 24 Z" fill="{{d.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/></svg>
+</sc-if>
+<div style="position: absolute; left: 0; top: 8px; width: 60px; height: 52px; box-sizing: border-box; border-radius: 50%; background: {{d.c}}; border: 3px solid #2A1E10"></div>
+<div style="position: absolute; left: 19px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
+<div style="position: absolute; left: 35px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
+<sc-if value="{{d.isChick}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 24px; top: 36px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 9px solid #F08A24"></div>
+<div style="position: absolute; left: 26px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(-20deg)"></div>
+<div style="position: absolute; left: 31px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(20deg)"></div>
+</sc-if>
+<sc-if value="{{d.notChick}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; left: 25px; top: 38px; width: 10px; height: 5px; border-bottom: 3px solid #2A1E10; border-radius: 0 0 6px 6px; box-sizing: border-box"></div>
+</sc-if>
+</div>
+</div>
+</sc-for>
+<div style="position: absolute; left: 64px; top: 234px; width: 12px; height: 106px; box-sizing: border-box; background: #B9A6F2; border: 3px solid #2A1E10; border-radius: 4px 4px 0 0; z-index: 1500"></div>
+<div style="position: absolute; top: 6px; left: {{clawX}}px; width: 64px; height: 340px; transition: left {{clawDur}}s ease-in-out; transform-origin: 32px 0; animation: {{clawSwing}}; z-index: 2000">
+<div style="position: absolute; left: 29px; top: 0; width: 6px; height: {{ropeH}}px; background: #2A1E10; transition: height 1.86s ease-in-out"></div>
+<div style="position: absolute; left: 0; top: {{ropeH}}px; width: 64px; height: 80px; transition: top 1.86s ease-in-out">
+<div style="position: absolute; left: 6px; top: 12px; width: 22px; height: 48px; transform-origin: 16px 2px; transform: rotate({{prongL}}deg); transition: transform 0.4s">
+<svg width="22" height="48" viewBox="0 0 22 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 2 C8 14 3 27 5 37 Q7 46 16 42" stroke="#2A1E10" stroke-width="7"/><path d="M16 2 C8 14 3 27 5 37 Q7 46 16 42" stroke="#B4B4B4" stroke-width="3.2"/></svg>
+</div>
+<sc-for list="{{heldView}}" as="h" hint-placeholder-count="0">
+<div style="position: absolute; left: {{h.left}}px; top: {{h.top}}px; transform: rotate({{h.tilt}}deg); transform-origin: {{h.origin}}">
+<div style="position: relative; width: 60px; height: 60px">
+<sc-if value="{{h.strap}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 20px; top: -20px; width: 20px; height: 26px; box-sizing: border-box; border: 4px solid #2A1E10; border-bottom: none; border-radius: 10px 10px 0 0; background: transparent"></div>
+<div style="position: absolute; left: 23px; top: -17px; width: 14px; height: 22px; box-sizing: border-box; border: 2px solid #E5484D; border-bottom: none; border-radius: 7px 7px 0 0"></div>
+</sc-if>
+<sc-if value="{{h.isBear}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; left: 4px; top: 0; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; background: {{h.c}}; border: 3px solid #2A1E10"></div>
+<div style="position: absolute; left: 36px; top: 0; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; background: {{h.c}}; border: 3px solid #2A1E10"></div>
+</sc-if>
+<sc-if value="{{h.isBunny}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 9px; top: -16px; width: 15px; height: 32px; box-sizing: border-box; border-radius: 8px; background: {{h.c}}; border: 3px solid #2A1E10; transform: rotate(-10deg)"></div>
+<div style="position: absolute; left: 36px; top: -16px; width: 15px; height: 32px; box-sizing: border-box; border-radius: 8px; background: {{h.c}}; border: 3px solid #2A1E10; transform: rotate(10deg)"></div>
+</sc-if>
+<sc-if value="{{h.isCat}}" hint-placeholder-val="{{false}}">
+<svg style="position: absolute; left: 0; top: -2px" width="60" height="26" viewBox="0 0 60 26" aria-hidden="true"><path d="M5 24 L11 2 L26 16 Z" fill="{{h.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><path d="M34 16 L49 2 L55 24 Z" fill="{{h.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/></svg>
+</sc-if>
+<div style="position: absolute; left: 0; top: 8px; width: 60px; height: 52px; box-sizing: border-box; border-radius: 50%; background: {{h.c}}; border: 3px solid #2A1E10"></div>
+<div style="position: absolute; left: 19px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
+<div style="position: absolute; left: 35px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
+<sc-if value="{{h.isChick}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 24px; top: 36px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 9px solid #F08A24"></div>
+<div style="position: absolute; left: 26px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(-20deg)"></div>
+<div style="position: absolute; left: 31px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(20deg)"></div>
+</sc-if>
+<sc-if value="{{h.notChick}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; left: 25px; top: 38px; width: 10px; height: 5px; border-bottom: 3px solid #2A1E10; border-radius: 0 0 6px 6px; box-sizing: border-box"></div>
+</sc-if>
+</div>
+</div>
+</sc-for>
+<div style="position: absolute; left: 36px; top: 12px; width: 22px; height: 48px; transform-origin: 6px 2px; transform: rotate({{prongR}}deg); transition: transform 0.4s">
+<svg width="22" height="48" viewBox="0 0 22 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 C14 14 19 27 17 37 Q15 46 6 42" stroke="#2A1E10" stroke-width="7"/><path d="M6 2 C14 14 19 27 17 37 Q15 46 6 42" stroke="#B4B4B4" stroke-width="3.2"/></svg>
+</div>
+<div style="position: absolute; left: 12px; top: 0; width: 40px; height: 20px; box-sizing: border-box; border-radius: 6px 6px 10px 10px; background: #9A9A9A; border: 3px solid #2A1E10"></div>
+<div style="position: absolute; left: 27px; top: 4px; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; background: #E0E0E0; border: 2px solid #2A1E10"></div>
+</div>
+</div>
+</div>
+</div>
+<div style="position: absolute; top: 436px; left: 0; width: 420px; height: 184px; box-sizing: border-box; background: #7B5CE0; border: 5px solid #2A1E10; border-radius: 8px 8px 24px 24px">
+<div style="position: absolute; left: 18px; top: 30px; width: 140px; height: 110px; border-radius: 16px; background: #2A1E10; display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding-bottom: 10px; box-sizing: border-box">
+<sc-if value="{{dropped}}" hint-placeholder-val="{{false}}">
+<sc-for list="{{slotDolls}}" as="sd" hint-placeholder-count="1">
+<button onClick="{{openCap}}" aria-label="인형 열기" style="padding: 0; border: none; background: transparent; animation: drop 0.7s ease-out, pulse 0.9s ease-in-out 0.7s infinite">
+<div style="position: relative; width: 60px; height: 60px">
+<sc-if value="{{sd.strap}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 20px; top: -20px; width: 20px; height: 26px; box-sizing: border-box; border: 4px solid #2A1E10; border-bottom: none; border-radius: 10px 10px 0 0; background: transparent"></div>
+<div style="position: absolute; left: 23px; top: -17px; width: 14px; height: 22px; box-sizing: border-box; border: 2px solid #E5484D; border-bottom: none; border-radius: 7px 7px 0 0"></div>
+</sc-if>
+<sc-if value="{{sd.isBear}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; left: 4px; top: 0; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; background: {{sd.c}}; border: 3px solid #2A1E10"></div>
+<div style="position: absolute; left: 36px; top: 0; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; background: {{sd.c}}; border: 3px solid #2A1E10"></div>
+</sc-if>
+<sc-if value="{{sd.isBunny}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 9px; top: -16px; width: 15px; height: 32px; box-sizing: border-box; border-radius: 8px; background: {{sd.c}}; border: 3px solid #2A1E10; transform: rotate(-10deg)"></div>
+<div style="position: absolute; left: 36px; top: -16px; width: 15px; height: 32px; box-sizing: border-box; border-radius: 8px; background: {{sd.c}}; border: 3px solid #2A1E10; transform: rotate(10deg)"></div>
+</sc-if>
+<sc-if value="{{sd.isCat}}" hint-placeholder-val="{{false}}">
+<svg style="position: absolute; left: 0; top: -2px" width="60" height="26" viewBox="0 0 60 26" aria-hidden="true"><path d="M5 24 L11 2 L26 16 Z" fill="{{sd.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><path d="M34 16 L49 2 L55 24 Z" fill="{{sd.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/></svg>
+</sc-if>
+<div style="position: absolute; left: 0; top: 8px; width: 60px; height: 52px; box-sizing: border-box; border-radius: 50%; background: {{sd.c}}; border: 3px solid #2A1E10"></div>
+<div style="position: absolute; left: 19px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
+<div style="position: absolute; left: 35px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
+<sc-if value="{{sd.isChick}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 24px; top: 36px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 9px solid #F08A24"></div>
+<div style="position: absolute; left: 26px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(-20deg)"></div>
+<div style="position: absolute; left: 31px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(20deg)"></div>
+</sc-if>
+<sc-if value="{{sd.notChick}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; left: 25px; top: 38px; width: 10px; height: 5px; border-bottom: 3px solid #2A1E10; border-radius: 0 0 6px 6px; box-sizing: border-box"></div>
+</sc-if>
+</div>
+</button>
+</sc-for>
+</sc-if>
+</div>
+<button onPointerDown="{{startLeft}}" onPointerUp="{{stopMove}}" onPointerLeave="{{stopMove}}" onPointerCancel="{{stopMove}}" onContextMenu="{{noMenu}}" aria-label="왼쪽으로" style="position: absolute; left: 186px; top: 46px; width: 84px; height: 84px; border-radius: 50%; border: 5px solid #2A1E10; background: #FFFFFF; padding: 0; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 0 #2A1E10; touch-action: none; user-select: none; -webkit-user-select: none"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2A1E10" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button onPointerDown="{{startRight}}" onPointerUp="{{stopMove}}" onPointerLeave="{{stopMove}}" onPointerCancel="{{stopMove}}" onContextMenu="{{noMenu}}" aria-label="오른쪽으로" style="position: absolute; left: 292px; top: 46px; width: 84px; height: 84px; border-radius: 50%; border: 5px solid #2A1E10; background: #FFFFFF; padding: 0; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 0 #2A1E10; touch-action: none; user-select: none; -webkit-user-select: none"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2A1E10" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+</div>
+</sc-if>
+<div style="width: 440px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; gap: 10px">
+</div>
+<div style="display: flex; align-items: center; gap: 16px">
+<div style="width: 80px; height: 80px; border-radius: 50%; border: 4px solid #2A1E10; box-sizing: border-box; background: {{kid.color}}; display: flex; align-items: center; justify-content: center; font-family: 'Jua', sans-serif; font-size: 40px">{{kid.initial}}</div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 22px; background: #2A1E10; color: #FFFFFF; font-size: 18px; font-weight: 700">
+<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC93C" stroke="#FFFFFF" stroke-width="2"/><path d="M12 6.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#FFF6C8"/></svg>
+<span>동전 {{coinsLeft}}</span>
+<span style="opacity: 0.4">|</span>
+<span>선물</span>
+<sc-for list="{{ticketDots}}" as="td" hint-placeholder-count="3">
+<svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M2 2h26v6a3 3 0 0 0 0 6v6H2v-6a3 3 0 0 0 0-6z" fill="{{td.fill}}" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/></svg>
+</sc-for>
+</div>
+</div>
+<h1 style="margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 48px; line-height: 1.2; white-space: pre-line">{{prompt}}</h1>
+<sc-if value="{{canStop}}" hint-placeholder-val="{{false}}"><button onClick="{{stopAndOpen}}" style="height: 60px; border-radius: 30px; border: 4px solid #2A1E10; background: #FFFFFF; color: #2A1E10; font-family: 'Jua', sans-serif; font-size: 24px; order: 2">선물 다 찾았다! 그만하고 열기</button></sc-if>
+<button onClick="{{mainAction}}" style="height: 88px; border-radius: 44px; border: 4px solid #2A1E10; background: {{actionBg}}; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 34px; box-shadow: 0 7px 0 #2A1E10">{{actionLabel}}</button>
+</div>
+</div>
+</sc-if>
+
+
+<sc-if value="{{isCollection}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 26px; padding-top: 10px">
+<h1 style="margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 48px">{{collectTitle}}</h1>
+<span style="font-size: 20px; font-weight: 700">{{collectHint}}</span>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; max-width: 1200px">
+<sc-for list="{{prizes}}" as="pz" hint-placeholder-count="3">
+<button onClick="{{pz.open}}" style="width: 220px; height: 330px; border-radius: 28px; border: 4px solid #2A1E10; background: #FFFFFF; box-shadow: 0 7px 0 #2A1E10; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 14px 22px; color: #2A1E10">
+<sc-if value="{{pz.isNote}}" hint-placeholder-val="{{false}}">
+<div style="width: 140px; height: 150px; display: flex; align-items: center; justify-content: center; animation: {{pz.anim}}"><svg width="130" height="130" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v13H4z" fill="#FFF6C8" stroke="#2A1E10" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 6l8 7 8-7" fill="none" stroke="#2A1E10" stroke-width="1.4" stroke-linejoin="round"/><path d="M10.5 15.5h3" stroke="#2A1E10" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+</sc-if>
+<sc-if value="{{pz.isDoll}}" hint-placeholder-val="{{true}}">
+<div style="position: relative; width: 130px; height: 170px; animation: {{pz.anim}}">
+<div style="position: relative; width: 60px; height: 60px; transform: scale(2.1); transform-origin: 0 0; left: 2px; top: 42px">
+<sc-if value="{{pz.doll.strap}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 20px; top: -20px; width: 20px; height: 26px; box-sizing: border-box; border: 4px solid #2A1E10; border-bottom: none; border-radius: 10px 10px 0 0; background: transparent"></div>
+<div style="position: absolute; left: 23px; top: -17px; width: 14px; height: 22px; box-sizing: border-box; border: 2px solid #E5484D; border-bottom: none; border-radius: 7px 7px 0 0"></div>
+</sc-if>
+<sc-if value="{{pz.doll.isBear}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; left: 4px; top: 0; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; background: {{pz.doll.c}}; border: 3px solid #2A1E10"></div>
+<div style="position: absolute; left: 36px; top: 0; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; background: {{pz.doll.c}}; border: 3px solid #2A1E10"></div>
+</sc-if>
+<sc-if value="{{pz.doll.isBunny}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 9px; top: -16px; width: 15px; height: 32px; box-sizing: border-box; border-radius: 8px; background: {{pz.doll.c}}; border: 3px solid #2A1E10; transform: rotate(-10deg)"></div>
+<div style="position: absolute; left: 36px; top: -16px; width: 15px; height: 32px; box-sizing: border-box; border-radius: 8px; background: {{pz.doll.c}}; border: 3px solid #2A1E10; transform: rotate(10deg)"></div>
+</sc-if>
+<sc-if value="{{pz.doll.isCat}}" hint-placeholder-val="{{false}}">
+<svg style="position: absolute; left: 0; top: -2px" width="60" height="26" viewBox="0 0 60 26" aria-hidden="true"><path d="M5 24 L11 2 L26 16 Z" fill="{{pz.doll.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><path d="M34 16 L49 2 L55 24 Z" fill="{{pz.doll.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/></svg>
+</sc-if>
+<div style="position: absolute; left: 0; top: 8px; width: 60px; height: 52px; box-sizing: border-box; border-radius: 50%; background: {{pz.doll.c}}; border: 3px solid #2A1E10"></div>
+<div style="position: absolute; left: 19px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
+<div style="position: absolute; left: 35px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
+<sc-if value="{{pz.doll.isChick}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 24px; top: 36px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 9px solid #F08A24"></div>
+<div style="position: absolute; left: 26px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(-20deg)"></div>
+<div style="position: absolute; left: 31px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(20deg)"></div>
+</sc-if>
+<sc-if value="{{pz.doll.notChick}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; left: 25px; top: 38px; width: 10px; height: 5px; border-bottom: 3px solid #2A1E10; border-radius: 0 0 6px 6px; box-sizing: border-box"></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{pz.opened}}" hint-placeholder-val="{{false}}">
+<span style="padding: 5px 14px; border-radius: 14px; background: {{pz.tagBg}}; color: #FFFFFF; font-size: 16px; font-weight: 700">{{pz.tag}}</span>
+<span style="font-family: 'Jua', sans-serif; font-size: 24px; text-align: center; line-height: 1.2">{{pz.name}}</span>
+</sc-if>
+<sc-if value="{{pz.closed}}" hint-placeholder-val="{{true}}">
+<span style="font-family: 'Jua', sans-serif; font-size: 22px">{{pz.closedText}}</span>
+</sc-if>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{showLabelBtn}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<button onClick="{{printLabels}}" style="height: 60px; padding: 0 30px; border-radius: 30px; border: 4px solid #2A1E10; background: #FFC93C; font-family: 'Jua', sans-serif; font-size: 24px; color: #2A1E10">선물 라벨 뽑기 ({{labelCount}}장)</button>
+<span style="font-size: 16px; font-weight: 700">{{labelMsg}}</span>
+</div>
+</sc-if>
+<sc-if value="{{allOpened}}" hint-placeholder-val="{{false}}">
+<button onClick="{{goHome}}" style="height: 60px; padding: 0 36px; border-radius: 30px; border: 4px solid #2A1E10; background: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 24px; color: #2A1E10">처음으로</button>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{showReveal}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; inset: 0; z-index: 5; background: rgba(42, 30, 16, 0.72); display: flex; align-items: center; justify-content: center">
+<div style="position: relative; width: 280px; height: 280px; animation: zoomIn 0.6s ease-out">
+<sc-if value="{{isCapsule}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; inset: 0; animation: {{capWobble}}">
+<div style="position: absolute; top: 0; left: 0; width: 280px; height: 140px; box-sizing: border-box; border-radius: 140px 140px 0 0; background: {{capColor}}; border: 7px solid #2A1E10; border-bottom-width: 4px; animation: {{topAnim}}"></div>
+<div style="position: absolute; top: 140px; left: 0; width: 280px; height: 140px; box-sizing: border-box; border-radius: 0 0 140px 140px; background: #FFFFFF; border: 7px solid #2A1E10; border-top-width: 4px; animation: {{bottomAnim}}"></div>
+</div>
+</sc-if>
+<sc-if value="{{isClaw}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; inset: 0; animation: {{capWobble}}">
+<div style="position: absolute; left: 0; top: 0; width: 280px; height: 280px; animation: {{dollAnim}}">
+<div style="position: relative; width: 60px; height: 60px; transform: scale(3.8); transform-origin: 0 0; left: 26px; top: 40px">
+<sc-if value="{{rv.strap}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 20px; top: -20px; width: 20px; height: 26px; box-sizing: border-box; border: 4px solid #2A1E10; border-bottom: none; border-radius: 10px 10px 0 0; background: transparent"></div>
+<div style="position: absolute; left: 23px; top: -17px; width: 14px; height: 22px; box-sizing: border-box; border: 2px solid #E5484D; border-bottom: none; border-radius: 7px 7px 0 0"></div>
+</sc-if>
+<sc-if value="{{rv.isBear}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; left: 4px; top: 0; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; background: {{rv.c}}; border: 3px solid #2A1E10"></div>
+<div style="position: absolute; left: 36px; top: 0; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; background: {{rv.c}}; border: 3px solid #2A1E10"></div>
+</sc-if>
+<sc-if value="{{rv.isBunny}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 9px; top: -16px; width: 15px; height: 32px; box-sizing: border-box; border-radius: 8px; background: {{rv.c}}; border: 3px solid #2A1E10; transform: rotate(-10deg)"></div>
+<div style="position: absolute; left: 36px; top: -16px; width: 15px; height: 32px; box-sizing: border-box; border-radius: 8px; background: {{rv.c}}; border: 3px solid #2A1E10; transform: rotate(10deg)"></div>
+</sc-if>
+<sc-if value="{{rv.isCat}}" hint-placeholder-val="{{false}}">
+<svg style="position: absolute; left: 0; top: -2px" width="60" height="26" viewBox="0 0 60 26" aria-hidden="true"><path d="M5 24 L11 2 L26 16 Z" fill="{{rv.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><path d="M34 16 L49 2 L55 24 Z" fill="{{rv.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/></svg>
+</sc-if>
+<div style="position: absolute; left: 0; top: 8px; width: 60px; height: 52px; box-sizing: border-box; border-radius: 50%; background: {{rv.c}}; border: 3px solid #2A1E10"></div>
+<div style="position: absolute; left: 19px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
+<div style="position: absolute; left: 35px; top: 28px; width: 6px; height: 6px; border-radius: 50%; background: #2A1E10"></div>
+<sc-if value="{{rv.isChick}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 24px; top: 36px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 9px solid #F08A24"></div>
+<div style="position: absolute; left: 26px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(-20deg)"></div>
+<div style="position: absolute; left: 31px; top: 2px; width: 4px; height: 12px; border-radius: 2px; background: #2A1E10; transform: rotate(20deg)"></div>
+</sc-if>
+<sc-if value="{{rv.notChick}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; left: 25px; top: 38px; width: 10px; height: 5px; border-bottom: 3px solid #2A1E10; border-radius: 0 0 6px 6px; box-sizing: border-box"></div>
+</sc-if>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{splitting}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 90px; top: 90px; width: 100px; height: 100px; border-radius: 50%; background: #FFF6C8; animation: flash 0.7s ease-out forwards"></div>
+</sc-if>
+</div>
+<span style="position: absolute; bottom: 90px; left: 0; right: 0; text-align: center; font-family: 'Jua', sans-serif; font-size: 40px; color: #FFFFFF">{{revealText}}</span>
+</div>
+</sc-if>
+
+<sc-if value="{{isResult}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 190px; top: 0; width: 900px; height: 900px; border-radius: 50%; background: repeating-conic-gradient(#FFE08A 0deg 12deg, #FFF3D6 12deg 24deg); animation: spin 14s linear infinite; z-index: 0"></div>
+<div style="position: absolute; inset: 0; z-index: 1; pointer-events: none">
+<sc-for list="{{confetti}}" as="p" hint-placeholder-count="0">
+<div style="position: absolute; top: -30px; left: {{p.x}}px; width: {{p.w}}px; height: 22px; border-radius: 4px; background: {{p.c}}; animation: fall {{p.d}}s linear {{p.delay}}s infinite"></div>
+</sc-for>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding-bottom: 40px; position: relative; z-index: 2">
+<span style="font-family: 'Jua', sans-serif; font-size: 36px; background: #FFF3D6; padding: 4px 20px; border-radius: 20px">{{resultTitle}}</span>
+<div style="width: 620px; box-sizing: border-box; background: #FFFFFF; border: 5px solid #2A1E10; border-radius: 36px; padding: 32px 40px; display: flex; flex-direction: column; align-items: center; gap: 18px; box-shadow: 0 10px 0 #2A1E10; animation: pop 0.6s ease-out">
+<div style="width: 140px; height: 140px; border-radius: 50%; border: 5px solid #2A1E10; box-sizing: border-box; background: {{capColor}}; display: flex; align-items: center; justify-content: center">
+<svg width="76" height="76" viewBox="0 0 24 24" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{result.icon}}"/></svg>
+</div>
+<span style="font-family: 'Jua', sans-serif; font-size: 60px; text-align: center; line-height: 1.15">{{result.name}}</span>
+<span style="font-size: 20px; font-weight: 700">{{resultNote}}</span>
+</div>
+<sc-if value="{{hasBonus}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 4px solid #2A1E10; border-radius: 24px; padding: 12px 22px; animation: pop 0.6s ease-out 0.3s both">
+<span style="padding: 6px 14px; border-radius: 14px; background: #2A1E10; color: #FFFFFF; font-size: 17px; font-weight: 700">보너스</span>
+<sc-for list="{{bonuses}}" as="bn" hint-placeholder-count="1">
+<span style="font-family: 'Jua', sans-serif; font-size: 28px">{{bn.name}}</span>
+</sc-for>
+</div>
+</sc-if>
+<div style="display: flex; gap: 16px">
+<sc-if value="{{showBackToCollection}}" hint-placeholder-val="{{false}}">
+<button onClick="{{resultNext}}" style="height: 64px; padding: 0 34px; border-radius: 32px; border: 4px solid #2A1E10; background: #2F6FDE; font-family: 'Jua', sans-serif; font-size: 26px; color: #FFFFFF">{{resultNextLabel}}</button>
+</sc-if>
+<sc-if value="{{showHomeOnResult}}" hint-placeholder-val="{{true}}">
+<button onClick="{{goHome}}" style="height: 64px; padding: 0 40px; border-radius: 32px; border: 4px solid #2A1E10; background: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 26px; color: #2A1E10">처음으로</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+</div>
+</template>
+<script>
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'home', kid: 0, tier: 0, pin: '', knob: 0, phase: 'idle', result: null, bonuses: [], capColor: '#FFC93C', used: { kids: 2, toy: 1 }, sound: true, game: 'claw', clawX: 186, clawDur: 0.4, ropeH: 30, clawOpen: false, miss: false, missKind: '', tries: 0, swing: false, nudge: '', moving: false, slotDolls: [], heldView: [] };
+    this.nid = 0;
+    this.bodies = this.makeBodies();
+    this.held = [];
+    this.delivered = [];
+    this.timers = [];
+    this.state.quiz = this.genQuiz();
+    this.state.wrong = false;
+    const cols = ['#FFC93C', '#7CC4FF', '#FF8A80', '#9BE38A', '#C9A4FF', '#2F6FDE', '#E5484D'];
+    this.confetti = Array.from({ length: 36 }, (_, i) => ({
+      x: Math.round(Math.random() * 1260), w: 10 + Math.round(Math.random() * 8),
+      c: cols[i % cols.length], d: (2.4 + Math.random() * 2).toFixed(2), delay: (Math.random() * 2).toFixed(2)
+    }));
+  }
+  componentWillUnmount() {
+    this.timers.forEach(clearTimeout);
+    if (this.raf) cancelAnimationFrame(this.raf);
+    if (this.holdRaf) cancelAnimationFrame(this.holdRaf);
+    if (this.moveRaf) cancelAnimationFrame(this.moveRaf);
+  }
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  tone(freq, start, dur, type, vol) {
+    if (!this.state.sound) return;
+    try {
+      this.ac = this.ac || new (window.AudioContext || window.webkitAudioContext)();
+      const t = this.ac.currentTime + start;
+      const o = this.ac.createOscillator();
+      const g = this.ac.createGain();
+      o.type = type || 'square';
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol || 0.08, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(this.ac.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+  /* ---------- 인형 물리 ---------- */
+  makeBodies() {
+    const pal = ['#FFB4A8', '#FFC93C', '#9BE38A', '#7CC4FF', '#FFE08A', '#C9A4FF', '#FF8A80', '#A8D8FF', '#C6EDB0', '#F7A8D8', '#FFD1A1', '#B5E8E0'];
+    for (let i = pal.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pal[i], pal[j]] = [pal[j], pal[i]]; }
+    const kinds = ['bear', 'bunny', 'cat', 'chick'];
+    const heap = false;
+    const perch = Math.random() < 0.12;
+    const bodies = [];
+    for (let i = 0; i < 14; i++) {
+      const HP = [[104, 308], [104, 250], [160, 308], [216, 308]];
+      const hp = heap && i < HP.length ? HP[i] : null;
+      const cx = hp ? hp[0] + (Math.random() - 0.5) * 2 : 96 + Math.random() * 240;
+      const cy = hp ? hp[1] : 250 - i * 60 - Math.random() * 30;
+      const r = Math.random();
+      const deg = r < 0.45 ? (Math.random() - 0.5) * 50 : (r < 0.8 ? (Math.random() < 0.5 ? -1 : 1) * (35 + Math.random() * 60) : 180 + (Math.random() - 0.5) * 50);
+      bodies.push({ id: this.nid++, cx, cy, pcx: cx + (Math.random() - 0.5) * 2, pcy: cy, c: pal[i % pal.length], kind: kinds[Math.floor(Math.random() * 4)], strap: Math.random() < 0.35, a: deg / 57.3 });
+    }
+    for (let round = 0; round < 6; round++) {
+      const lost = [];
+      for (let k = 0; k < 1500; k++) this.physStep(bodies, (b) => lost.push(b));
+      if (!lost.length) break;
+      lost.forEach((b, i) => { b.cx = 280 + i * 20; b.cy = -40 - i * 60; b.pcx = b.cx; b.pcy = b.cy; bodies.push(b); });
+    }
+    if (perch) {
+      const Bd = bodies.filter((o) => o.cx < 120 && o.cy > 226 && o.cy < 275).sort((p, q) => p.cx - q.cx)[0];
+      const mover = bodies.filter((o) => o !== Bd).sort((p, q) => q.cx - p.cx)[0];
+      if (Bd && mover) {
+        const ax = 70, ay = 234, r1 = 28, r2 = 56;
+        const dx = Bd.cx - ax, dy = Bd.cy - ay, d = Math.hypot(dx, dy);
+        const aa = (r1 * r1 - r2 * r2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r1 * r1 - aa * aa));
+        const ux = dx / d, uy = dy / d;
+        const c1 = [ax + aa * ux + h * uy, ay + aa * uy - h * ux], c2 = [ax + aa * ux - h * uy, ay + aa * uy + h * ux];
+        const pick = [c1, c2].filter((p) => p[0] > 71 && p[1] < 232).sort((p, q) => p[1] - q[1])[0];
+        const px = pick ? pick[0] + 1.2 : -999, py = pick ? pick[1] : -999;
+        if (px < 0) { /* 걸칠 자리가 없으면 그대로 */ } else {
+        mover.cx = px; mover.cy = py; mover.pcx = px; mover.pcy = py; mover.pinned = true; mover.edge = true;
+        }
+      }
+    }
+    bodies.forEach((b) => { b.pcx = b.cx; b.pcy = b.cy; });
+    return bodies;
+  }
+  physStep(B, onLost) {
+    const D = 56, R = 28, GX = 70, GT = 234, GH = 6;
+    for (const b of B) {
+      if (b.pinned) { b.pcx = b.cx; b.pcy = b.cy; continue; }
+      const vx = (b.cx - b.pcx) * 0.995, vy = (b.cy - b.pcy) * 0.995;
+      b.pcx = b.cx; b.pcy = b.cy;
+      b.cx += vx; b.cy += vy + 0.125;
+    }
+    for (let it = 0; it < 6; it++) {
+      for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+        const a = B[i], b = B[j];
+        const dx = b.cx - a.cx, dy = b.cy - a.cy, d2 = dx * dx + dy * dy;
+        if (d2 < D * D && d2 > 0.0001) {
+          const d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
+          if (a.pinned && b.pinned) continue;
+          const o = (D - d) / (a.pinned || b.pinned ? 1 : 2);
+          if (!a.pinned) { a.cx -= nx * o; a.cy -= ny * o; }
+          if (!b.pinned) { b.cx += nx * o; b.cy += ny * o; }
+        }
+      }
+      for (const b of B) {
+        if (b.pinned) continue;
+        if (b.cy >= GT) {
+          if (Math.abs(b.cx - GX) < R + GH) {
+            const nx = b.pcx >= GX ? GX + R + GH : GX - R - GH;
+            b.cx = nx; b.pcx = nx;
+          }
+        } else {
+          const dx = b.cx - GX, dy = b.cy - GT, d = Math.hypot(dx, dy);
+          if (d < R && d > 0.001) { b.cx = GX + dx / d * R; b.cy = GT + dy / d * R; }
+        }
+        if (b.cx >= GX && b.cy > 310) { b.cy = 310; b.pcx = b.cx - (b.cx - b.pcx) * 0.85; }
+        if (b.cx < 28) { b.cx = 28; b.pcx = 28; }
+        if (b.cx > 342) { b.cx = 342; b.pcx = 342; }
+      }
+    }
+    for (const b of B) {
+      if (b.pinned) continue;
+      const mv = b.cx - b.pcx;
+      if (Math.abs(mv) > 0.12) b.a = (b.a || 0) + mv / 28;
+    }
+    const MU = 0.35;
+    for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+      const a = B[i], b = B[j];
+      const dx = b.cx - a.cx, dy = b.cy - a.cy, d = Math.hypot(dx, dy);
+      if (d > D + 0.6 || d < 0.001) continue;
+      const tx = -dy / d, ty = dx / d;
+      const vt = ((b.cx - b.pcx) - (a.cx - a.pcx)) * tx + ((b.cy - b.pcy) - (a.cy - a.pcy)) * ty;
+      const k = vt * MU / 2;
+      a.pcx -= tx * k; a.pcy -= ty * k; b.pcx += tx * k; b.pcy += ty * k;
+    }
+    for (const b of B) {
+      const dx = b.cx - GX, dy = b.cy - GT, d = Math.hypot(dx, dy);
+      if (b.cy < GT && d < R + 0.6 && d > 0.001) {
+        const tx = -dy / d, ty = dx / d;
+        const vt = (b.cx - b.pcx) * tx + (b.cy - b.pcy) * ty;
+        b.pcx += tx * vt * 0.12; b.pcy += ty * vt * 0.12;
+      }
+    }
+    for (const b of B) {
+      const vx = b.cx - b.pcx, vy = b.cy - b.pcy, sp = Math.hypot(vx, vy), VM = 5;
+      if (sp > VM) { b.pcx = b.cx - vx / sp * VM; b.pcy = b.cy - vy / sp * VM; }
+    }
+    for (let i = B.length - 1; i >= 0; i--) {
+      if (B[i].cy > 400) { const b = B.splice(i, 1)[0]; if (onLost) onLost(b); }
+    }
+  }
+  placeFree(b) {
+    for (let k = 0; k < 80; k++) {
+      const hit = this.bodies.some((o) => o !== b && Math.hypot(o.cx - b.cx, o.cy - b.cy) < 55);
+      if (!hit) break;
+      b.cy -= 3;
+    }
+    b.pcy = b.cy;
+  }
+  runSim() {
+    if (this.raf) return;
+    let calm = 0, frames = 0;
+    const tick = () => {
+      const lost = [];
+      this.physStep(this.bodies, (b) => lost.push(b));
+      this.physStep(this.bodies, (b) => lost.push(b));
+      lost.forEach((b) => this.deliver(b, true));
+      frames++;
+      let mv = 0;
+      for (const b of this.bodies) mv = Math.max(mv, Math.abs(b.cx - b.pcx), Math.abs(b.cy - b.pcy));
+      calm = mv < 0.05 ? calm + 1 : 0;
+      this.setState({ simTick: frames });
+      if (calm > 30 || frames > 1200) { this.raf = null; return; }
+      this.raf = requestAnimationFrame(tick);
+    };
+    this.raf = requestAnimationFrame(tick);
+  }
+  dollView(b) {
+    return { c: b.c, strap: !!b.strap, isBear: b.kind === 'bear', isBunny: b.kind === 'bunny', isCat: b.kind === 'cat', isChick: b.kind === 'chick', notChick: b.kind !== 'chick' };
+  }
+
+  /* ---------- 보상 ---------- */
+  deliver(b, fromPile) {
+    this.delivered.push(b);
+    this.tone(150, 0, 0.25, 'triangle', 0.22); this.buzz(70);
+    if (fromPile && (this.state.phase === 'idle' || this.state.phase === 'allDone') && this.state.screen === 'machine') {
+      this.delivered = this.delivered.filter((x) => x !== b);
+      this.addPrizes([b], false);
+      this.setState({ tries: 0, lastGot: 1 });
+    }
+  }
+  /* 인형을 뽑을 때마다 티켓 1장과 교환. 한 번에 두 개가 나와도 1장. extraOnly면 티켓 없이 덤으로 나온 인형 */
+  addPrizes(list, extraOnly) {
+    const { pools, bonusPool, kids } = this.data();
+    const kid = kids[this.state.kid];
+    const KKWANG = 0.25;
+    const pickBonus = () => bonusPool[Math.floor(Math.random() * bonusPool.length)];
+    /* 선물은 티켓 수만큼. 그 뒤로 뽑은 인형과 같이 딸려 온 인형은 보너스 */
+    let gifts = (this.state.prizes || []).filter((p) => p.gift).length;
+    const add = list.map((b, i) => {
+      const main = i === 0 && !extraOnly && gifts < (this.state.tickets || 0);
+      if (main) gifts++;
+      const kkwang = main && Math.random() < KKWANG;
+      return { kind: 'doll', doll: this.dollView(b), reward: main && !kkwang ? this.draw(pools[kid.pool]) : pickBonus(), bonus: !main, gift: main, kkwang, opened: false };
+    });
+    this.setState({ prizes: (this.state.prizes || []).concat(add) });
+  }
+  /* 뽑은 인형을 바로 열어서 선물 보여 주기 */
+  revealPrize(i) {
+    const pz = (this.state.prizes || [])[i];
+    if (!pz || pz.opened) return;
+    this.setState({ openIdx: i, phase: 'reveal', capColor: pz.doll.c, resultNoteKind: pz.kkwang ? 'note' : 'doll' });
+    [0, 0.25, 0.5, 0.75].forEach((t) => this.tone(300, t, 0.08, 'square', 0.05));
+    this.later(() => {
+      this.setState({ phase: 'split' });
+      this.tone(900, 0, 0.12, 'sine', 0.12);
+      [523, 659, 784, 1047].forEach((f, k) => this.tone(f, 0.15 + k * 0.12, k === 3 ? 0.5 : 0.14, 'triangle', 0.14));
+      this.buzz([60, 40, 120]);
+    }, 1300);
+    this.later(() => {
+      const used = { ...this.state.used };
+      if (!pz.bonus && !pz.kkwang) used[pz.reward.id] = (used[pz.reward.id] || 0) + 1;
+      const prizes = this.state.prizes.map((p, k) => k === i ? { ...p, opened: true } : p);
+      this.setState({ screen: 'result', phase: 'idle', used, prizes, result: pz.reward, resultBonus: pz.bonus || !!pz.kkwang });
+    }, 2000);
+  }
+  openNext() {
+    const i = (this.state.prizes || []).findIndex((p) => !p.opened);
+    if (i >= 0) this.revealPrize(i);
+  }
+  /* 결과 화면에서 기계로 돌아가기 */
+  backToMachine() {
+    const left = this.state.ticketsLeft || 0;
+    this.setState({ screen: 'machine', phase: left > 0 ? 'idle' : 'allDone' });
+  }
+  /* 다른 뽑기 화면으로 오늘 정보 넘기기 */
+  saveToday(game) {
+    const kid = this.data().kids[this.state.kid];
+    try { localStorage.setItem('rewardToday', JSON.stringify({ game, kid: kid.name, stamps: this.state.stamps || 0, tickets: this.state.tickets || 0, test: !!this.opts().test, t: Date.now() })); } catch (e) {}
+  }
+  /* 부모 설정 (라벨 뽑기, 테스트 모드) */
+  opts() { try { return JSON.parse(localStorage.getItem('rewardOpts') || '{}') || {}; } catch (e) { return {}; } }
+  setOpt(k, v) { const o = this.opts(); o[k] = v; try { localStorage.setItem('rewardOpts', JSON.stringify(o)); } catch (e) {} this.setState({ optTick: (this.state.optTick || 0) + 1 }); }
+  loadLabelLib() {
+    if (window.RewardLabel) return Promise.resolve();
+    if (!this.lpLoading) this.lpLoading = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = './labelprint.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+    return this.lpLoading;
+  }
+  printLabels(ids) {
+    const say = (t) => this.setState({ labelMsg: t });
+    say('라벨 준비 중...');
+    this.loadLabelLib().then(() => window.RewardLabel.print(ids, say)).catch(() => say('라벨 프로그램을 불러오지 못했어요'));
+  }
+  finish() {
+    const s = this.state;
+    if (s.phase !== 'idle' && s.phase !== 'grabbing') return false;
+    const got = this.delivered.slice();
+    this.delivered = [];
+    let left = this.state.ticketsLeft || 0;
+    let refund = false;
+    if (got.length) { this.addPrizes(got, false); this.setState({ tries: 0 }); }
+    else {
+      /* 선물 수만큼은 꼭 뽑히게: 남은 동전으로 모자라면 동전을 돌려줌 */
+      const need = (this.state.tickets || 0) - (this.state.prizes || []).filter((p) => p.gift).length;
+      if (need > left) { left += 1; refund = true; }
+      this.setState({ tries: (this.state.tries || 0) + 1, ticketsLeft: left });
+    }
+    this.refunded = refund;
+    if (got.length) { [523, 659, 784].forEach((f, i) => this.tone(f, i * 0.1, 0.15, 'triangle', 0.12)); this.buzz([40, 30, 80]); }
+    else [392, 330, 262].forEach((f, i) => this.tone(f, i * 0.18, 0.2, 'triangle', 0.12));
+    this.setState({ phase: left > 0 ? 'idle' : 'allDone', lastGot: got.length, miss: got.length === 0, missKind: 'slip', nudge: got.length ? 'nudgeLb 1.3s ease-out' : 'nudgeLa 1.3s ease-out' });
+    return true;
+  }
+
+  /* ---------- 계산 문제 ---------- */
+  genQuiz() {
+    const r = (n) => 1 + Math.floor(Math.random() * n);
+    for (let k = 0; k < 200; k++) {
+      const md = Math.random() < 0.5 ? '×' : '÷';
+      const as = Math.random() < 0.5 ? '+' : '−';
+      let mdVal, mdText;
+      if (md === '×') {
+        const a = r(8) + 1, b = r(8) + 1;
+        mdVal = a * b; mdText = a + ' × ' + b;
+      } else {
+        const b = r(8) + 1;
+        const q = r(Math.floor(9 / b));
+        if (q === 1 && Math.random() < 0.5) continue;
+        mdVal = q; mdText = (b * q) + ' ÷ ' + b;
+      }
+      const c = r(9);
+      const first = Math.random() < 0.5;
+      const ans = first ? (as === '+' ? mdVal + c : mdVal - c) : (as === '+' ? c + mdVal : c - mdVal);
+      if (ans < 0) continue;
+      return { text: first ? mdText + ' ' + as + ' ' + c : c + ' ' + as + ' ' + mdText, ans };
+    }
+    return { text: '7 × 8 − 3', ans: 53 };
+  }
+
+  data() {
+    const I = {
+      star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
+      book: 'M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z',
+      heart: 'M12 20s-7-4.5-9-9a4.5 4.5 0 0 1 9-3 4.5 4.5 0 0 1 9 3c-2 4.5-9 9-9 9z',
+      bowl: 'M3 11h18a9 9 0 0 1-18 0zM8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5',
+      pencil: 'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3',
+      ticket: 'M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v10',
+      tree: 'M12 2l6 8h-3l4 6H5l4-6H6zM12 16v6',
+      film: 'M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4',
+      gift: 'M3 8h18v4H3zM12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5',
+      bubble: 'M3 14a5 5 0 1 0 10 0a5 5 0 1 0-10 0zM14 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0zM15 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0z',
+      smile: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01',
+      plane: 'M2 12l20-8-6 18-4-8z'
+    };
+    const pools = {
+      small: [
+        { id: 'sticker', name: '스티커 하나 고르기', w: 20, icon: I.star },
+        { id: 'color', name: '색칠나라 30분', w: 15, icon: 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8zM7.5 11h.01M9.5 7h.01M14.5 7h.01M17 10.5h.01' },
+        { id: 'book', name: '잠자리 책 한 권 더', w: 20, icon: I.book },
+        { id: 'date', name: '엄마랑 단둘이 놀기', w: 20, icon: I.heart },
+        { id: 'menu', name: '저녁 메뉴 고르기', w: 15, icon: I.bowl },
+        { id: 'pencil', name: '예쁜 연필 한 자루', w: 10, icon: I.pencil }
+      ],
+      big: [
+        { id: 'kids', name: '키즈카페 30분', w: 35, max: 4, icon: I.ticket },
+        { id: 'park', name: '아빠랑 공원 소풍', w: 25, icon: I.tree },
+        { id: 'movie', name: '우리 집 영화의 밤', w: 25, icon: I.film },
+        { id: 'toy', name: '장난감 고르기', w: 15, max: 1, icon: I.gift }
+      ],
+      mix: [
+        { id: 'kids', name: '키즈카페 30분', w: 14, max: 4, icon: I.ticket },
+        { id: 'park', name: '아빠랑 공원 소풍', w: 4, max: 1, icon: I.tree },
+        { id: 'movie', name: '우리 집 영화의 밤', w: 4, max: 1, icon: I.film },
+        { id: 'toy', name: '장난감 고르기', w: 2, max: 1, icon: I.gift },
+        { id: 'color', name: '색칠나라 30분', w: 14, icon: 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8zM7.5 11h.01M9.5 7h.01M14.5 7h.01M17 10.5h.01' },
+        { id: 'date', name: '엄마랑 단둘이 놀기', w: 8, icon: I.heart },
+        { id: 'dad', name: '아빠랑 단둘이 놀기', w: 8, icon: 'M12 3a4 4 0 1 0 0.01 0zM4 21c0-4.5 3.5-7 8-7s8 2.5 8 7' },
+        { id: 'basket', name: '보물 바구니', w: 12, icon: 'M3 10h18l-2 10H5zM7 10l5-6 5 6M9 14v3M12 14v3M15 14v3' },
+        { id: 'book', name: '잠자리 책 한 권 더', w: 14, icon: I.book },
+        { id: 'menu', name: '저녁 메뉴 고르기', w: 10, icon: I.bowl }
+      ],
+      baby: [
+        { id: 'bubble', name: '비눗방울 놀이', w: 40, icon: I.bubble },
+        { id: 'peek', name: '까꿍 놀이', w: 30, icon: I.smile },
+        { id: 'plane', name: '아빠 비행기 태우기', w: 30, icon: I.plane }
+      ]
+    };
+    const bonusPool = [
+      { name: '뽀뽀해 주기', icon: I.heart }, { name: '하이파이브 하기', icon: I.star }, { name: '꼭 안아 주기', icon: I.heart },
+      { name: '간지럼 10초', icon: I.smile }, { name: '칭찬 한마디', icon: I.star }, { name: '박수 짝짝짝', icon: I.star }
+    ];
+    const kids = [
+      { name: '혜빈', initial: '혜', call: '혜빈아', color: '#FFB4A8', board: '도장 3개면 티켓 1장', th: [3, 5, 8], pool: 'mix', tiers: [{ label: '오늘 뽑기', pool: 'mix' }] },
+      { name: '수빈', initial: '수', call: '수빈아', color: '#A8D8FF', board: '도장 3개면 티켓 1장', th: [3, 5, 8], pool: 'mix', tiers: [{ label: '오늘 뽑기', pool: 'mix' }] },
+    ];
+    return { pools, bonusPool, kids };
+  }
+  draw(pool) {
+    const used = { ...this.state.used };
+    (this.state.prizes || []).forEach((p) => { if (!p.opened && !p.bonus && p.reward && p.reward.id) used[p.reward.id] = (used[p.reward.id] || 0) + 1; });
+    const open = pool.filter((r) => !r.max || (used[r.id] || 0) < r.max);
+    const total = open.reduce((s, r) => s + r.w, 0);
+    let x = Math.random() * total;
+    for (const r of open) { x -= r.w; if (x <= 0) return r; }
+    return open[open.length - 1];
+  }
+
+  /* ---------- 집게 ---------- */
+  startHold(items) {
+    if (this.holdRaf) cancelAnimationFrame(this.holdRaf);
+    const t0 = performance.now();
+    const tick = () => {
+      if (!this.held.length) { this.holdRaf = null; this.setState({ heldView: [], holdOff: 0 }); return; }
+      const t = performance.now() - t0;
+      let maxOff = 0;
+      const view = this.held.map((it) => {
+        const p = it.profile(t);
+        it.off = p.off; it.tilt = p.tilt;
+        maxOff = Math.max(maxOff, p.off);
+        const base = this.dollView(it.b);
+        if (it.mode === 'strap') {
+          return { ...base, left: 2 + it.side, top: Math.round(52 + p.off * 0.6), tilt: (p.tilt + 10 * Math.sin(t / 280)).toFixed(1), origin: '30px -18px' };
+        }
+        return { ...base, left: 2 + it.side, top: Math.round(22 + p.off), tilt: (p.tilt + (it.b.a || 0) * 57.3).toFixed(1), origin: '30px 34px' };
+      });
+      this.setState({ heldView: view, holdOff: maxOff });
+      this.holdRaf = requestAnimationFrame(tick);
+    };
+    this.holdRaf = requestAnimationFrame(tick);
+  }
+  resetClaw() {
+    this.timers.forEach(clearTimeout); this.timers = [];
+    if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
+    if (this.holdRaf) { cancelAnimationFrame(this.holdRaf); this.holdRaf = null; }
+    if (this.moveRaf) { cancelAnimationFrame(this.moveRaf); this.moveRaf = null; }
+    this.bodies = this.makeBodies();
+    this.held = [];
+    this.delivered = [];
+    return { wallHit: false, prizes: [], openIdx: -1, resultBonus: false, clawX: 186, clawDur: 0.4, ropeH: 30, clawOpen: false, miss: false, missKind: '', tries: 0, swing: false, nudge: '', moving: false, slotDolls: [], heldView: [], holdOff: 0, bonuses: [] };
+  }
+
+  renderVals() {
+    const { pools, kids } = this.data();
+    const s = this.state;
+    const kid = kids[s.kid];
+    const tier = kid.tiers[s.tier] || kid.tiers[0];
+    const go = (patch) => () => { this.timers.forEach(clearTimeout); this.timers = []; this.setState(patch); };
+
+    const press = (d) => () => {
+      this.tone(880, 0, 0.06, 'sine', 0.06);
+      const cur = this.state.pin;
+      if (d === 'del') return this.setState({ pin: cur.slice(0, -1), wrong: false });
+      if (d === 'ok') {
+        if (cur === '') return;
+        if ((this.state.tickets || 0) < 1 && this.opts().test) this.setState({ stamps: 8, tickets: 3 });
+        if ((this.state.tickets || 0) < 1) { this.setState({ noTicket: true, pin: '' }); this.tone(180, 0, 0.3, 'square', 0.08); return; }
+        if (Number(cur) === this.state.quiz.ans) {
+          [660, 880].forEach((f, i) => this.tone(f, i * 0.1, 0.12, 'sine', 0.1));
+          this.later(() => this.setState({ screen: 'choose', pin: '', wrong: false }), 250);
+        } else {
+          this.tone(180, 0, 0.3, 'square', 0.08); this.buzz(150);
+          this.setState({ wrong: true, pin: '' });
+          this.later(() => this.setState({ wrong: false, quiz: this.genQuiz() }), 900);
+        }
+        return;
+      }
+      if (cur.length >= 2) return;
+      this.setState({ pin: cur + d, wrong: false });
+    };
+    const keyList = ['1','2','3','4','5','6','7','8','9','del','0','ok'].map((k) => ({
+      label: k === 'del' ? '지우기' : (k === 'ok' ? '확인' : k),
+      aria: k === 'del' ? '지우기' : (k === 'ok' ? '확인' : k),
+      bg: k === 'ok' ? '#2F6FDE' : '#FFF3D6',
+      fg: k === 'ok' ? '#FFFFFF' : '#2A1E10',
+      press: press(k)
+    }));
+
+    /* 캡슐 */
+    const turn = () => {
+      if (this.state.phase !== 'idle') return;
+      const colors = ['#FFC93C', '#7CC4FF', '#FF8A80', '#9BE38A', '#C9A4FF'];
+      const capColor = colors[Math.floor(Math.random() * colors.length)];
+      const result = this.draw(pools[tier.pool]);
+      this.setState({ phase: 'turning', knob: this.state.knob + 720, capColor, result, bonuses: [], resultBonus: false, prizes: [], openIdx: -1 });
+      for (let i = 0; i < 14; i++) this.tone(520 + (i % 2) * 140, i * 0.14, 0.05, 'square', 0.05);
+      this.buzz([30, 110, 30, 110, 30, 110, 30]);
+      this.later(() => { this.setState({ phase: 'dropped' }); this.tone(140, 0, 0.25, 'triangle', 0.25); this.buzz(80); }, 2200);
+    };
+    const openCap = () => {
+      if (this.state.phase !== 'dropped') return;
+      if (this.state.game === 'claw') { this.setState({ screen: 'collection', phase: 'idle' }); this.tone(660, 0, 0.1, 'sine', 0.1); return; }
+      this.setState({ phase: 'reveal' });
+      [0, 0.25, 0.5, 0.75].forEach((t) => this.tone(300, t, 0.08, 'square', 0.05));
+      this.later(() => {
+        this.setState({ phase: 'split' });
+        this.tone(900, 0, 0.12, 'sine', 0.12);
+        [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.15 + i * 0.12, i === 3 ? 0.5 : 0.14, 'triangle', 0.14));
+        this.buzz([60, 40, 120]);
+      }, 1300);
+      this.later(() => {
+        const used = { ...this.state.used };
+        const r = this.state.result;
+        used[r.id] = (used[r.id] || 0) + 1;
+        this.setState({ screen: 'result', phase: 'idle', used });
+      }, 2000);
+    };
+
+    /* 집게 이동: 누르고 있으면 계속 */
+    const startMove = (dir) => (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      if (this.state.phase !== 'idle') return;
+      if (this.moveRaf) cancelAnimationFrame(this.moveRaf);
+      this.moveDir = dir;
+      let last = performance.now(), acc = 0;
+      this.tone(330, 0, 0.06, 'square', 0.05);
+      this.setState({ moving: true, miss: false, nudge: '', clawDur: 0 });
+      const tick = () => {
+        const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+        const nx = Math.max(-10, Math.min(298, this.state.clawX + dir * 84 * dt));
+        acc += dt;
+        if (acc > 0.13) { acc = 0; this.tone(95, 0, 0.08, 'sawtooth', 0.03); }
+        this.setState({ clawX: nx });
+        this.moveRaf = requestAnimationFrame(tick);
+      };
+      this.moveRaf = requestAnimationFrame(tick);
+    };
+    const stopMove = () => {
+      if (!this.moveRaf) return;
+      cancelAnimationFrame(this.moveRaf); this.moveRaf = null;
+      const flip = this.state.nudgeFlip ? 'a' : 'b';
+      this.setState({ moving: false, clawDur: 0.4, nudge: 'nudge' + (this.moveDir > 0 ? 'R' : 'L') + flip + ' 1.3s ease-out', nudgeFlip: !this.state.nudgeFlip });
+    };
+
+    /* 집게 잡기 */
+    const attempt = (s.tries || 0) + 1;
+    const rate = attempt === 1 ? 0.1 : (attempt === 2 ? 0.22 : 0.5);
+    const grab = () => {
+      if (this.state.phase !== 'idle' || this.moveRaf) return;
+      if ((this.state.ticketsLeft || 0) <= 0) return;
+      const coins = this.state.ticketsLeft || 0;
+      const need = (this.state.tickets || 0) - (this.state.prizes || []).filter((p) => p.gift).length;
+      const must = need > 0 && coins <= need;
+      this.setState({ played: true, ticketsLeft: this.opts().test ? coins : coins - 1 });
+      const B = this.bodies;
+      const X = this.state.clawX + 32;
+      const cands = [];
+      B.forEach((b) => {
+        if (Math.abs(b.cx - X) <= 18) cands.push({ b, mode: 'body', top: b.cy - 28 });
+        if (b.strap) {
+          const sx = b.cx + Math.sin(b.a || 0) * 40, sy = b.cy - Math.cos(b.a || 0) * 40;
+          if (Math.abs(sx - X) <= 16 && sy < b.cy + 28) cands.push({ b, mode: 'strap', top: sy - 8 });
+        }
+      });
+      const nearWall = Math.abs(X - 70) < 32;
+      const maxRope = nearWall ? 168 : 262;
+      const reach = cands.filter((c) => c.top - 26 <= maxRope);
+      /* 고리는 집게 발이 살짝 파고들어 걸 수 있어서 12px 더 아래에 있어도 먼저 걸림 */
+      reach.sort((p, q) => (p.top - (p.mode === 'strap' ? 12 : 0)) - (q.top - (q.mode === 'strap' ? 12 : 0)));
+      const primary = reach[0] || null;
+      let second = null;
+      if (primary) {
+        second = reach.find((c) => c.b !== primary.b && c.top <= primary.top + 36 && (c.mode === 'strap' || primary.mode === 'strap')) || null;
+        if (second && Math.random() > 0.7) second = null;
+      }
+      this.delivered = [];
+      this.setState({ phase: 'grabbing', clawOpen: true, miss: false, nudge: '', bonuses: [], wallHit: nearWall });
+      if (nearWall && !primary) this.later(() => { this.tone(90, 0, 0.15, 'square', 0.12); this.buzz(50); }, 1900);
+      for (let i = 0; i < 52; i++) this.tone(110 + (i % 2) * 20, i * 0.16, 0.12, 'sawtooth', 0.025);
+
+      const ropeT = primary ? Math.max(30, Math.min(maxRope, primary.top - 26)) : maxRope;
+      const bottom = primary ? primary.top + 44 : (nearWall ? 234 : 340);
+      const heldSet = new Set([primary && primary.b, second && second.b].filter(Boolean));
+      B.forEach((b) => {
+        if (heldSet.has(b)) return;
+        const dx = b.cx - X;
+        if (b.pinned) {
+          if (dx < 0 && dx > -60 && b.cy - 28 < bottom) {
+            const f = Math.max(0, Math.min(1, (b.cy - 28 - 84) / Math.max(1, bottom - 84)));
+            const tip = Math.random() < 0.4;
+            this.later(() => {
+              b.pinned = false;
+              if (tip) { b.pcx = b.cx + 1.5; b.pcy = b.cy + 0.8; } else { b.pcx = b.cx - 0.5; }
+              this.runSim();
+              this.tone(230, 0, 0.08, 'square', 0.05);
+            }, 300 + 1860 * f);
+          } else {
+            b.pinned = false;
+          }
+          return;
+        }
+        if (Math.abs(dx) >= 52) return;
+        if (primary && primary.mode === 'body' && b.cy >= primary.b.cy) return;
+        if (b.cy - 28 >= bottom) return;
+        const f = Math.max(0, Math.min(1, (b.cy - 28 - 84) / Math.max(1, bottom - 84)));
+        const sg = Math.abs(dx) < 1 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(dx);
+        this.later(() => {
+          b.pcx = b.cx - sg * 1.5; b.pcy = b.cy + 0.8;
+          this.runSim();
+          this.tone(230, 0, 0.08, 'square', 0.05);
+        }, 300 + 1860 * f);
+      });
+
+      const startX = this.state.clawX;
+      const ease = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+      const clawXAt = (t) => startX + (-10 - startX) * ease((t - 4650) / 3700);
+      const ropeAt = (t) => ropeT + (30 - ropeT) * ease((t - 2650) / 1860);
+      const mkProfile = (style, dropT, slipLen) => {
+        if (style === 'clean') return (t) => ({ off: 1.5 * Math.sin(t / 170), tilt: 2 * Math.sin(t / 230) });
+        if (style === 'nail') return (t) => {
+          const u = Math.max(0, Math.min(1, (t - 900) / 1900));
+          const base = 14 * u * u * (3 - 2 * u);
+          return { off: base + (u > 0 ? 1.5 * Math.sin(t / 60) : 0), tilt: (u > 0 ? 7 * u : 0) * Math.sin(t / 110) };
+        };
+        const s0 = dropT - slipLen;
+        return (t) => {
+          const rel = t + 2300;
+          if (rel < s0) return { off: 1.5 * Math.sin(t / 170), tilt: 2 * Math.sin(t / 230) };
+          const u = Math.min(1, (rel - s0) / slipLen);
+          return { off: 20 * u * u, tilt: 10 * u * Math.sin(t / 80) };
+        };
+      };
+      const plan = [];
+      if (primary) {
+        const r1 = must ? 1 : rate;
+        const ok1 = Math.random() < r1;
+        plan.push({ c: primary, ok: ok1, style: ok1 ? (Math.random() < 0.45 ? 'nail' : 'clean') : 'fail', side: second ? -12 : 0 });
+        if (second) {
+          const ok2 = Math.random() < 0.3;
+          plan.push({ c: second, ok: ok2, style: ok2 ? 'clean' : 'fail', side: 14 });
+        }
+        this.setState({ capColor: primary.b.c });
+      }
+      this.later(() => this.setState({ ropeH: ropeT }), 300);
+      this.later(() => {
+        this.setState({ clawOpen: false });
+        this.tone(500, 0, 0.06, 'square', 0.05);
+        if (!plan.length) return;
+        this.bodies = this.bodies.filter((b) => !plan.some((p) => p.c.b === b));
+        this.held = plan.map((p) => {
+          const dropT = Math.random() < 0.4 ? 6400 + Math.random() * 1800 : 3500 + Math.random() * 3000;
+          const slipLen = 700 + Math.random() * 500;
+          const it = { b: p.c.b, mode: p.c.mode, side: p.side, profile: mkProfile(p.style, dropT, slipLen), off: 0, tilt: 0 };
+          it.b.pinned = false;
+          if (p.c.mode === 'strap') it.b.a = 0;
+          if (!p.ok) {
+            for (let i = 0; i < 6; i++) this.later(() => this.tone(200 + Math.random() * 60, 0, 0.05, 'square', 0.045), Math.max(0, dropT - slipLen + i * (slipLen / 6) - 2300));
+            this.later(() => {
+              if (!this.held.includes(it)) return;
+              const b = it.b;
+              const x = clawXAt(dropT) + 32 + it.side;
+              const vx = clawXAt(dropT + 8) - clawXAt(dropT);
+              const top = it.mode === 'strap' ? 52 + it.off * 0.6 : 22 + it.off;
+              const cy = 6 + ropeAt(dropT) + top + 32;
+              if (it.mode === 'strap') b.a = (it.tilt || 0) / 57.3;
+              b.cx = Math.max(28, Math.min(342, x)); b.cy = cy; b.pcx = b.cx - vx; b.pcy = cy;
+              this.held = this.held.filter((h) => h !== it);
+              this.placeFree(b);
+              this.bodies = this.bodies.concat([b]);
+              this.runSim();
+              this.later(() => { this.tone(120, 0, 0.2, 'triangle', 0.2); this.buzz(60); }, 450);
+            }, dropT - 2300);
+          } else if (p.style === 'nail') {
+            for (let i = 0; i < 10; i++) this.later(() => this.tone(180 + Math.random() * 40, 0, 0.05, 'square', 0.04), 900 + i * 330);
+          }
+          return it;
+        });
+        this.startHold(this.held);
+        this.runSim();
+        this.buzz(40);
+      }, 2300);
+      this.later(() => this.setState({ ropeH: 30 }), 2650);
+      this.later(() => this.setState({ clawDur: 3.7, clawX: -10 }), 4650);
+      this.later(() => {
+        this.setState({ clawOpen: true });
+        const arrived = this.held.slice();
+        this.held = [];
+        arrived.forEach((it) => {
+          const b = it.b;
+          const top = it.mode === 'strap' ? 52 + (it.off || 0) * 0.6 : 22 + (it.off || 0);
+          if (it.mode === 'strap') b.a = (it.tilt || 0) / 57.3;
+          b.cx = Math.max(28, Math.min(40, 22 + it.side)); b.cy = 6 + 30 + top + 32; b.pcx = b.cx; b.pcy = b.cy;
+          this.placeFree(b);
+          this.bodies = this.bodies.concat([b]);
+        });
+        if (arrived.length) this.runSim();
+      }, 8500);
+      const settleThenFinish = (tries) => {
+        const falling = this.bodies.some((b) => b.cx < 64 || Math.abs(b.cy - b.pcy) > 0.3);
+        if (falling && tries < 12) { this.later(() => settleThenFinish(tries + 1), 250); return; }
+        this.finish();
+      };
+      this.later(() => { this.setState({ clawOpen: false }); settleThenFinish(0); }, 9000);
+    };
+
+    const openPrize = (i) => () => { if (this.state.phase === 'idle') this.revealPrize(i); };
+    const test = !!this.opts().test;
+    const labelIds = (s.prizes || []).filter((p) => p.opened && !p.bonus && !p.kkwang && p.reward && p.reward.id).map((p) => p.reward.id);
+    const isClaw = s.game === 'claw';
+    /* 한 번 뽑기 시작하면 다 끝날 때까지 처음으로 못 감 */
+    const clawLocked = !test && !!s.played && s.screen !== 'home' && !((s.prizes || []).every((p) => p.opened) && s.phase !== 'grabbing' && s.screen === 'collection');
+    const ph = s.phase;
+    const r = s.result || pools.small[0];
+    let resultNote = '언제 할지 엄마 아빠랑 정해요';
+    if (r.max) resultNote = '이번 달 남은 횟수 ' + Math.max(0, r.max - (s.used[r.id] || 0)) + '번';
+    if (s.resultBonus) resultNote = '지금 바로 해 줘요!';
+    const balls = [
+      [20, 180, '#FFC93C'], [78, 200, '#7CC4FF'], [138, 210, '#FF8A80'], [196, 196, '#9BE38A'], [250, 170, '#C9A4FF'],
+      [48, 124, '#FF8A80'], [108, 146, '#C9A4FF'], [168, 140, '#FFC93C'], [226, 112, '#7CC4FF'], [140, 84, '#9BE38A']
+    ].map(([x, y, c], i) => ({ x, y, c, anim: ph === 'turning' ? 'tumble ' + (0.45 + (i % 3) * 0.12) + 's ease-in-out ' + (i * 0.04) + 's infinite' : 'none' }));
+    const two = (s.slotDolls || []).length > 1;
+    const giftsGot = (s.prizes || []).filter((p) => p.gift).length;
+    const prompts = isClaw
+      ? { idle: !s.played ? kid.call + ',\n화살표를 꾹 누르고\n잡기를 눌러 봐!' : (s.lastGot > 0 ? '인형 획득!\n선물 ' + giftsGot + ' / ' + (s.tickets || 0) + (test ? '\n동전은 무제한!' : '\n동전 ' + (s.ticketsLeft || 0) + '개 남았어') : (this.refunded ? '아깝다!\n이번 동전은\n돌려줄게!' : (test ? '아깝다!\n다시 해 보자!' : '아깝다!\n동전 ' + (s.ticketsLeft || 0) + '개 남았어'))), grabbing: '쑤우욱...\n두근두근!', got: '인형 획득!\n무슨 선물이\n들었을까?', reveal: '두근두근...', split: '짜잔!', allDone: '동전을 다 썼어!\n오늘 뽑은 인형을\n한꺼번에 열어 보자!' }
+      : { idle: kid.call + ',\n손잡이를\n돌려 봐!', turning: '드르륵\n드르륵...', dropped: '캡슐이\n나왔어!\n눌러서 열어 봐!' };
+    const first = this.delivered[0];
+    const flip = (dir) => startMove(dir);
+    return {
+      isChoose: s.screen === 'choose',
+      chooseClaw: () => { const r = this.resetClaw(); this.setState({ screen: 'machine', game: 'claw', phase: 'idle', ...r, ticketsLeft: this.state.stamps || 0, tries: 0, played: false, prizes: [], lastGot: -1 }); },
+      chooseForest: () => this.saveToday('forest'),
+      chooseGacha: () => this.saveToday('gacha'),
+      isHome: s.screen === 'home', isPin: s.screen === 'pin', isMachine: s.screen === 'machine', isResult: s.screen === 'result',
+      navFree: !clawLocked,
+      notHome: !clawLocked && s.screen !== 'home' && !(s.screen === 'collection' && (s.prizes || []).some((p) => !p.opened)) && !(s.screen === 'result' && isClaw && (s.prizes || []).length > 1),
+      goHome: () => { const rr = this.resetClaw(); this.setState({ screen: 'home', pin: '', phase: 'idle', ...rr }); },
+      isCapsule: !isClaw, isClaw,
+      games: [{ id: 'claw', label: '인형뽑기' }].map((g) => ({ label: g.label, bg: s.game === g.id ? '#2A1E10' : '#FFFFFF', fg: s.game === g.id ? '#FFFFFF' : '#2A1E10', pick: () => { if (this.state.phase === 'idle') { const rr = this.resetClaw(); this.setState({ game: g.id, ...rr }); } } })),
+      dolls: this.bodies.map((b) => ({ ...this.dollView(b), x: Math.round(b.cx - 30), y: Math.round(b.cy - 32), z: Math.round(1000 - b.cy), r: Math.round((b.a || 0) * 57.3) })),
+      heldView: s.heldView || [],
+      slotDolls: s.slotDolls || [],
+      rv: (s.openIdx >= 0 && s.prizes && s.prizes[s.openIdx]) ? s.prizes[s.openIdx].doll : first ? this.dollView(first) : { c: s.capColor, strap: false, isBear: true, isBunny: false, isCat: false, isChick: false, notChick: true },
+      clawSwing: s.swing ? 'sway 0.5s ease-in-out infinite' : (((ph === 'grabbing' && !s.wallHit) || s.moving) ? 'swaySoft 1.2s ease-in-out infinite' : (s.nudge || 'none')),
+      clawX: Math.round(s.clawX), clawDur: s.clawDur, ropeH: s.ropeH,
+      prongL: s.clawOpen ? 30 : Math.round((s.holdOff || 0) * 0.9), prongR: s.clawOpen ? -30 : -Math.round((s.holdOff || 0) * 0.9),
+      startLeft: flip(-1), startRight: flip(1), stopMove,
+      noMenu: (e) => { if (e && e.preventDefault) e.preventDefault(); },
+      dollAnim: ph === 'split' ? 'jumpAway 0.7s ease-in forwards' : 'none',
+      toggleSound: () => this.setState({ sound: !this.state.sound }),
+      soundLabel: s.sound ? '소리 켜짐' : '소리 꺼짐',
+      kids: kids.map((k, i) => ({ ...k, pick: go({ screen: 'pin', kid: i, tier: 0, pin: '', wrong: false, quiz: this.genQuiz(), stamps: 0, tickets: 0, noTicket: false, played: false, prizes: [] }) })),
+      kid,
+      tiers: kid.tiers.map((t, i) => ({ label: t.label, pick: go({ tier: i }), bg: i === s.tier ? '#2A1E10' : '#FFFFFF', fg: i === s.tier ? '#FFFFFF' : '#2A1E10' })),
+      tierLabel: tier.label,
+      stamps: s.stamps || 0,
+      stampPlus: () => { const n = Math.min(20, (this.state.stamps || 0) + 1); const before = kid.th.filter((t) => n - 1 >= t).length; const after = kid.th.filter((t) => n >= t).length; this.setState({ stamps: n, tickets: after, noTicket: false }); this.tone(700, 0, 0.05, 'sine', 0.06); if (after > before) { [784, 988, 1175].forEach((f, k) => this.tone(f, 0.06 + k * 0.08, 0.14, 'triangle', 0.12)); this.buzz(40); } },
+      stampMinus: () => { const n = Math.max(0, (this.state.stamps || 0) - 1); this.setState({ stamps: n, tickets: kid.th.filter((t) => n >= t).length }); this.tone(500, 0, 0.05, 'sine', 0.06); },
+      ruleText: s.noTicket ? '오늘은 아직 티켓이 없어요. 도장을 더 모아 봐요!' : '도장 ' + kid.th[0] + '개면 1장, ' + kid.th[1] + '개면 2장, ' + kid.th[2] + '개면 3장',
+      ticketCount: s.tickets || 0,
+      ticketMeter: kid.th.map((t, i) => {
+        const prev = i === 0 ? 0 : kid.th[i - 1];
+        const n = s.stamps || 0;
+        const level = Math.max(0, Math.min(1, (n - prev) / (t - prev)));
+        const full = level >= 1;
+        return { clip: 'tclip' + i, level: level.toFixed(3), color: full ? '#FFC93C' : '#FFE9A8', anim: full ? 'pulse 0.5s ease-out' : 'none',
+          inner: full ? '티켓!' : (n > prev ? (n - prev) + '/' + (t - prev) : ''), textColor: full ? '#2A1E10' : '#8C7B66',
+          label: '도장 ' + t + '개', labelColor: full ? '#2A1E10' : '#8C7B66' };
+      }),
+      coinsLeft: test ? '무제한' : (s.ticketsLeft || 0),
+      ticketDots: Array.from({ length: Math.max(1, s.tickets || 0) }, (_, i) => ({ fill: i < giftsGot ? '#FFC93C' : 'transparent' })),
+      canStop: isClaw && s.screen === 'machine' && s.phase === 'idle' && giftsGot >= (s.tickets || 0) && (s.ticketsLeft || 0) > 0,
+      stopAndOpen: () => this.setState({ screen: 'collection', phase: 'idle', ticketsLeft: 0 }),
+      quizText: s.quiz.text,
+      ansText: s.wrong ? '땡!' : (s.pin || ' '),
+      ansBorder: s.wrong ? '#E5484D' : '#2A1E10',
+      ansAnim: s.wrong ? 'shake 0.12s ease-in-out 4' : 'none',
+      quizHint: test ? '테스트 모드 정답: ' + s.quiz.ans : '',
+      keys: keyList,
+      balls,
+      bodyAnim: ph === 'turning' ? 'shake 0.22s ease-in-out infinite' : 'none',
+      knobDeg: s.knob,
+      dropped: ph === 'dropped',
+      capColor: s.capColor,
+      turn, openCap,
+      prompt: prompts[ph] || prompts.idle,
+      mainAction: ph === 'allDone' ? () => this.setState({ screen: 'collection', phase: 'idle' }) : (ph === 'dropped' ? openCap : (isClaw ? grab : turn)),
+      actionLabel: ph === 'allDone' ? '한꺼번에 열기' : (ph === 'dropped' ? (isClaw ? '인형 열기' : '캡슐 열기') : (ph === 'idle' ? (isClaw ? '잡기!' : '돌리기') : '두근두근...')),
+      actionBg: (ph === 'turning' || ph === 'grabbing' || ph === 'got' || ph === 'reveal' || ph === 'split') ? '#8C7B66' : ((ph === 'dropped' || ph === 'allDone') ? '#E5484D' : '#2F6FDE'),
+      showReveal: ph === 'reveal' || ph === 'split',
+      splitting: ph === 'split',
+      capWobble: ph === 'reveal' ? 'wobble 0.5s ease-in-out 0.6s 2' : 'none',
+      topAnim: ph === 'split' ? 'flyUp 0.7s ease-in forwards' : 'none',
+      bottomAnim: ph === 'split' ? 'fallDown 0.7s ease-in forwards' : 'none',
+      revealText: ph === 'split' ? '짠!' : '두근두근...',
+      confetti: this.confetti,
+      result: r,
+      resultNote,
+      showLabelBtn: !!this.opts().label && labelIds.length > 0 && s.screen === 'collection' && (s.prizes || []).every((p) => p.opened),
+      labelCount: labelIds.length,
+      labelMsg: s.labelMsg || '라벨 프린터를 켜 두세요',
+      printLabels: () => this.printLabels(labelIds),
+      isTest: test,
+      labelText: this.opts().label ? '켜짐' : '꺼짐', labelBg: this.opts().label ? '#FFC93C' : '#FFFFFF',
+      testText: test ? '켜짐' : '꺼짐', testBg: test ? '#FFB4A8' : '#FFFFFF',
+      toggleLabel: () => this.setOpt('label', !this.opts().label),
+      toggleTest: () => this.setOpt('test', !this.opts().test),
+      isCollection: s.screen === 'collection',
+      prizes: (s.prizes || []).map((p, i) => ({ doll: p.doll || { c: '#FFFFFF', strap: false, isBear: true, isBunny: false, isCat: false, isChick: false, notChick: true }, isDoll: p.kind !== 'note', isNote: p.kind === 'note', closedText: p.kind === 'note' ? '보너스 쪽지 열기' : '눌러서 열어 봐!', opened: p.opened, closed: !p.opened, name: p.reward.name, tag: p.kkwang ? '보너스' : (p.bonus ? '보너스' : '선물'), tagBg: p.bonus ? '#7B5CE0' : '#E5484D', anim: p.opened ? 'none' : 'pulse 1.2s ease-in-out infinite', open: openPrize(i) })),
+      collectTitle: kid.name + '이가 오늘 뽑은 선물',
+      collectHint: (s.prizes || []).some((p) => !p.opened) ? '인형을 하나씩 눌러서 열어 봐!' : '언제 할지 엄마 아빠랑 정해요. 보너스는 지금 바로!',
+      showBackToCollection: isClaw,
+      showHomeOnResult: !isClaw,
+      resultNextLabel: (s.prizes || []).some((p) => !p.opened) ? '다른 인형 열기' : '오늘 선물 모아 보기',
+      resultNext: () => this.setState({ screen: 'collection', phase: 'idle' }),
+      allOpened: (s.prizes || []).every((p) => p.opened),
+      backToCollection: () => this.setState({ screen: 'collection' }),
+      resultTitle: s.resultNoteKind === 'note' ? '보너스 선물은' : (s.resultBonus ? '보너스 선물은' : kid.name + '이가 뽑은 선물은'),
+      hasBonus: false,
+      bonuses: s.bonuses || []
+    };
+  }
+}
+
+mountBoard({ template: 'tpl', stage: 'stage', component: Component, props: {} });
+</script>
+</body>
+</html>

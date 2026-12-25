@@ -1,0 +1,118 @@
+/* 작은 화면 엔진: 보드 템플릿({{값}}, sc-if, sc-for)을 Preact로 그려 줌 */
+(function () {
+  var P = window.preact, h = P.h;
+
+  function DCLogic(props) { this.props = props || {}; this.state = {}; }
+  DCLogic.prototype.setState = function (p) {
+    var next = typeof p === 'function' ? p(this.state) : p;
+    Object.assign(this.state, next || {});
+    if (this.__host) this.__host.schedule();
+  };
+  window.DCLogic = DCLogic;
+
+  var WHOLE = /^\{\{\s*([A-Za-z_$][\w$.]*)\s*\}\}$/;
+  var PART = /\{\{\s*([A-Za-z_$][\w$.]*)\s*\}\}/g;
+
+  function lookup(path, scope) {
+    var parts = path.split('.');
+    var v = scope;
+    for (var i = 0; i < parts.length; i++) {
+      if (v == null) return undefined;
+      v = v[parts[i]];
+    }
+    return v;
+  }
+  function attrValue(raw, scope) {
+    var m = raw.match(WHOLE);
+    if (m) return lookup(m[1], scope);
+    if (raw.indexOf('{{') < 0) return raw;
+    return raw.replace(PART, function (_, p) { var v = lookup(p, scope); return v == null ? '' : String(v); });
+  }
+
+  /* 템플릿 노드를 "scope를 받아 vnode 목록을 돌려주는 함수"로 바꿈 */
+  function compile(node) {
+    if (node.nodeType === 3) {
+      var t = node.nodeValue;
+      if (!t.trim() && t.indexOf('\n') >= 0) return null;
+      if (t.indexOf('{{') < 0) return function () { return [t]; };
+      return function (scope) { return [attrValue(t, scope)]; };
+    }
+    if (node.nodeType !== 1) return null;
+    var tag = node.localName;
+    var kids = compileChildren(node);
+    if (tag === 'sc-if') {
+      var cond = node.getAttribute('value') || '';
+      return function (scope) { return attrValue(cond, scope) ? kids(scope) : []; };
+    }
+    if (tag === 'sc-for') {
+      var listExpr = node.getAttribute('list') || '', as = node.getAttribute('as') || 'item';
+      return function (scope) {
+        var list = attrValue(listExpr, scope) || [];
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+          var sc = Object.create(scope); sc[as] = list[i];
+          var vs = kids(sc);
+          for (var j = 0; j < vs.length; j++) out.push(vs[j]);
+        }
+        return out;
+      };
+    }
+    var attrs = [];
+    for (var a = 0; a < node.attributes.length; a++) {
+      var at = node.attributes[a];
+      if (at.name.indexOf('hint-') === 0) continue;
+      attrs.push([at.name, at.value]);
+    }
+    return function (scope) {
+      var props = {};
+      for (var k = 0; k < attrs.length; k++) {
+        var name = attrs[k][0], v = attrValue(attrs[k][1], scope);
+        if (name.indexOf('on') === 0 && typeof v !== 'function') continue;
+        props[name] = v;
+      }
+      return [h.apply(null, [tag, props].concat(kids(scope)))];
+    };
+  }
+  function compileChildren(node) {
+    var fs = [];
+    var ch = node.localName === 'template' ? node.content.childNodes : node.childNodes;
+    for (var i = 0; i < ch.length; i++) { var f = compile(ch[i]); if (f) fs.push(f); }
+    return function (scope) {
+      var out = [];
+      for (var i = 0; i < fs.length; i++) { var r = fs[i](scope); for (var j = 0; j < r.length; j++) out.push(r[j]); }
+      return out;
+    };
+  }
+
+  window.mountBoard = function (opts) {
+    var tpl = document.getElementById(opts.template);
+    var render = compileChildren(tpl);
+    var Comp = opts.component;
+    var inst = new Comp(opts.props || {});
+    var stage = document.getElementById(opts.stage);
+    var queued = false;
+    var host = {
+      schedule: function () {
+        if (queued) return; queued = true;
+        Promise.resolve().then(function () { queued = false; host.draw(); });
+      },
+      draw: function () {
+        var vals = inst.renderVals ? inst.renderVals() : {};
+        P.render(h(P.Fragment, null, render(vals)), stage);
+      }
+    };
+    inst.__host = host;
+    host.draw();
+    if (inst.componentDidMount) inst.componentDidMount();
+    window.addEventListener('pagehide', function () { if (inst.componentWillUnmount) inst.componentWillUnmount(); });
+
+    /* 1280x800 화면을 기기 크기에 맞게 늘이고 줄이기 */
+    var W = opts.width || 1280, H = opts.height || 800;
+    function fit() {
+      var s = Math.min(window.innerWidth / W, window.innerHeight / H);
+      stage.style.transform = 'translate(' + ((window.innerWidth - W * s) / 2) + 'px,' + ((window.innerHeight - H * s) / 2) + 'px) scale(' + s + ')';
+    }
+    window.addEventListener('resize', fit);
+    fit();
+  };
+})();

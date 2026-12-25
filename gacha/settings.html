@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#FFF3D6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>보상 설정</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2A1E10}a:hover{color:#000}
+button{font-family:inherit;cursor:pointer}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;border:3px solid #2A1E10;border-radius:20px;background:#FFFFFF}
+.t th,.t td{border-bottom:2px solid #E8DCC4;padding:12px 18px}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+.t tfoot td,.t tfoot th{border-top:3px solid #2A1E10;border-bottom:none}
+</style>
+
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#2A1E10;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+#stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;overflow:hidden}
+</style>
+<script src="preact.min.js"></script>
+<script src="runtime.js"></script>
+</head>
+<body>
+<div id="stage"></div>
+<template id="tpl">
+
+<div style="width: 1280px; height: 800px; box-sizing: border-box; overflow: hidden; background: #FFF3D6; font-family: 'Gowun Dodum', sans-serif; color: #2A1E10; display: flex; flex-direction: column; padding: 24px 40px; gap: 20px">
+
+<div style="display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; align-items: center; gap: 16px">
+<a href="index.html" style="height: 52px; padding: 0 20px; border-radius: 26px; border: 3px solid #2A1E10; background: #FFFFFF; font-size: 18px; font-weight: 700; display: flex; align-items: center; text-decoration: none; box-sizing: border-box">뽑기로 돌아가기</a>
+<h1 style="margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 38px">보상 설정</h1>
+</div>
+<span style="font-size: 16px; font-weight: 700">횟수는 매달 1일에 처음으로 돌아가요</span>
+</div>
+
+<div style="display: flex; gap: 28px; flex: 1; min-height: 0">
+<div style="width: 220px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 16px; font-weight: 700">아이</span>
+<button style="height: 64px; border-radius: 20px; border: 3px solid #2A1E10; background: #2A1E10; color: #FFFFFF; font-size: 22px; font-weight: 700">혜빈</button>
+<button style="height: 64px; border-radius: 20px; border: 3px solid #2A1E10; background: #FFFFFF; color: #2A1E10; font-size: 22px; font-weight: 700">수빈</button>
+<button style="height: 64px; border-radius: 20px; border: 3px solid #2A1E10; background: #FFFFFF; color: #2A1E10; font-size: 22px; font-weight: 700">유빈</button>
+<span style="font-size: 16px; font-weight: 700; margin-top: 16px">선물 단계</span>
+<button style="height: 56px; border-radius: 18px; border: 3px solid #2A1E10; background: #FFFFFF; color: #2A1E10; font-size: 18px; font-weight: 700">10칸 작은 선물</button>
+<button style="height: 56px; border-radius: 18px; border: 3px solid #2A1E10; background: #2A1E10; color: #FFFFFF; font-size: 18px; font-weight: 700">20칸 큰 선물</button>
+</div>
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<table class="t" style="width: 100%; font-size: 18px">
+<thead>
+<tr>
+<th scope="col" style="width: 34%; text-align: left; font-size: 15px">보상</th>
+<th scope="col" style="width: 30%; text-align: left; font-size: 15px">나올 비율</th>
+<th scope="col" style="width: 18%; text-align: left; font-size: 15px">한 달 최대</th>
+<th scope="col" style="width: 18%; text-align: left; font-size: 15px">이번 달</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left; font-weight: 700">키즈카페 30분</th>
+<td><div style="display: flex; align-items: center; gap: 12px"><div style="flex: 1; height: 14px; border-radius: 7px; background: #F1E6CF; overflow: hidden"><div style="width: 35%; height: 100%; background: #2F6FDE"></div></div><span style="width: 44px; font-weight: 700">35%</span></div></td>
+<td style="font-weight: 700">4번</td>
+<td>2번 나옴</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left; font-weight: 700">아빠랑 공원 소풍</th>
+<td><div style="display: flex; align-items: center; gap: 12px"><div style="flex: 1; height: 14px; border-radius: 7px; background: #F1E6CF; overflow: hidden"><div style="width: 25%; height: 100%; background: #2F6FDE"></div></div><span style="width: 44px; font-weight: 700">25%</span></div></td>
+<td>제한 없음</td>
+<td>1번 나옴</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left; font-weight: 700">우리 집 영화의 밤</th>
+<td><div style="display: flex; align-items: center; gap: 12px"><div style="flex: 1; height: 14px; border-radius: 7px; background: #F1E6CF; overflow: hidden"><div style="width: 25%; height: 100%; background: #2F6FDE"></div></div><span style="width: 44px; font-weight: 700">25%</span></div></td>
+<td>제한 없음</td>
+<td>0번</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left; font-weight: 700">장난감 고르기</th>
+<td><div style="display: flex; align-items: center; gap: 12px"><div style="flex: 1; height: 14px; border-radius: 7px; background: #F1E6CF; overflow: hidden"><div style="width: 15%; height: 100%; background: #2F6FDE"></div></div><span style="width: 44px; font-weight: 700">15%</span></div></td>
+<td style="font-weight: 700">1번</td>
+<td><span style="padding: 4px 12px; border-radius: 12px; background: #2A1E10; color: #FFFFFF; font-size: 15px; font-weight: 700">이번 달 끝</span></td>
+</tr>
+</tbody>
+<tfoot>
+<tr>
+<th scope="row" style="text-align: left">합계</th>
+<td style="font-weight: 700">100%</td>
+<td><br></td>
+<td><br></td>
+</tr>
+</tfoot>
+</table>
+<button style="align-self: flex-start; height: 46px; padding: 0 20px; border-radius: 23px; border: 3px dashed #2A1E10; background: transparent; color: #2A1E10; font-size: 17px; font-weight: 700">보상 추가하기</button>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 10px; background: #FFFFFF; border: 3px solid #2A1E10; border-radius: 20px; padding: 16px 20px">
+<span style="font-family: 'Jua', sans-serif; font-size: 22px">뽑는 방식</span>
+<label style="display: flex; gap: 10px; align-items: flex-start; border: 3px solid #2F6FDE; border-radius: 14px; padding: 10px 14px; background: #EEF4FF">
+<input type="radio" name="mode" checked style="width: 20px; height: 20px; margin: 2px 0 0">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 700">비율대로 랜덤</span><span style="font-size: 14px; line-height: 1.4">한 달 최대에 닿은 보상은 그달에 빠져요.</span></span>
+</label>
+<label style="display: flex; gap: 10px; align-items: flex-start; border: 3px solid #E8DCC4; border-radius: 14px; padding: 10px 14px">
+<input type="radio" name="mode" style="width: 20px; height: 20px; margin: 2px 0 0">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 700">정해진 개수로 섞기</span><span style="font-size: 14px; line-height: 1.4">한 달 치를 미리 섞어 두고 하나씩 꺼내요.</span></span>
+</label>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; background: #FFFFFF; border: 3px solid #2A1E10; border-radius: 20px; padding: 16px 20px">
+<span style="font-family: 'Jua', sans-serif; font-size: 22px">보너스 보상</span>
+<span style="font-size: 14px; line-height: 1.4">인형뽑기에서 인형이 2개 나오면, 두 번째 인형은 아래 중 하나가 나와요.</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="padding: 6px 12px; border-radius: 14px; border: 2px solid #2A1E10; font-size: 15px; font-weight: 700">하이파이브 열 번</span>
+<span style="padding: 6px 12px; border-radius: 14px; border: 2px solid #2A1E10; font-size: 15px; font-weight: 700">뽀뽀 세 번</span>
+<span style="padding: 6px 12px; border-radius: 14px; border: 2px solid #2A1E10; font-size: 15px; font-weight: 700">칭찬 한마디</span>
+<span style="padding: 6px 12px; border-radius: 14px; border: 2px solid #2A1E10; font-size: 15px; font-weight: 700">박수 짝짝짝</span>
+<span style="padding: 6px 12px; border-radius: 14px; border: 2px solid #2A1E10; font-size: 15px; font-weight: 700">간지럼 10초</span>
+<span style="padding: 6px 12px; border-radius: 14px; border: 2px solid #2A1E10; font-size: 15px; font-weight: 700">꼭 안아 주기</span>
+<span style="padding: 6px 12px; border-radius: 14px; border: 2px dashed #2A1E10; font-size: 15px; font-weight: 700">추가하기</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</template>
+<script>
+
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+
+mountBoard({ template: 'tpl', stage: 'stage', component: Component, props: {} });
+</script>
+</body>
+</html>
