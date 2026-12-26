@@ -103,7 +103,7 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 </mask>
 </defs>
 <rect width="1280" height="800" fill="#050A1E" opacity="{{darkOp}}" mask="url(#dark)" style="transition: opacity 0.35s"/>
-<sc-if value="{{isDay}}" hint-placeholder-val="{{false}}"><g ref="{{lensRef}}" transform="translate({{lx}} {{ly}})"><circle r="92" fill="#FFFFFF" opacity="0.16"/><circle r="92" fill="none" stroke="#2A1E10" stroke-width="12"/><circle r="92" fill="none" stroke="#FFC93C" stroke-width="6"/><path d="M66 66 L118 118" stroke="#2A1E10" stroke-width="24" stroke-linecap="round"/><path d="M66 66 L118 118" stroke="#C98A4B" stroke-width="15" stroke-linecap="round"/><path d="M-50 -40 q20 -26 52 -30" stroke="#FFFFFF" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.8"/></g></sc-if>
+<sc-if value="{{isNight}}" hint-placeholder-val="{{true}}"><g ref="{{torchRef}}" transform="translate({{fx}} {{fy}})"><g transform="rotate(-125.5)"><path d="M92 -16 L150 -60 L150 60 L92 16Z" fill="#FFF3A8" opacity="0.13"/><rect x="-14" y="-13" width="76" height="26" rx="9" fill="#E5484D" stroke="#2A1E10" stroke-width="4"/><path d="M62 -13 L92 -21 L92 21 L62 13Z" fill="#FFC93C" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/><rect x="92" y="-21" width="6" height="42" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="3"/><rect x="18" y="-17" width="16" height="8" rx="3" fill="#FFC93C" stroke="#2A1E10" stroke-width="3"/><path d="M0 -6 h40" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.6"/></g></g></sc-if><sc-if value="{{isDay}}" hint-placeholder-val="{{false}}"><g ref="{{lensRef}}" transform="translate({{lx}} {{ly}})"><circle r="92" fill="#FFFFFF" opacity="0.16"/><circle r="92" fill="none" stroke="#2A1E10" stroke-width="12"/><circle r="92" fill="none" stroke="#FFC93C" stroke-width="6"/><path d="M53 75 L100 140" stroke="#2A1E10" stroke-width="26" stroke-linecap="round"/><path d="M53 75 L100 140" stroke="#C98A4B" stroke-width="17" stroke-linecap="round"/><circle cx="100" cy="140" r="9" fill="#8B5E3C" stroke="#2A1E10" stroke-width="3"/><path d="M-50 -40 q20 -26 52 -30" stroke="#FFFFFF" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.8"/></g></sc-if>
 </svg>
 
 <!-- 별, 반딧불이 -->
@@ -182,6 +182,7 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 </div>
 </sc-for>
 
+<sc-if value="{{canFinish}}" hint-placeholder-val="{{false}}"><button onClick="{{finish}}" onPointerDown="{{stop}}" style="position: absolute; right: 28px; bottom: 24px; z-index: 22; height: 66px; padding: 0 28px; border-radius: 33px; border: 4px solid #2A1E10; background: #B98BFF; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 26px; box-shadow: 0 6px 0 #2A1E10">다 찾았어! 오두막으로</button></sc-if>
 <sc-for list="{{pops}}" as="pp" hint-placeholder-count="0">
 <div style="position: absolute; left: {{pp.x}}px; top: {{pp.y}}px; width: 0; height: 0; z-index: 25; pointer-events: none"><img src="{{pp.src}}" alt="" style="position: absolute; left: -32px; top: -32px; width: 64px; height: 64px; --dx: {{pp.dx}}px; --dy: {{pp.dy}}px; animation: popfly 1.1s ease-in-out {{pp.delay}}s both"></div>
 </sc-for>
@@ -202,7 +203,7 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 <span style="font-family: 'Jua', sans-serif; font-size: 32px; color: {{titleColor}}">{{title}}</span>
 </div>
 <div style="display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.95); border: 3px solid #2A1E10; border-radius: 28px; padding: 8px 18px; animation: {{barAnim}}">
-<span style="font-size: 18px; font-weight: 700">찾기 {{searchLabel}}번</span><span style="width: 2px; height: 28px; background: #2A1E10; opacity: 0.25"></span><svg width="34" height="30" viewBox="0 0 130 110" aria-hidden="true"><path d="M5 30 Q65 50 125 30 L114 98 Q65 110 16 98Z" fill="#C98A4B" stroke="#2A1E10" stroke-width="8" stroke-linejoin="round"/></svg><span style="font-family: 'Jua', sans-serif; font-size: 24px">재료 {{invCount}}개</span>
+<span style="font-size: 18px; font-weight: 700">찾기 {{searchLabel}}</span><span style="width: 2px; height: 28px; background: #2A1E10; opacity: 0.25"></span><svg width="34" height="30" viewBox="0 0 130 110" aria-hidden="true"><path d="M5 30 Q65 50 125 30 L114 98 Q65 110 16 98Z" fill="#C98A4B" stroke="#2A1E10" stroke-width="8" stroke-linejoin="round"/></svg><span style="font-family: 'Jua', sans-serif; font-size: 24px">재료 {{invCount}}개</span>
 </div>
 <div style="display: flex; gap: 10px">
 <sc-if value="{{canMode}}" hint-placeholder-val="{{true}}"><button onClick="{{toggleMode}}" onPointerDown="{{stop}}" style="height: 50px; padding: 0 18px; border-radius: 25px; border: 3px solid #2A1E10; background: {{modeBg}}; font-size: 17px; font-weight: 700; color: {{modeFg}}">{{modeLabel}}</button></sc-if>
@@ -307,7 +308,7 @@ class Component extends DCLogic {
     };
     this.animals = ['owl', 'squirrel', 'rabbit', 'hedgehog', 'frog', 'raccoon'];
     this.animalSay = { bug: '안녕~', owl: '부엉부엉!', squirrel: '도토리 찾아?', rabbit: '깡총!', hedgehog: '쉿, 나 숨었어', frog: '개굴개굴!', raccoon: '안녕?' };
-    this.lx = 640; this.ly = 470;
+    this.lx = 540; this.ly = 330; this.fx = 640; this.fy = 470;
     this.timers = [];
     this.stars = Array.from({ length: 28 }, (_, i) => ({ x: Math.round((i * 197) % 1260 + 10), y: Math.round(90 + ((i * 89) % 240)), s: 2 + (i % 3), d: (1.6 + (i % 5) * 0.5).toFixed(1), delay: ((i * 0.37) % 3).toFixed(2) }));
     this.flies = Array.from({ length: 9 }, (_, i) => ({ x: 80 + ((i * 151) % 1100), y: 420 + ((i * 67) % 300), path: i % 2 ? 'fly1' : 'fly2', d: 7 + (i % 4) * 2, b: (1.4 + (i % 3) * 0.6).toFixed(1) }));
@@ -452,9 +453,12 @@ class Component extends DCLogic {
     return { x: (e.clientX - r.left) / sc, y: (e.clientY - r.top) / sc };
   }
   moveLight(x, y) {
-    this.lx = Math.max(0, Math.min(1280, x)); this.ly = Math.max(90, Math.min(800, y));
+    /* 손가락은 손잡이(손전등 몸통)에, 비추는 곳은 손가락 왼쪽 위: 손이 덜 가림 */
+    this.fx = Math.max(0, Math.min(1280, x)); this.fy = Math.max(90, Math.min(800, y));
+    this.lx = Math.max(0, this.fx - 100); this.ly = Math.max(60, this.fy - 140);
     if (this.lightEl) { this.lightEl.setAttribute('cx', this.lx); this.lightEl.setAttribute('cy', this.ly); }
     if (this.lensEl) this.lensEl.setAttribute('transform', 'translate(' + this.lx + ' ' + this.ly + ')');
+    if (this.torchEl) this.torchEl.setAttribute('transform', 'translate(' + this.fx + ' ' + this.fy + ')');
   }
 
   loop() {
@@ -667,7 +671,11 @@ class Component extends DCLogic {
       rootBg: this.mode === 'day' ? '#9FDBFF' : '#0E1A3A', nightOp: this.mode === 'day' ? 0 : 1,
       title: '마법 숲 재료 찾기', titleColor: this.mode === 'day' ? '#2A1E10' : '#FFFFFF',
       lensRef: (el) => { if (el) this.lensEl = el; },
-      searchLabel: test ? '무제한' : String(this.searchesLeft()),
+      torchRef: (el) => { if (el) this.torchEl = el; },
+      fx: Math.round(this.fx || this.lx + 100), fy: Math.round(this.fy || this.ly + 140),
+      canFinish: s.stage === 'play' && test && this.invTotal() >= 3,
+      finish: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ stage: 'done', hint: null, glints: [] }); },
+      searchLabel: test ? '무제한' : this.searchesLeft() + '번',
       invCount: this.invTotal(), soupCount: Math.floor(this.invTotal() / 3),
       invList: Object.keys(s.inv).map((id) => ({ id, src: ING_BY[id].src, name: ING_BY[id].name, n: s.inv[id] })),
       invCards: Object.keys(s.inv).flatMap((id) => Array.from({ length: s.inv[id] }, (_, k) => ({ id: id + '_' + k, src: ING_BY[id].src, name: ING_BY[id].name }))),
