@@ -117,7 +117,7 @@
       var w = window.innerWidth, hh = window.innerHeight, key = w >= hh ? 'L' : 'P';
       var b = best[key];
       if (b && w <= b.w && hh <= b.h && w >= b.w * 0.8 && hh >= b.h * 0.8) { w = b.w; hh = b.h; }
-      else if (b && w >= b.w * 0.8 && hh >= b.h * 0.8) { best[key] = { w: Math.max(w, b.w), h: Math.max(hh, b.h) }; w = best[key].w; hh = best[key].h; }
+      else if (b && w >= b.w * 0.8 && hh >= b.h * 0.8) best[key] = { w: w, h: hh }; /* 실제로 있었던 창 크기만 씀: 화면보다 커지지 않게 */
       else best[key] = { w: w, h: hh };
       var s = Math.min(w / W, hh / H);
       stage.style.transform = 'translate(' + ((w - W * s) / 2) + 'px,' + ((hh - H * s) / 2) + 'px) scale(' + s + ')';
