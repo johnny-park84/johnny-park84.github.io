@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FFF3D6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -41,7 +41,7 @@ button,a,[tabindex]{outline:none}
 </style>
 <script src="preact.min.js"></script>
 <script src="runtime.js"></script>
-<script>/* 두 번 탭, 두 손가락 확대 막기 */['dblclick', 'gesturestart', 'gesturechange'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); }); document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false }); /* 길게 누르기 메뉴, 버튼에 포커스가 남는 것 막기 */ document.addEventListener('contextmenu', function (e) { e.preventDefault(); }); document.addEventListener('pointerup', function () { var a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); }, true); document.addEventListener('selectstart', function (e) { e.preventDefault(); });</script>
+<script>/* 두 번 탭, 두 손가락 확대 막기 */['dblclick', 'gesturestart', 'gesturechange'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); }); document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false }); /* 길게 누르기 메뉴, 버튼에 포커스가 남는 것 막기 */ document.addEventListener('contextmenu', function (e) { e.preventDefault(); }); document.addEventListener('pointerup', function () { var a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); }, true); document.addEventListener('selectstart', function (e) { e.preventDefault(); }); /* 두 손가락이 닿는 순간부터 막고, 혹시 확대가 되면 바로 원래 크기로 되돌림 */ document.addEventListener('touchstart', function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false }); (function () { var vv = window.visualViewport, m = document.querySelector('meta[name=viewport]'); if (!vv || !m) return; var base = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no', flip = false; function reset() { if (vv.scale > 1.01) { flip = !flip; m.setAttribute('content', base + (flip ? ', viewport-fit=cover' : '')); window.scrollTo(0, 0); } } vv.addEventListener('resize', reset); vv.addEventListener('scroll', function () { if (vv.scale > 1.01) reset(); else if (vv.offsetLeft || vv.offsetTop) window.scrollTo(0, 0); }); setInterval(reset, 1000); })();</script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});</script>
 </head>
 <body>
@@ -57,12 +57,12 @@ button,a,[tabindex]{outline:none}
 <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{ground1}}"/><stop offset="1" stop-color="{{ground2}}"/></linearGradient>
 </defs>
 <rect width="1280" height="800" fill="url(#sky)"/>
-<sc-if value="{{isNight}}" hint-placeholder-val="{{true}}"><circle cx="1090" cy="140" r="46" fill="#FFF3C4"/><circle cx="1110" cy="128" r="40" fill="#22366A"/></sc-if><sc-if value="{{isDay}}" hint-placeholder-val="{{false}}"><circle cx="1090" cy="140" r="44" fill="#FFD86B" stroke="#2A1E10" stroke-width="4"/><path d="M140 170 q0-26 28-24 q10-22 36-12 q24-4 26 20 q16 4 12 18z M640 130 q0-22 24-20 q8-18 30-10 q20-3 22 16 q14 4 10 16z" fill="#FFFFFF" stroke="#2A1E10" stroke-width="4"/></sc-if>
-<path d="M0 470 Q160 360 330 440 T680 420 T1000 400 T1280 430 V600 H0Z" fill="{{hill}}"/>
+<sc-if value="{{isNight}}" hint-placeholder-val="{{true}}"><circle cx="790" cy="118" r="46" fill="#FFF3C4"/><circle cx="810" cy="106" r="40" fill="#22366A"/></sc-if><sc-if value="{{isDay}}" hint-placeholder-val="{{false}}"><circle cx="790" cy="118" r="44" fill="#FFD86B" stroke="#2A1E10" stroke-width="4"/><path d="M140 170 q0-26 28-24 q10-22 36-12 q24-4 26 20 q16 4 12 18z M470 118 q0-22 24-20 q8-18 30-10 q20-3 22 16 q14 4 10 16z" fill="#FFFFFF" stroke="#2A1E10" stroke-width="4"/></sc-if>
+<path d="M0 340 Q160 230 330 310 T680 290 T1000 270 T1280 300 V480 H0Z" fill="{{hill}}"/>
 <g fill="{{pine}}">
-<path d="M40 560 L110 330 L180 560Z"/><path d="M860 540 L930 300 L1000 540Z"/><path d="M1000 540 L1060 350 L1120 540Z"/><path d="M180 540 L230 380 L280 540Z"/>
+<path d="M40 430 L110 200 L180 430Z"/><path d="M860 410 L930 170 L1000 410Z"/><path d="M1000 410 L1060 220 L1120 410Z"/><path d="M180 410 L230 250 L280 410Z"/>
 </g>
-<path d="M0 540 Q300 500 640 530 T1280 520 V800 H0Z" fill="url(#ground)"/>
+<path d="M0 410 Q300 370 640 400 T1280 390 V800 H0Z" fill="url(#ground)"/><path d="M0 668 Q160 646 330 662 T680 656 T1000 650 T1280 660 V800 H0Z" fill="{{front}}"/><g fill="{{frontTuft}}"><path d="M60 672 q6 -26 12 0 q6 -30 12 0 q6 -24 12 0z"/><path d="M250 668 q6 -24 12 0 q6 -28 12 0 q6 -22 12 0z"/><path d="M930 664 q6 -26 12 0 q6 -30 12 0 q6 -24 12 0z"/><path d="M1150 668 q6 -24 12 0 q6 -28 12 0 q6 -22 12 0z"/></g>
 </svg>
 
 <!-- 캠핑장 물건 (판마다 자리가 바뀜) -->
@@ -100,7 +100,7 @@ button,a,[tabindex]{outline:none}
 <circle ref="{{lightRef}}" cx="{{lx}}" cy="{{ly}}" r="140" fill="url(#hole)" style="mix-blend-mode: multiply"/>
 <circle cx="{{fireLX}}" cy="{{fireLY}}" r="120" fill="url(#soft)" style="mix-blend-mode: multiply"/>
 <circle cx="{{lampX}}" cy="{{lampY}}" r="60" fill="url(#soft)" style="mix-blend-mode: multiply"/>
-<circle cx="1090" cy="140" r="90" fill="url(#soft)" style="mix-blend-mode: multiply"/>
+<circle cx="790" cy="118" r="90" fill="url(#soft)" style="mix-blend-mode: multiply"/>
 </mask>
 </defs>
 <rect width="1280" height="800" fill="#050A1E" opacity="{{darkOp}}" mask="url(#dark)" style="transition: opacity 0.35s"/>
@@ -377,10 +377,38 @@ class Component extends DCLogic {
       else if (i < piles + bugs + 4) content[id] = this.animals[(i - piles - bugs) % this.animals.length];
       else content[id] = 'none';
     });
+    /* 나무 구멍에는 부엉이, 다람쥐, 애벌레, 재료만: 토끼나 개구리가 나무 위에 떠 있지 않게 */
+    const treeIds = this.objs.map((o, i) => (o.k === 'tree' ? 'o' + i : null)).filter((x) => x && content[x]);
+    treeIds.forEach((tid) => {
+      const k = content[tid];
+      if (['owl', 'squirrel', 'bug', 'chest', 'none'].indexOf(k) >= 0) return;
+      const other = ids.find((id) => treeIds.indexOf(id) < 0 && (content[id] === 'none' || content[id] === 'chest'));
+      if (!other) { content[tid] = 'none'; return; }
+      const c2 = content[other]; content[other] = k; content[tid] = c2;
+      if (c2 === 'chest') { items[tid] = items[other]; delete items[other]; }
+    });
     this.dwell = {};
     this.thiefArmed = Math.random() < 0.5;
     this.thiefUsed = false;
     return { content, items, revealed: {}, collected: {}, chests: piles, left: piles };
+  }
+  /* 이미 나온 동물 친구나 애벌레를 다시 누르면 말풍선을 다시 보여 줌 */
+  rehint(sp) {
+    const s = this.state; if (s.stage !== 'play') return;
+    const kind = s.content[sp.id];
+    let hint;
+    if (kind === 'bug') hint = { x: Math.max(20, Math.min(1000, sp.x - 20)), y: Math.max(96, sp.y - 40), deg: -90, op: 0, text: '안녕~ 나는 애벌레야! 꽝!', id: sp.id };
+    else {
+      const target = this.spots.filter((o) => s.content[o.id] === 'chest' && !s.revealed[o.id])
+        .sort((a, b) => Math.hypot(a.cx - sp.cx, a.cy - sp.cy) - Math.hypot(b.cx - sp.cx, b.cy - sp.cy))[0];
+      const hx = Math.max(20, Math.min(1000, sp.x - 40)), hy = Math.max(96, sp.y - 70);
+      hint = target ? { x: hx, y: hy, deg: Math.round(Math.atan2(target.cy - sp.cy, target.cx - sp.cx) * 57.3), text: this.animalSay[kind] + ' 재료는 저쪽!', id: sp.id }
+        : { x: hx, y: hy, deg: -90, op: 0, text: this.animalSay[kind] + ' 여기 재료는 다 찾았어!', id: sp.id };
+    }
+    this.setState({ hint });
+    const sounds = { owl: [[392, 0], [330, 0.28]], squirrel: [[1200, 0], [1400, 0.08], [1200, 0.16]], rabbit: [[700, 0], [900, 0.1]], hedgehog: [[500, 0], [480, 0.12]], frog: [[180, 0], [160, 0.18]], raccoon: [[600, 0], [750, 0.12]], bug: [[392, 0], [330, 0.14]] };
+    (sounds[kind] || []).forEach(([f, t]) => this.tone(f, t, 0.18, kind === 'frog' ? 'square' : 'sine', 0.09));
+    clearTimeout(this.rehintT); this.rehintT = setTimeout(() => { if (this.state.hint && this.state.hint.id === sp.id) this.setState({ hint: null }); }, 3000);
   }
   /* 레어 재료는 보통 재료보다 훨씬 덜 나옴 */
   pickIng() {
@@ -398,15 +426,15 @@ class Component extends DCLogic {
     const shuffle = (arr) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
     const D = this.objDefs;
     const objs = [];
-    shuffle([90, 300, 960, 1170]).slice(0, 2).forEach((x) => objs.push({ k: 'tree', cx: x + rnd(-20, 20), by: 560 }));
+    shuffle([90, 300, 960, 1170]).slice(0, 2).forEach((x) => objs.push({ k: 'tree', cx: x + rnd(-20, 20), by: 470 }));
     const back = shuffle([150, 390, 640, 870, 1100]);
     const mid = shuffle([110, 330, 560, 790, 1010, 1190]);
     const front = shuffle([90, 290, 1000, 1190]);
-    objs.push({ k: 'tent', cx: [390, 640, 870][Math.floor(Math.random() * 3)], by: 600 });
+    objs.push({ k: 'tent', cx: [390, 640, 870][Math.floor(Math.random() * 3)], by: 480 });
     const used = (x, by) => objs.some((o) => o.k !== 'tree' && Math.abs(o.by - by) < 20 && Math.abs(o.cx - x) < 150);
     const take = (row, by) => { for (const x of row) if (!used(x, by)) return x; return null; };
     shuffle(['fire', 'pack', 'cooler', 'rock', 'log', 'stump', 'bushBig', 'bushMid', 'bushSmall']).forEach((k) => {
-      const order = k === 'fire' ? [[back, 600], [mid, 690]] : shuffle([[back, 600], [mid, 690], [front, 778]]);
+      const order = k === 'fire' ? [[back, 480], [mid, 560]] : shuffle([[back, 480], [mid, 560], [front, 640]]);
       for (const [row, by] of order) { const x = take(row, by); if (x !== null) { objs.push({ k, cx: x + rnd(-25, 25), by }); break; } }
     });
     this.objs = objs.map((o) => { const d = D[o.k]; return { k: o.k, x: Math.round(o.cx - d.w / 2), y: Math.round(o.by - d.h + rnd(-5, 5)), w: d.w, h: d.h, by: o.by }; })
@@ -416,21 +444,20 @@ class Component extends DCLogic {
     this.lampAt = { x: tent.x + 60, y: tent.y + 110 };
     const spots = this.objs.map((o, i) => {
       const d = D[o.k];
-      const x = Math.round(Math.max(0, Math.min(1170, o.x + d.sx))), y = Math.round(Math.max(96, Math.min(690, o.y + d.sy)));
+      const x = Math.round(Math.max(0, Math.min(1170, o.x + d.sx))), y = Math.round(Math.max(96, Math.min(520, o.y + d.sy)));
       return { id: 'o' + i, x, y, cx: x + 55, cy: y + 70 };
     }).filter((p, i, arr) => !arr.slice(0, i).some((q) => Math.hypot(q.cx - p.cx, q.cy - p.cy) < 95));
     const tufts = [];
     for (let t = 0; t < 500 && tufts.length < 9; t++) {
-      const cx = rnd(50, 1230), cy = rnd(575, 775);
-      if (cx > 400 && cx < 880 && cy > 700) continue;
+      const cx = rnd(50, 1230), cy = rnd(460, 610);
       if (this.objs.some((o) => o.k !== 'tree' && cx > o.x - 30 && cx < o.x + o.w + 30 && cy > o.y - 20 && cy < o.y + o.h + 20)) continue;
       if (spots.concat(tufts).some((p) => Math.hypot(p.cx - cx, p.cy - cy) < 110)) continue;
       tufts.push({ id: 'g' + tufts.length, x: Math.round(cx - 55), y: Math.round(cy - 90), cx: Math.round(cx), cy: Math.round(cy) });
     }
     this.tufts = tufts.map((t) => ({ x: t.cx - 30, y: t.cy - 30 }));
     this.spots = shuffle(spots.concat(tufts));
-    this.stars = Array.from({ length: 26 + Math.floor(Math.random() * 10) }, () => ({ x: Math.round(rnd(10, 1270)), y: Math.round(rnd(90, 330)), s: 2 + Math.floor(Math.random() * 3), d: rnd(1.4, 3.6).toFixed(1), delay: rnd(0, 3).toFixed(2) }));
-    this.flies = Array.from({ length: 6 + Math.floor(Math.random() * 6) }, (_, i) => ({ x: Math.round(rnd(60, 1200)), y: Math.round(rnd(400, 740)), path: i % 2 ? 'fly1' : 'fly2', d: Math.round(rnd(6, 13)), b: rnd(1.2, 2.6).toFixed(1) }));
+    this.stars = Array.from({ length: 26 + Math.floor(Math.random() * 10) }, () => ({ x: Math.round(rnd(10, 1270)), y: Math.round(rnd(90, 210)), s: 2 + Math.floor(Math.random() * 3), d: rnd(1.4, 3.6).toFixed(1), delay: rnd(0, 3).toFixed(2) }));
+    this.flies = Array.from({ length: 6 + Math.floor(Math.random() * 6) }, (_, i) => ({ x: Math.round(rnd(60, 1200)), y: Math.round(rnd(320, 620)), path: i % 2 ? 'fly1' : 'fly2', d: Math.round(rnd(6, 13)), b: rnd(1.2, 2.6).toFixed(1) }));
   }
   /* 별똥별: 잠깐 숲 전체가 희미하게 보임 */
   meteorLater() {
@@ -466,7 +493,7 @@ class Component extends DCLogic {
   }
   moveLight(x, y) {
     /* 손가락은 손잡이(손전등 몸통)에, 비추는 곳은 손가락 왼쪽 위: 손이 덜 가림 */
-    this.fx = Math.max(0, Math.min(1280, x)); this.fy = Math.max(90, Math.min(800, y));
+    this.fx = Math.max(0, Math.min(1280, x)); this.fy = Math.max(90, Math.min(750, y));
     this.lx = Math.max(0, this.fx - 100); this.ly = Math.max(60, this.fy - 140);
     if (this.lightEl) { this.lightEl.setAttribute('cx', this.lx); this.lightEl.setAttribute('cy', this.ly); }
     if (this.lensEl) this.lensEl.setAttribute('transform', 'translate(' + this.lx + ' ' + this.ly + ')');
@@ -639,8 +666,8 @@ class Component extends DCLogic {
         x: sp.x, y: sp.y, isChest: chest, isOwl: kind === 'owl', isSquirrel: kind === 'squirrel', isRabbit: kind === 'rabbit', isHedgehog: kind === 'hedgehog', isFrog: kind === 'frog', isRaccoon: kind === 'raccoon',
         anim: chest ? 'bob 1.4s ease-in-out infinite' : 'bob 2s ease-in-out infinite',
         tx: Math.round(640 - sp.x - 55), ty: Math.round(40 - sp.y - 50),
-        cursor: chest && !op ? 'pointer' : 'default',
-        tap: chest ? (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.collect(sp); } : () => {}
+        cursor: 'pointer',
+        tap: chest ? (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.collect(sp); } : (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.rehint(sp); }
       };
     });
     const openPrize = (i) => () => {
@@ -680,6 +707,7 @@ class Component extends DCLogic {
       toggleMode: () => { this.mode = this.mode === 'day' ? 'night' : 'day'; try { localStorage.setItem('forestMode', this.mode); } catch (e) {} this.setState({ darkOp: this.mode === 'day' ? 0 : 0.93, meteor: false, prompt: this.mode === 'day' ? '돋보기로 숲을 살펴봐!' : '손전등으로 숲을 비춰 봐!' }); if (this.mode === 'night') this.meteorLater(); },
       sky1: this.mode === 'day' ? '#9FDBFF' : '#0B1532', sky2: this.mode === 'day' ? '#E3F4FF' : '#2A3F73',
       ground1: this.mode === 'day' ? '#8FD18A' : '#3E6B3A', ground2: this.mode === 'day' ? '#6FBF6A' : '#2B4B28',
+      front: this.mode === 'day' ? '#5FAE5B' : '#22401F', frontTuft: this.mode === 'day' ? '#4A9647' : '#1B3519',
       hill: this.mode === 'day' ? '#A6DE8C' : '#1F3460', pine: this.mode === 'day' ? '#4FA65A' : '#24503A',
       rootBg: this.mode === 'day' ? '#9FDBFF' : '#0E1A3A', nightOp: this.mode === 'day' ? 0 : 1,
       title: '마법 숲 재료 찾기', titleColor: this.mode === 'day' ? '#2A1E10' : '#FFFFFF',
