@@ -110,9 +110,17 @@
 
     /* 1280x800 화면을 기기 크기에 맞게 늘이고 줄이기 */
     var W = opts.width || 1280, H = opts.height || 800;
+    /* 아래 시스템 버튼줄이 잠깐 올라와 창이 살짝 줄어들 때는 화면을 줄이지 않고 그대로 둠
+       (가로/세로가 바뀌거나 화면 분할처럼 크게 바뀔 때만 다시 맞춤) */
+    var best = {};
     function fit() {
-      var s = Math.min(window.innerWidth / W, window.innerHeight / H);
-      stage.style.transform = 'translate(' + ((window.innerWidth - W * s) / 2) + 'px,' + ((window.innerHeight - H * s) / 2) + 'px) scale(' + s + ')';
+      var w = window.innerWidth, hh = window.innerHeight, key = w >= hh ? 'L' : 'P';
+      var b = best[key];
+      if (b && w <= b.w && hh <= b.h && w >= b.w * 0.8 && hh >= b.h * 0.8) { w = b.w; hh = b.h; }
+      else if (b && w >= b.w * 0.8 && hh >= b.h * 0.8) { best[key] = { w: Math.max(w, b.w), h: Math.max(hh, b.h) }; w = best[key].w; hh = best[key].h; }
+      else best[key] = { w: w, h: hh };
+      var s = Math.min(w / W, hh / H);
+      stage.style.transform = 'translate(' + ((w - W * s) / 2) + 'px,' + ((hh - H * s) / 2) + 'px) scale(' + s + ')';
     }
     window.addEventListener('resize', fit);
     fit();
