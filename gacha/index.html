@@ -316,7 +316,7 @@ button,a,[tabindex]{outline:none}
 </sc-for>
 </sc-if>
 </div>
-<div style="position: absolute; left: 180px; top: 22px; width: 220px; height: 150px"><svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="220" height="150" viewBox="0 0 220 150" aria-hidden="true"><ellipse cx="110" cy="124" rx="100" ry="22" fill="#2A1E10" opacity="0.18"/><path d="M12 106 A98 30 0 0 1 110 76 V136 A98 30 0 0 1 12 106Z" fill="{{joyLFill}}" stroke="#2A1E10" stroke-width="5"/><path d="M208 106 A98 30 0 0 0 110 76 V136 A98 30 0 0 0 208 106Z" fill="{{joyRFill}}" stroke="#2A1E10" stroke-width="5"/><path d="M42 106 l14 -9 v18z" fill="#2A1E10"/><path d="M178 106 l-14 -9 v18z" fill="#2A1E10"/><g style="transform: rotate({{joyTilt}}deg); transform-origin: 110px 104px; transition: transform 0.14s ease-out"><rect x="102" y="34" width="16" height="72" rx="8" fill="#C98BA3" stroke="#2A1E10" stroke-width="5"/><circle cx="110" cy="32" r="26" fill="#FF7A9A" stroke="#2A1E10" stroke-width="5"/><circle cx="101" cy="23" r="7" fill="#FFFFFF" opacity="0.8"/></g><ellipse cx="110" cy="106" rx="22" ry="8" fill="#6B5A40" stroke="#2A1E10" stroke-width="4"/></svg><button onPointerDown="{{startLeft}}" onPointerUp="{{stopMove}}" onPointerLeave="{{stopMove}}" onPointerCancel="{{stopMove}}" onContextMenu="{{noMenu}}" aria-label="왼쪽으로" style="position: absolute; left: 0; top: 0; width: 110px; height: 150px; padding: 0; border: none; background: transparent; touch-action: none; user-select: none; -webkit-user-select: none"></button><button onPointerDown="{{startRight}}" onPointerUp="{{stopMove}}" onPointerLeave="{{stopMove}}" onPointerCancel="{{stopMove}}" onContextMenu="{{noMenu}}" aria-label="오른쪽으로" style="position: absolute; left: 110px; top: 0; width: 110px; height: 150px; padding: 0; border: none; background: transparent; touch-action: none; user-select: none; -webkit-user-select: none"></button></div><button onClick="{{starAction}}" aria-label="잡기" style="position: absolute; left: 410px; top: 8px; width: 156px; height: 160px; padding: 0; border: none; background: transparent; transform: translateY({{starDy}}px); transition: transform 0.1s"><svg style="position: absolute; left: 0; top: 0; overflow: visible" width="156" height="160" viewBox="0 0 156 160" aria-hidden="true"><g transform="translate(78 84) scale(1.14 1) translate(-78 -84)"><path d="M78.0 34.0 L96.2 58.9 L125.6 68.5 L107.5 93.6 L107.4 124.5 L78.0 115.0 L48.6 124.5 L48.5 93.6 L30.4 68.5 L59.8 58.9Z" transform="translate(0 7)" fill="#2A1E10" stroke="#2A1E10" stroke-width="34" stroke-linejoin="round"/><path d="M78.0 34.0 L96.2 58.9 L125.6 68.5 L107.5 93.6 L107.4 124.5 L78.0 115.0 L48.6 124.5 L48.5 93.6 L30.4 68.5 L59.8 58.9Z" fill="#2A1E10" stroke="#2A1E10" stroke-width="34" stroke-linejoin="round"/><path d="M78.0 34.0 L96.2 58.9 L125.6 68.5 L107.5 93.6 L107.4 124.5 L78.0 115.0 L48.6 124.5 L48.5 93.6 L30.4 68.5 L59.8 58.9Z" fill="{{starFill}}" stroke="{{starFill}}" stroke-width="22" stroke-linejoin="round"/><path d="M78.0 48.0 L90.9 66.2 L112.2 72.9 L98.9 90.8 L99.2 113.1 L78.0 106.0 L56.8 113.1 L57.1 90.8 L43.8 72.9 L65.1 66.2Z" fill="{{starInner}}" stroke="{{starInner}}" stroke-width="12" stroke-linejoin="round"/></g><ellipse cx="60" cy="42" rx="8" ry="4.5" fill="#FFFFFF" opacity="0.7" transform="rotate(-50 60 42)"/><text x="78" y="95" text-anchor="middle" font-family="Jua, sans-serif" font-size="31" fill="#FFFFFF" stroke="#2A1E10" stroke-width="5" paint-order="stroke">{{starLabel}}</text></svg></button>
+<div style="position: absolute; left: 180px; top: 22px; width: 220px; height: 150px"><svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="220" height="150" viewBox="0 0 220 150" aria-hidden="true"><ellipse cx="110" cy="124" rx="100" ry="22" fill="#2A1E10" opacity="0.18"/><ellipse cx="110" cy="106" rx="98" ry="30" fill="{{joyBase}}" stroke="#2A1E10" stroke-width="5"/><ellipse cx="110" cy="100" rx="70" ry="17" fill="#FFFFFF" opacity="0.35"/><g style="transform: rotate({{joyTilt}}deg); transform-origin: 110px 104px; transition: transform 0.08s ease-out"><rect x="102" y="34" width="16" height="72" rx="8" fill="#C98BA3" stroke="#2A1E10" stroke-width="5"/><circle cx="110" cy="32" r="26" fill="#FF7A9A" stroke="#2A1E10" stroke-width="5"/><circle cx="101" cy="23" r="7" fill="#FFFFFF" opacity="0.8"/></g><ellipse cx="110" cy="106" rx="22" ry="8" fill="#6B5A40" stroke="#2A1E10" stroke-width="4"/></svg><div onPointerDown="{{joyDown}}" onPointerMove="{{joyMove}}" onPointerUp="{{joyUp}}" onPointerCancel="{{joyUp}}" onLostPointerCapture="{{joyUp}}" onContextMenu="{{noMenu}}" role="slider" aria-label="조이스틱: 잡고 왼쪽 오른쪽으로 밀기" style="position: absolute; left: -20px; top: -10px; width: 260px; height: 170px; touch-action: none; user-select: none; -webkit-user-select: none"></div></div><button onClick="{{starAction}}" aria-label="잡기" style="position: absolute; left: 410px; top: 8px; width: 156px; height: 160px; padding: 0; border: none; background: transparent; transform: translateY({{starDy}}px); transition: transform 0.1s"><svg style="position: absolute; left: 0; top: 0; overflow: visible" width="156" height="160" viewBox="0 0 156 160" aria-hidden="true"><g transform="translate(78 84) scale(1.14 1) translate(-78 -84)"><path d="M78.0 34.0 L96.2 58.9 L125.6 68.5 L107.5 93.6 L107.4 124.5 L78.0 115.0 L48.6 124.5 L48.5 93.6 L30.4 68.5 L59.8 58.9Z" transform="translate(0 7)" fill="#2A1E10" stroke="#2A1E10" stroke-width="34" stroke-linejoin="round"/><path d="M78.0 34.0 L96.2 58.9 L125.6 68.5 L107.5 93.6 L107.4 124.5 L78.0 115.0 L48.6 124.5 L48.5 93.6 L30.4 68.5 L59.8 58.9Z" fill="#2A1E10" stroke="#2A1E10" stroke-width="34" stroke-linejoin="round"/><path d="M78.0 34.0 L96.2 58.9 L125.6 68.5 L107.5 93.6 L107.4 124.5 L78.0 115.0 L48.6 124.5 L48.5 93.6 L30.4 68.5 L59.8 58.9Z" fill="{{starFill}}" stroke="{{starFill}}" stroke-width="22" stroke-linejoin="round"/><path d="M78.0 48.0 L90.9 66.2 L112.2 72.9 L98.9 90.8 L99.2 113.1 L78.0 106.0 L56.8 113.1 L57.1 90.8 L43.8 72.9 L65.1 66.2Z" fill="{{starInner}}" stroke="{{starInner}}" stroke-width="12" stroke-linejoin="round"/></g><ellipse cx="60" cy="42" rx="8" ry="4.5" fill="#FFFFFF" opacity="0.7" transform="rotate(-50 60 42)"/><text x="78" y="95" text-anchor="middle" font-family="Jua, sans-serif" font-size="31" fill="#FFFFFF" stroke="#2A1E10" stroke-width="5" paint-order="stroke">{{starLabel}}</text></svg></button>
 </div>
 </div>
 </sc-if>
@@ -1000,12 +1000,12 @@ class Component extends DCLogic {
       }, 2000);
     };
 
-    /* 집게 이동: 누르고 있으면 계속 */
+    /* 집게 이동: 조이스틱을 잡고 미는 쪽으로, 많이 밀수록 빠르게 */
     const startMove = (dir) => (e) => {
       if (e && e.preventDefault) e.preventDefault();
       if (this.state.phase !== 'idle') return;
       if (this.moveRaf) cancelAnimationFrame(this.moveRaf);
-      this.moveDir = dir;
+      this.moveDir = dir; this.joyV = dir;
       let last = performance.now(), acc = 0.2;
       /* 움직이는 동안 흐르는 신나는 멜로디 (멈춘 곳에서 이어짐) */
       const N = { C4: 262, D4: 294, E4: 330, F4: 349, G4: 392, A4: 440, C5: 523, D5: 587, E5: 659, F5: 698, G5: 784, A5: 880, C6: 1047, C3: 131, F3: 175, G3: 196, A3: 220 };
@@ -1017,13 +1017,17 @@ class Component extends DCLogic {
         if (m !== '-') { this.tone(N[m], 0, 0.13, 'triangle', 0.09); this.tone(N[m] * 2, 0, 0.05, 'square', 0.012); }
         if (i % 4 === 0) this.tone(N[BASS[(i / 4) % BASS.length]], 0, 0.2, 'square', 0.03);
       };
-      this.setState({ moving: true, joyDir: dir, miss: false, nudge: '', clawDur: 0 });
+      this.setState({ moving: true, joyDir: dir, joyTiltV: dir * 24, miss: false, nudge: '', clawDur: 0 });
       const tick = () => {
         const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
-        const nx = Math.max(-10, Math.min(456, this.state.clawX + dir * 100 * dt));
-        acc += dt;
-        if (acc > 0.14) { acc = 0; step(); }
-        this.setState({ clawX: nx });
+        const v = this.joyV || 0;
+        if (v) {
+          if (this.state.phase !== 'idle') { stopMove(); return; }
+          const nx = Math.max(-10, Math.min(456, this.state.clawX + v * 110 * dt));
+          acc += dt * Math.max(0.6, Math.abs(v));
+          if (acc > 0.14) { acc = 0; step(); }
+          if (nx !== this.state.clawX) this.setState({ clawX: nx });
+        }
         this.moveRaf = requestAnimationFrame(tick);
       };
       this.moveRaf = requestAnimationFrame(tick);
@@ -1031,8 +1035,36 @@ class Component extends DCLogic {
     const stopMove = () => {
       if (!this.moveRaf) return;
       cancelAnimationFrame(this.moveRaf); this.moveRaf = null;
+      const moved = !!this.joyMoved; this.joyV = 0; this.joyMoved = false;
       const flip = this.state.nudgeFlip ? 'a' : 'b';
-      this.setState({ moving: false, joyDir: 0, clawDur: 0.4, nudge: 'nudge' + (this.moveDir > 0 ? 'R' : 'L') + flip + ' 1.3s ease-out', nudgeFlip: !this.state.nudgeFlip });
+      this.setState({ moving: false, joyDir: 0, joyTiltV: 0, clawDur: 0.4, nudge: moved ? 'nudge' + (this.moveDir > 0 ? 'R' : 'L') + flip + ' 1.3s ease-out' : '', nudgeFlip: moved ? !this.state.nudgeFlip : this.state.nudgeFlip });
+    };
+    /* 화면 크기에 맞춰 늘어난 만큼 손가락 이동 거리 환산 */
+    const joyScale = (e) => { const el = e.currentTarget; const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null; return r && r.width ? r.width / 260 : 1; };
+    const joyDown = (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      if (this.state.phase !== 'idle') return;
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {}
+      this.joyId = e.pointerId; this.joyX0 = e.clientX; this.joyK = joyScale(e); this.joyMoved = false;
+      startMove(0)(e);
+      this.joyV = 0; this.setState({ joyDir: 0, joyTiltV: 0 });
+    };
+    const joyMove = (e) => {
+      if (this.joyId !== e.pointerId || !this.moveRaf) return;
+      const dx = (e.clientX - this.joyX0) / (this.joyK || 1);
+      const DEAD = 10, FULL = 70;
+      const mag = Math.max(0, Math.min(1, (Math.abs(dx) - DEAD) / (FULL - DEAD)));
+      const dir = dx > DEAD ? 1 : (dx < -DEAD ? -1 : 0);
+      const v = dir ? dir * (0.35 + 0.65 * mag) : 0;
+      if (dir) { this.moveDir = dir; this.joyMoved = true; }
+      this.joyV = v;
+      const tilt = Math.round(Math.max(-1, Math.min(1, dx / FULL)) * 26);
+      if (tilt !== this.state.joyTiltV || dir !== this.state.joyDir) this.setState({ joyTiltV: tilt, joyDir: dir });
+    };
+    const joyUp = (e) => {
+      if (e && this.joyId !== undefined && e.pointerId !== this.joyId) return;
+      this.joyId = undefined;
+      stopMove();
     };
 
     /* 집게 잡기 */
@@ -1257,7 +1289,7 @@ class Component extends DCLogic {
       clawSwing: s.swing ? 'sway 0.5s ease-in-out infinite' : (((ph === 'grabbing' && !s.wallHit) || s.moving) ? 'swaySoft 1.2s ease-in-out infinite' : (s.nudge || 'none')),
       clawX: Math.round(s.clawX), clawDur: s.clawDur, ropeH: s.ropeH,
       prongL: s.clawOpen ? 30 : Math.round((s.holdOff || 0) * 0.9), prongR: s.clawOpen ? -30 : -Math.round((s.holdOff || 0) * 0.9),
-      startLeft: flip(-1), startRight: flip(1), stopMove,
+      startLeft: flip(-1), startRight: flip(1), stopMove, joyDown, joyMove, joyUp,
       noMenu: (e) => { if (e && e.preventDefault) e.preventDefault(); },
       dollAnim: ph === 'split' ? 'jumpAway 0.7s ease-in forwards' : 'none',
       toggleSound: () => this.setState({ sound: !this.state.sound }),
@@ -1297,9 +1329,8 @@ class Component extends DCLogic {
       capColor: s.capColor,
       turn, openCap,
       prompt: prompts[ph] || prompts.idle,
-      joyTilt: s.moving ? (s.joyDir || 0) * 22 : 0,
-      joyLFill: s.moving && s.joyDir < 0 ? '#FFB8CC' : '#FFF3C4',
-      joyRFill: s.moving && s.joyDir > 0 ? '#FFB8CC' : '#FFF3C4',
+      joyTilt: s.moving ? (s.joyTiltV || 0) : 0,
+      joyBase: s.moving ? '#FFD3E0' : '#FFF3C4',
       starAction: isClaw && ph === 'idle' ? grab : () => {},
       starFill: isClaw && ph === 'idle' ? '#FF7AA8' : '#C9B6D6',
       starInner: isClaw && ph === 'idle' ? '#FFB3CD' : '#DCD0E6',
