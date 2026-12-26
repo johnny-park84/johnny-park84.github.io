@@ -110,19 +110,43 @@
 
     /* 1280x800 화면을 기기 크기에 맞게 늘이고 줄이기 */
     var W = opts.width || 1280, H = opts.height || 800;
-    /* 아래 시스템 버튼줄이 잠깐 올라와 창이 살짝 줄어들 때는 화면을 줄이지 않고 그대로 둠
-       (가로/세로가 바뀌거나 화면 분할처럼 크게 바뀔 때만 다시 맞춤) */
-    var best = {};
-    function fit() {
-      var w = window.innerWidth, hh = window.innerHeight, key = w >= hh ? 'L' : 'P';
-      var b = best[key];
-      if (b && w <= b.w && hh <= b.h && w >= b.w * 0.8 && hh >= b.h * 0.8) { w = b.w; hh = b.h; }
-      else if (b && w >= b.w * 0.8 && hh >= b.h * 0.8) best[key] = { w: w, h: hh }; /* 실제로 있었던 창 크기만 씀: 화면보다 커지지 않게 */
-      else best[key] = { w: w, h: hh };
-      var s = Math.min(w / W, hh / H);
-      stage.style.transform = 'translate(' + ((w - W * s) / 2) + 'px,' + ((hh - H * s) / 2) + 'px) scale(' + s + ')';
+    /* 버튼줄이 잠깐 올라와 가로나 세로 한쪽만 조금 줄 때는 잠시 크기를 유지하고, 계속 줄어 있으면 다시 맞춤.
+       배율이 바뀐 경우(가로세로가 같이 줄거나 화면 밀도가 바뀜)에는 바로 다시 맞춤.
+       브라우저가 화면을 확대해도 보이는 영역에 맞춰 거꾸로 줄여서 늘 같은 크기로 보이게 함. */
+    var keep = null, keepTimer = null, vv = window.visualViewport, maxZoom = 1, info = null, last = 0;
+    function fit(force) {
+      var w = window.innerWidth, hh = window.innerHeight, d = window.devicePixelRatio || 1, z = vv ? vv.scale : 1;
+      var smaller = keep && keep.d === d && w <= keep.w && hh <= keep.h && w >= keep.w * 0.8 && hh >= keep.h * 0.8 &&
+        (w < keep.w - 1) !== (hh < keep.h - 1);
+      clearTimeout(keepTimer);
+      if (smaller && force !== true) { keepTimer = setTimeout(function () { fit(true); }, 5000); w = keep.w; hh = keep.h; }
+      else keep = { w: w, h: hh, d: d };
+      var ox = 0, oy = 0;
+      if (z > 1.01) { w = vv.width; hh = vv.height; ox = vv.offsetLeft; oy = vv.offsetTop; }
+      var sc = Math.min(w / W, hh / H);
+      stage.style.transform = 'translate(' + (ox + (w - W * sc) / 2) + 'px,' + (oy + (hh - H * sc) / 2) + 'px) scale(' + sc + ')';
+      last = sc; if (z > maxZoom) maxZoom = z;
+      show();
+    }
+    /* 테스트 모드에서만: 확대 원인을 가리기 위한 화면 상태 글 */
+    function show() {
+      var on = false; try { on = !!(JSON.parse(localStorage.getItem('rewardOpts') || '{}') || {}).test; } catch (e) {}
+      if (!on) { if (info) { info.remove(); info = null; } return; }
+      if (!info) {
+        info = document.createElement('div');
+        info.id = 'zoominfo';
+        info.style.cssText = 'position:absolute;left:8px;bottom:4px;z-index:99;font:14px sans-serif;color:#2A1E10;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:8px;pointer-events:none';
+        document.body.appendChild(info);
+      }
+      if (vv) { info.style.bottom = 'auto'; info.style.transformOrigin = '0 100%'; info.style.whiteSpace = 'nowrap'; info.style.left = (vv.offsetLeft + 8 / vv.scale) + 'px'; info.style.top = (vv.offsetTop + vv.height - 24) + 'px'; info.style.transform = 'scale(' + (1 / vv.scale) + ')'; }
+      var mode = ['fullscreen', 'standalone', 'minimal-ui', 'browser'].filter(function (m) { return window.matchMedia('(display-mode: ' + m + ')').matches; })[0] || '?';
+      var cr = (navigator.userAgent.match(/(SamsungBrowser|Chrome)\/(\d+)/) || []);
+      info.textContent = '창 ' + window.innerWidth + 'x' + window.innerHeight + ' | 기기 ' + screen.width + 'x' + screen.height + ' | 밀도 ' + (+(window.devicePixelRatio || 1).toFixed(2)) +
+        ' | 확대 ' + (vv ? vv.scale.toFixed(2) : '?') + ' (최고 ' + maxZoom.toFixed(2) + ') | 게임 ' + last.toFixed(3) + ' | ' + mode + ' ' + (cr[1] || '') + (cr[2] || '');
     }
     window.addEventListener('resize', fit);
+    if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+    setInterval(show, 1000);
     fit();
   };
 })();
