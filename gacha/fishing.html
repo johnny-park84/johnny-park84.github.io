@@ -22,6 +22,13 @@ button{font-family:inherit;cursor:pointer}
 @keyframes drop{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
 @keyframes toss{0%{transform:translate(0,0) rotate(0) scale(1)}45%{transform:translate(calc(var(--dx) * .45),-150px) rotate(-160deg) scale(1.15)}100%{transform:translate(var(--dx),var(--dy)) rotate(-300deg) scale(.4);opacity:.2}}
 @keyframes back{0%{transform:translate(0,0) scale(1)}35%{transform:translate(calc(var(--dx) * .4),-130px) scale(1.15)}100%{transform:translate(var(--dx),var(--dy)) scale(.5);opacity:0}}
+@keyframes zoomIn{0%{transform:translateY(260px) scale(.2)}70%{transform:translateY(-10px) scale(1.08)}100%{transform:translateY(0) scale(1)}}
+@keyframes wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-10deg)}40%{transform:rotate(9deg)}60%{transform:rotate(-7deg)}80%{transform:rotate(5deg)}}
+@keyframes flash{0%{transform:scale(.2);opacity:1}100%{transform:scale(4);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fall{0%{transform:translateY(-60px) rotate(0)}100%{transform:translateY(880px) rotate(720deg)}}
+@keyframes jumpAway{to{transform:translateY(-340px) rotate(25deg) scale(.6);opacity:0}}
+@keyframes swing{0%{transform:rotate(-9deg)}100%{transform:rotate(9deg)}}
 @keyframes jump{0%{transform:translate(0,0) rotate(0) scale(1)}45%{transform:translate(calc(var(--dx) * .45),-190px) rotate(-200deg) scale(1.25)}100%{transform:translate(var(--dx),var(--dy)) rotate(-360deg) scale(.55)}}
 @keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
@@ -100,14 +107,7 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 <circle cx="708" cy="562" r="18" fill="#FFC93C" stroke="#2A1E10" stroke-width="4.5"/>
 <g style="transform: rotate({{reelDeg}}deg); transform-origin: 708px 562px"><path d="M708 562 L722 552" stroke="#2A1E10" stroke-width="4" stroke-linecap="round"/><circle cx="722" cy="552" r="4" fill="#2A1E10"/></g>
 </g>
-<sc-if value="{{showBobber}}" hint-placeholder-val="{{true}}">
-<g style="transform: translate({{bobX}}px, {{bobY}}px)"><g style="animation: {{bobAnim}}">
-<path d="M-2 -26 h4 v12 h-4z" fill="#2A1E10"/>
-<path d="M0 -14 a12 12 0 0 1 0 24 a12 12 0 0 1 0 -24z" fill="#FFFFFF" stroke="#2A1E10" stroke-width="3.5"/>
-<path d="M0 -14 a12 12 0 0 0 0 24z" fill="#E5484D" stroke="#2A1E10" stroke-width="3.5"/>
-<path d="M-12 -2 h24" stroke="#2A1E10" stroke-width="2.5"/>
-</g></g>
-</sc-if>
+<defs><clipPath id="aboveWater" clipPathUnits="userSpaceOnUse"><rect x="-40" y="-300" width="80" height="300"/></clipPath></defs><sc-if value="{{showBobber}}" hint-placeholder-val="{{true}}"><g style="transform: translate({{bobX}}px, {{bobY}}px)"><sc-if value="{{inWater}}" hint-placeholder-val="{{true}}"><g style="animation: {{floatAnim}}"><g opacity="0.28"><g style="transform: translateY({{sink}}px)"><rect x="-4" y="-56" width="8" height="14" rx="4" fill="#E5484D" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-42" width="8" height="14" fill="#FFC93C" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-28" width="8" height="14" fill="#5BBF6A" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-14" width="8" height="14" fill="#FFFFFF" stroke="#2A1E10" stroke-width="2.5"/><ellipse cx="0" cy="16" rx="7" ry="16" fill="#FF8A3D" stroke="#2A1E10" stroke-width="2.5"/><path d="M0 32 V44" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round"/></g></g><g clip-path="url(#aboveWater)"><g style="transform: translateY({{sink}}px)"><rect x="-4" y="-56" width="8" height="14" rx="4" fill="#E5484D" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-42" width="8" height="14" fill="#FFC93C" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-28" width="8" height="14" fill="#5BBF6A" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-14" width="8" height="14" fill="#FFFFFF" stroke="#2A1E10" stroke-width="2.5"/><ellipse cx="0" cy="16" rx="7" ry="16" fill="#FF8A3D" stroke="#2A1E10" stroke-width="2.5"/><path d="M0 32 V44" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round"/></g></g></g><ellipse cx="0" cy="0" rx="13" ry="4" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.9"/></sc-if><sc-if value="{{inAir}}" hint-placeholder-val="{{false}}"><g style="transform-origin: 0 -56px; animation: wiggle 2s ease-in-out infinite"><rect x="-4" y="-56" width="8" height="14" rx="4" fill="#E5484D" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-42" width="8" height="14" fill="#FFC93C" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-28" width="8" height="14" fill="#5BBF6A" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-14" width="8" height="14" fill="#FFFFFF" stroke="#2A1E10" stroke-width="2.5"/><ellipse cx="0" cy="16" rx="7" ry="16" fill="#FF8A3D" stroke="#2A1E10" stroke-width="2.5"/><path d="M0 32 V44" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round"/></g></sc-if></g></sc-if>
 </svg>
 <sc-if value="{{hasBubble}}" hint-placeholder-val="{{false}}">
 <div style="position: absolute; left: {{bubX}}px; top: {{bubY}}px; transform: translateX(-50%); pointer-events: none; animation: pop 0.3s ease-out">
@@ -121,21 +121,29 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 <sc-if value="{{jf.isFish}}" hint-placeholder-val="{{true}}"><svg width="90" height="54" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><g stroke="#2A1E10" stroke-width="3.5" stroke-linejoin="round"><path d="M26 0 L46 -14 Q42 0 46 14Z" fill="{{jf.c}}"/><path d="M-4 -15 Q6 -28 16 -13" fill="{{jf.c}}"/><ellipse cx="0" cy="0" rx="30" ry="17" fill="{{jf.c}}"/><path d="M6 -10 Q12 0 6 10" fill="none" stroke-width="2.5"/></g><circle cx="-16" cy="-4" r="3.4" fill="#2A1E10"/><circle cx="-15" cy="-5.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-19" cy="5" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-28 1 Q-25 4 -28 6" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><g transform="translate(-36 10) rotate(-18)"><rect x="-13" y="-9" width="22" height="17" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="2.5"/><path d="M-9 -3 h14 M-9 2 h10" stroke="#2A1E10" stroke-width="1.8" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{jf.isSquid}}" hint-placeholder-val="{{false}}"><svg width="90" height="54" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M8 -9 q12 -6 22 0 t16 3" fill="none" stroke="#2A1E10" stroke-width="8" stroke-linecap="round"/><path d="M8 -9 q12 -6 22 0 t16 3" fill="none" stroke="{{jf.c}}" stroke-width="4" stroke-linecap="round"/><path d="M8 -3 q12 6 22 0 t16 -3" fill="none" stroke="#2A1E10" stroke-width="8" stroke-linecap="round"/><path d="M8 -3 q12 6 22 0 t16 -3" fill="none" stroke="{{jf.c}}" stroke-width="4" stroke-linecap="round"/><path d="M8 3 q12 -6 22 0 t16 3" fill="none" stroke="#2A1E10" stroke-width="8" stroke-linecap="round"/><path d="M8 3 q12 -6 22 0 t16 3" fill="none" stroke="{{jf.c}}" stroke-width="4" stroke-linecap="round"/><path d="M8 9 q12 6 22 0 t16 -3" fill="none" stroke="#2A1E10" stroke-width="8" stroke-linecap="round"/><path d="M8 9 q12 6 22 0 t16 -3" fill="none" stroke="{{jf.c}}" stroke-width="4" stroke-linecap="round"/><g stroke="#2A1E10" stroke-width="3.5" stroke-linejoin="round"><path d="M-26 -9 L-44 -20 L-40 -2Z" fill="{{jf.c}}"/><path d="M-26 9 L-44 20 L-40 2Z" fill="{{jf.c}}"/><path d="M-40 0 Q-20 -18 12 -13 Q16 0 12 13 Q-20 18 -40 0Z" fill="{{jf.c}}"/></g><circle cx="0" cy="-3" r="3.4" fill="#2A1E10"/><circle cx="1" cy="-4.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-4" cy="6" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-8 0 Q-5 3 -2 0" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><g transform="translate(-36 10) rotate(-18)"><rect x="-13" y="-9" width="22" height="17" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="2.5"/><path d="M-9 -3 h14 M-9 2 h10" stroke="#2A1E10" stroke-width="1.8" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{jf.isShrimp}}" hint-placeholder-val="{{false}}"><svg width="90" height="54" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M-44 -18 Q-34 -14 -28 -8 M-46 -8 Q-36 -8 -28 -5" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><path d="M-24 -4 Q-14 -22 8 -18 Q30 -12 26 10" fill="none" stroke="#2A1E10" stroke-width="22" stroke-linecap="round"/><path d="M-24 -4 Q-14 -22 8 -18 Q30 -12 26 10" fill="none" stroke="{{jf.c}}" stroke-width="15" stroke-linecap="round"/><path d="M-4 -24 v12 M8 -24 v12 M18 -19 l-6 10" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><path d="M26 10 L18 24 L28 20 L36 26 L34 12Z" fill="{{jf.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><path d="M-10 2 l-3 8 M0 0 l-2 8 M10 -2 l0 8" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><circle cx="-24" cy="-10" r="3.4" fill="#2A1E10"/><circle cx="-23" cy="-11.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-20" cy="-1" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><g transform="translate(-36 10) rotate(-18)"><rect x="-13" y="-9" width="22" height="17" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="2.5"/><path d="M-9 -3 h14 M-9 2 h10" stroke="#2A1E10" stroke-width="1.8" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{jf.isStarfish}}" hint-placeholder-val="{{false}}"><svg width="90" height="54" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M0.0 -24.0 L7.1 -7.7 L24.7 -6.0 L11.4 5.7 L15.3 23.0 L0.0 14.0 L-15.3 23.0 L-11.4 5.7 L-24.7 -6.0 L-7.1 -7.7Z" fill="#2A1E10" stroke="#2A1E10" stroke-width="13" stroke-linejoin="round"/><path d="M0.0 -24.0 L7.1 -7.7 L24.7 -6.0 L11.4 5.7 L15.3 23.0 L0.0 14.0 L-15.3 23.0 L-11.4 5.7 L-24.7 -6.0 L-7.1 -7.7Z" fill="{{jf.c}}" stroke="{{jf.c}}" stroke-width="7" stroke-linejoin="round"/><g fill="#FFFFFF" opacity="0.7"><circle cx="0" cy="-16" r="1.8"/><circle cx="-16" cy="-2" r="1.8"/><circle cx="16" cy="-2" r="1.8"/><circle cx="-9" cy="16" r="1.8"/><circle cx="9" cy="16" r="1.8"/></g><circle cx="-6" cy="0" r="3.4" fill="#2A1E10"/><circle cx="-5" cy="-1.2" r="1.2" fill="#FFFFFF"/><circle cx="6" cy="0" r="3.4" fill="#2A1E10"/><circle cx="7" cy="-1.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-11" cy="6" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><ellipse cx="11" cy="6" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-3 6 Q0 9 3 6" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><g transform="translate(-36 10) rotate(-18)"><rect x="-13" y="-9" width="22" height="17" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="2.5"/><path d="M-9 -3 h14 M-9 2 h10" stroke="#2A1E10" stroke-width="1.8" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{jf.isClam}}" hint-placeholder-val="{{false}}"><svg width="90" height="54" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M-30 14 Q-32 -22 0 -24 Q32 -22 30 14 Q0 20 -30 14Z" fill="{{jf.c}}" stroke="#2A1E10" stroke-width="3.5" stroke-linejoin="round"/><path d="M0 16 L-18 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><path d="M0 16 L-9 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><path d="M0 16 L0 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><path d="M0 16 L9 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><path d="M0 16 L18 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><rect x="-9" y="13" width="18" height="8" rx="3" fill="{{jf.c}}" stroke="#2A1E10" stroke-width="3"/><circle cx="-9" cy="0" r="3.4" fill="#2A1E10"/><circle cx="-8" cy="-1.2" r="1.2" fill="#FFFFFF"/><circle cx="9" cy="0" r="3.4" fill="#2A1E10"/><circle cx="10" cy="-1.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-15" cy="7" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><ellipse cx="15" cy="7" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-3 6 Q0 9 3 6" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><g transform="translate(-36 10) rotate(-18)"><rect x="-13" y="-9" width="22" height="17" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="2.5"/><path d="M-9 -3 h14 M-9 2 h10" stroke="#2A1E10" stroke-width="1.8" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{jf.isCrab}}" hint-placeholder-val="{{false}}"><svg width="90" height="54" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M-16 6 l-14 6" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M-16 6 l-14 6" stroke="{{jf.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M-16 11 l-14 9" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M-16 11 l-14 9" stroke="{{jf.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M-16 15 l-14 12" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M-16 15 l-14 12" stroke="{{jf.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M16 6 l14 6" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M16 6 l14 6" stroke="{{jf.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M16 11 l14 9" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M16 11 l14 9" stroke="{{jf.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M16 15 l14 12" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M16 15 l14 12" stroke="{{jf.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M-14 -2 L-28 -12" stroke="#2A1E10" stroke-width="7" stroke-linecap="round"/><path d="M-14 -2 L-28 -12" stroke="{{jf.c}}" stroke-width="3" stroke-linecap="round"/><path d="M-28 -12 m8 0 a8 8 0 1 0 -16 0 l4 -2 l4 6 z" fill="{{jf.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><path d="M14 -2 L28 -12" stroke="#2A1E10" stroke-width="7" stroke-linecap="round"/><path d="M14 -2 L28 -12" stroke="{{jf.c}}" stroke-width="3" stroke-linecap="round"/><path d="M28 -12 m-8 0 a8 8 0 1 0 16 0 l-4 -2 l-4 6 z" fill="{{jf.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><ellipse cx="0" cy="6" rx="22" ry="14" fill="{{jf.c}}" stroke="#2A1E10" stroke-width="3.5"/><path d="M-6 -6 v-8 M6 -6 v-8" stroke="#2A1E10" stroke-width="3" stroke-linecap="round"/><circle cx="-6" cy="-15" r="3.4" fill="#2A1E10"/><circle cx="-5" cy="-16.2" r="1.2" fill="#FFFFFF"/><circle cx="6" cy="-15" r="3.4" fill="#2A1E10"/><circle cx="7" cy="-16.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-12" cy="9" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><ellipse cx="12" cy="9" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-4 9 Q0 12 4 9" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><g transform="translate(-36 10) rotate(-18)"><rect x="-13" y="-9" width="22" height="17" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="2.5"/><path d="M-9 -3 h14 M-9 2 h10" stroke="#2A1E10" stroke-width="1.8" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{jf.isWeed}}" hint-placeholder-val="{{false}}"><svg width="90" height="54" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M-30 -14 q12 8 24 0 t24 0 t20 4" fill="none" stroke="#2A1E10" stroke-width="10" stroke-linecap="round"/><path d="M-30 -14 q12 8 24 0 t24 0 t20 4" fill="none" stroke="#3E8E4E" stroke-width="5" stroke-linecap="round"/><path d="M-34 0 q12 8 24 0 t24 0 t22 2" fill="none" stroke="#2A1E10" stroke-width="10" stroke-linecap="round"/><path d="M-34 0 q12 8 24 0 t24 0 t22 2" fill="none" stroke="#3E8E4E" stroke-width="5" stroke-linecap="round"/><path d="M-28 14 q12 -8 24 0 t24 0 t18 -4" fill="none" stroke="#2A1E10" stroke-width="10" stroke-linecap="round"/><path d="M-28 14 q12 -8 24 0 t24 0 t18 -4" fill="none" stroke="#3E8E4E" stroke-width="5" stroke-linecap="round"/></svg></sc-if><sc-if value="{{jf.isCan}}" hint-placeholder-val="{{false}}"><svg width="90" height="54" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><g transform="rotate(-20)"><rect x="-26" y="-14" width="52" height="28" rx="6" fill="#B8C4CC" stroke="#2A1E10" stroke-width="3.5"/><rect x="-26" y="-6" width="52" height="12" fill="#E5484D" stroke="#2A1E10" stroke-width="2.5"/><ellipse cx="26" cy="0" rx="5" ry="14" fill="#D6DEE3" stroke="#2A1E10" stroke-width="3"/><path d="M-14 -14 l-3 -5 M4 14 l3 5" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{jf.isBoot}}" hint-placeholder-val="{{false}}"><svg width="90" height="54" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M-6 -26 h22 v28 q18 2 20 14 v6 h-52 v-8 q0 -10 10 -12z" fill="#8B5E3C" stroke="#2A1E10" stroke-width="3.5" stroke-linejoin="round"/><path d="M-16 22 h52" stroke="#2A1E10" stroke-width="3.5"/><path d="M-6 -18 h22 M-2 -8 l6 3 M6 -10 l4 4" stroke="#2A1E10" stroke-width="2.2" stroke-linecap="round"/><path d="M30 10 q4 -4 2 -8" fill="none" stroke="#7FCBF2" stroke-width="3" stroke-linecap="round"/></svg></sc-if>
 </div></div>
 </sc-for>
+<sc-for list="{{hanging}}" as="hg" hint-placeholder-count="0">
+<div style="position: absolute; left: {{hg.ax}}px; top: {{hg.ay}}px; width: 0; height: 0; z-index: 13">
+<div style="position: absolute; left: 0; top: 0; transform-origin: 0 0; animation: swing 1.1s ease-in-out {{hg.dl}}s infinite alternate">
+<svg style="position: absolute; left: -60px; top: 0; overflow: visible" width="120" height="60" aria-hidden="true"><path d="M60 0 L{{hg.lxp}} {{hg.ly}}" stroke="#2A1E10" stroke-width="2.2"/></svg>
+<div style="position: absolute; left: {{hg.left}}px; top: {{hg.top}}px; width: 90px; height: 54px; transform: rotate({{hg.rot}}deg); transform-origin: 45px 27px"><sc-if value="{{hg.isFish}}" hint-placeholder-val="{{true}}"><svg width="90" height="54" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><g stroke="#2A1E10" stroke-width="3.5" stroke-linejoin="round"><path d="M26 0 L46 -14 Q42 0 46 14Z" fill="{{hg.c}}"/><path d="M-4 -15 Q6 -28 16 -13" fill="{{hg.c}}"/><ellipse cx="0" cy="0" rx="30" ry="17" fill="{{hg.c}}"/><path d="M6 -10 Q12 0 6 10" fill="none" stroke-width="2.5"/></g><circle cx="-16" cy="-4" r="3.4" fill="#2A1E10"/><circle cx="-15" cy="-5.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-19" cy="5" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-28 1 Q-25 4 -28 6" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><g transform="translate(-36 10) rotate(-18)"><rect x="-13" y="-9" width="22" height="17" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="2.5"/><path d="M-9 -3 h14 M-9 2 h10" stroke="#2A1E10" stroke-width="1.8" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{hg.isSquid}}" hint-placeholder-val="{{false}}"><svg width="90" height="54" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M8 -9 q12 -6 22 0 t16 3" fill="none" stroke="#2A1E10" stroke-width="8" stroke-linecap="round"/><path d="M8 -9 q12 -6 22 0 t16 3" fill="none" stroke="{{hg.c}}" stroke-width="4" stroke-linecap="round"/><path d="M8 -3 q12 6 22 0 t16 -3" fill="none" stroke="#2A1E10" stroke-width="8" stroke-linecap="round"/><path d="M8 -3 q12 6 22 0 t16 -3" fill="none" stroke="{{hg.c}}" stroke-width="4" stroke-linecap="round"/><path d="M8 3 q12 -6 22 0 t16 3" fill="none" stroke="#2A1E10" stroke-width="8" stroke-linecap="round"/><path d="M8 3 q12 -6 22 0 t16 3" fill="none" stroke="{{hg.c}}" stroke-width="4" stroke-linecap="round"/><path d="M8 9 q12 6 22 0 t16 -3" fill="none" stroke="#2A1E10" stroke-width="8" stroke-linecap="round"/><path d="M8 9 q12 6 22 0 t16 -3" fill="none" stroke="{{hg.c}}" stroke-width="4" stroke-linecap="round"/><g stroke="#2A1E10" stroke-width="3.5" stroke-linejoin="round"><path d="M-26 -9 L-44 -20 L-40 -2Z" fill="{{hg.c}}"/><path d="M-26 9 L-44 20 L-40 2Z" fill="{{hg.c}}"/><path d="M-40 0 Q-20 -18 12 -13 Q16 0 12 13 Q-20 18 -40 0Z" fill="{{hg.c}}"/></g><circle cx="0" cy="-3" r="3.4" fill="#2A1E10"/><circle cx="1" cy="-4.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-4" cy="6" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-8 0 Q-5 3 -2 0" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><g transform="translate(-36 10) rotate(-18)"><rect x="-13" y="-9" width="22" height="17" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="2.5"/><path d="M-9 -3 h14 M-9 2 h10" stroke="#2A1E10" stroke-width="1.8" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{hg.isShrimp}}" hint-placeholder-val="{{false}}"><svg width="90" height="54" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M-44 -18 Q-34 -14 -28 -8 M-46 -8 Q-36 -8 -28 -5" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><path d="M-24 -4 Q-14 -22 8 -18 Q30 -12 26 10" fill="none" stroke="#2A1E10" stroke-width="22" stroke-linecap="round"/><path d="M-24 -4 Q-14 -22 8 -18 Q30 -12 26 10" fill="none" stroke="{{hg.c}}" stroke-width="15" stroke-linecap="round"/><path d="M-4 -24 v12 M8 -24 v12 M18 -19 l-6 10" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><path d="M26 10 L18 24 L28 20 L36 26 L34 12Z" fill="{{hg.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><path d="M-10 2 l-3 8 M0 0 l-2 8 M10 -2 l0 8" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><circle cx="-24" cy="-10" r="3.4" fill="#2A1E10"/><circle cx="-23" cy="-11.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-20" cy="-1" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><g transform="translate(-36 10) rotate(-18)"><rect x="-13" y="-9" width="22" height="17" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="2.5"/><path d="M-9 -3 h14 M-9 2 h10" stroke="#2A1E10" stroke-width="1.8" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{hg.isStarfish}}" hint-placeholder-val="{{false}}"><svg width="90" height="54" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M0.0 -24.0 L7.1 -7.7 L24.7 -6.0 L11.4 5.7 L15.3 23.0 L0.0 14.0 L-15.3 23.0 L-11.4 5.7 L-24.7 -6.0 L-7.1 -7.7Z" fill="#2A1E10" stroke="#2A1E10" stroke-width="13" stroke-linejoin="round"/><path d="M0.0 -24.0 L7.1 -7.7 L24.7 -6.0 L11.4 5.7 L15.3 23.0 L0.0 14.0 L-15.3 23.0 L-11.4 5.7 L-24.7 -6.0 L-7.1 -7.7Z" fill="{{hg.c}}" stroke="{{hg.c}}" stroke-width="7" stroke-linejoin="round"/><g fill="#FFFFFF" opacity="0.7"><circle cx="0" cy="-16" r="1.8"/><circle cx="-16" cy="-2" r="1.8"/><circle cx="16" cy="-2" r="1.8"/><circle cx="-9" cy="16" r="1.8"/><circle cx="9" cy="16" r="1.8"/></g><circle cx="-6" cy="0" r="3.4" fill="#2A1E10"/><circle cx="-5" cy="-1.2" r="1.2" fill="#FFFFFF"/><circle cx="6" cy="0" r="3.4" fill="#2A1E10"/><circle cx="7" cy="-1.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-11" cy="6" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><ellipse cx="11" cy="6" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-3 6 Q0 9 3 6" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><g transform="translate(-36 10) rotate(-18)"><rect x="-13" y="-9" width="22" height="17" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="2.5"/><path d="M-9 -3 h14 M-9 2 h10" stroke="#2A1E10" stroke-width="1.8" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{hg.isClam}}" hint-placeholder-val="{{false}}"><svg width="90" height="54" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M-30 14 Q-32 -22 0 -24 Q32 -22 30 14 Q0 20 -30 14Z" fill="{{hg.c}}" stroke="#2A1E10" stroke-width="3.5" stroke-linejoin="round"/><path d="M0 16 L-18 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><path d="M0 16 L-9 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><path d="M0 16 L0 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><path d="M0 16 L9 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><path d="M0 16 L18 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><rect x="-9" y="13" width="18" height="8" rx="3" fill="{{hg.c}}" stroke="#2A1E10" stroke-width="3"/><circle cx="-9" cy="0" r="3.4" fill="#2A1E10"/><circle cx="-8" cy="-1.2" r="1.2" fill="#FFFFFF"/><circle cx="9" cy="0" r="3.4" fill="#2A1E10"/><circle cx="10" cy="-1.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-15" cy="7" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><ellipse cx="15" cy="7" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-3 6 Q0 9 3 6" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><g transform="translate(-36 10) rotate(-18)"><rect x="-13" y="-9" width="22" height="17" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="2.5"/><path d="M-9 -3 h14 M-9 2 h10" stroke="#2A1E10" stroke-width="1.8" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{hg.isCrab}}" hint-placeholder-val="{{false}}"><svg width="90" height="54" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M-16 6 l-14 6" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M-16 6 l-14 6" stroke="{{hg.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M-16 11 l-14 9" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M-16 11 l-14 9" stroke="{{hg.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M-16 15 l-14 12" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M-16 15 l-14 12" stroke="{{hg.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M16 6 l14 6" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M16 6 l14 6" stroke="{{hg.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M16 11 l14 9" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M16 11 l14 9" stroke="{{hg.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M16 15 l14 12" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M16 15 l14 12" stroke="{{hg.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M-14 -2 L-28 -12" stroke="#2A1E10" stroke-width="7" stroke-linecap="round"/><path d="M-14 -2 L-28 -12" stroke="{{hg.c}}" stroke-width="3" stroke-linecap="round"/><path d="M-28 -12 m8 0 a8 8 0 1 0 -16 0 l4 -2 l4 6 z" fill="{{hg.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><path d="M14 -2 L28 -12" stroke="#2A1E10" stroke-width="7" stroke-linecap="round"/><path d="M14 -2 L28 -12" stroke="{{hg.c}}" stroke-width="3" stroke-linecap="round"/><path d="M28 -12 m-8 0 a8 8 0 1 0 16 0 l-4 -2 l-4 6 z" fill="{{hg.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><ellipse cx="0" cy="6" rx="22" ry="14" fill="{{hg.c}}" stroke="#2A1E10" stroke-width="3.5"/><path d="M-6 -6 v-8 M6 -6 v-8" stroke="#2A1E10" stroke-width="3" stroke-linecap="round"/><circle cx="-6" cy="-15" r="3.4" fill="#2A1E10"/><circle cx="-5" cy="-16.2" r="1.2" fill="#FFFFFF"/><circle cx="6" cy="-15" r="3.4" fill="#2A1E10"/><circle cx="7" cy="-16.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-12" cy="9" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><ellipse cx="12" cy="9" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-4 9 Q0 12 4 9" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><g transform="translate(-36 10) rotate(-18)"><rect x="-13" y="-9" width="22" height="17" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="2.5"/><path d="M-9 -3 h14 M-9 2 h10" stroke="#2A1E10" stroke-width="1.8" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{hg.isWeed}}" hint-placeholder-val="{{false}}"><svg width="90" height="54" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M-30 -14 q12 8 24 0 t24 0 t20 4" fill="none" stroke="#2A1E10" stroke-width="10" stroke-linecap="round"/><path d="M-30 -14 q12 8 24 0 t24 0 t20 4" fill="none" stroke="#3E8E4E" stroke-width="5" stroke-linecap="round"/><path d="M-34 0 q12 8 24 0 t24 0 t22 2" fill="none" stroke="#2A1E10" stroke-width="10" stroke-linecap="round"/><path d="M-34 0 q12 8 24 0 t24 0 t22 2" fill="none" stroke="#3E8E4E" stroke-width="5" stroke-linecap="round"/><path d="M-28 14 q12 -8 24 0 t24 0 t18 -4" fill="none" stroke="#2A1E10" stroke-width="10" stroke-linecap="round"/><path d="M-28 14 q12 -8 24 0 t24 0 t18 -4" fill="none" stroke="#3E8E4E" stroke-width="5" stroke-linecap="round"/></svg></sc-if><sc-if value="{{hg.isCan}}" hint-placeholder-val="{{false}}"><svg width="90" height="54" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><g transform="rotate(-20)"><rect x="-26" y="-14" width="52" height="28" rx="6" fill="#B8C4CC" stroke="#2A1E10" stroke-width="3.5"/><rect x="-26" y="-6" width="52" height="12" fill="#E5484D" stroke="#2A1E10" stroke-width="2.5"/><ellipse cx="26" cy="0" rx="5" ry="14" fill="#D6DEE3" stroke="#2A1E10" stroke-width="3"/><path d="M-14 -14 l-3 -5 M4 14 l3 5" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{hg.isBoot}}" hint-placeholder-val="{{false}}"><svg width="90" height="54" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M-6 -26 h22 v28 q18 2 20 14 v6 h-52 v-8 q0 -10 10 -12z" fill="#8B5E3C" stroke="#2A1E10" stroke-width="3.5" stroke-linejoin="round"/><path d="M-16 22 h52" stroke="#2A1E10" stroke-width="3.5"/><path d="M-6 -18 h22 M-2 -8 l6 3 M6 -10 l4 4" stroke="#2A1E10" stroke-width="2.2" stroke-linecap="round"/><path d="M30 10 q4 -4 2 -8" fill="none" stroke="#7FCBF2" stroke-width="3" stroke-linecap="round"/></svg></sc-if></div>
+</div></div>
+</sc-for>
 <div style="position: absolute; left: 300px; top: 552px; pointer-events: none; z-index: 10"><svg width="56" height="70" viewBox="0 0 56 70" aria-hidden="true">
 <path d="M6 16 h44 l-5 50 h-34z" fill="#8EE08E" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/>
 <rect x="2" y="8" width="52" height="10" rx="4" fill="#5BBF6A" stroke="#2A1E10" stroke-width="4"/><path d="M22 8 v-4 h12 v4" fill="none" stroke="#2A1E10" stroke-width="3.5"/>
 <path d="M20 28 v28 M28 28 v28 M36 28 v28" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/></svg></div>
-<div style="position: absolute; left: 34px; top: 530px; width: 140px; height: 110px; pointer-events: none; z-index: 11">
-<svg style="position: absolute; left: 0; top: 0; overflow: visible" width="110" height="100" viewBox="0 0 110 100" aria-hidden="true">
-<path d="M8 10 Q55 -40 102 10" fill="none" stroke="#2A1E10" stroke-width="4"/>
-<path d="M4 10 h102 l-11 86 h-80z" fill="#7DD3FC" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/>
-<ellipse cx="55" cy="10" rx="51" ry="10" fill="#4FA3D1" stroke="#2A1E10" stroke-width="4"/>
-<path d="M20 40 h70" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
-</svg>
-<div style="position: absolute; left: 6px; top: -22px; width: 100px; height: 40px">
+<div style="position: absolute; left: 30px; top: 528px; width: 150px; height: 120px; pointer-events: none; z-index: 11">
+<svg style="position: absolute; left: 0; top: 0" width="130" height="110" viewBox="0 0 130 110" aria-hidden="true"><ellipse cx="65" cy="30" rx="60" ry="14" fill="#6B4423" stroke="#2A1E10" stroke-width="4"/></svg>
+<div style="position: absolute; left: 10px; top: 4px; width: 110px; height: 50px">
 <sc-for list="{{bucketFish}}" as="bf" hint-placeholder-count="1"><div style="position: absolute; left: {{bf.x}}px; top: {{bf.y}}px; transform: rotate({{bf.r}}deg)"><div style="animation: wiggle 1.4s ease-in-out {{bf.dl}}s infinite"><sc-if value="{{bf.isFish}}" hint-placeholder-val="{{true}}"><svg width="40" height="24" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><g stroke="#2A1E10" stroke-width="3.5" stroke-linejoin="round"><path d="M26 0 L46 -14 Q42 0 46 14Z" fill="{{bf.c}}"/><path d="M-4 -15 Q6 -28 16 -13" fill="{{bf.c}}"/><ellipse cx="0" cy="0" rx="30" ry="17" fill="{{bf.c}}"/><path d="M6 -10 Q12 0 6 10" fill="none" stroke-width="2.5"/></g><circle cx="-16" cy="-4" r="3.4" fill="#2A1E10"/><circle cx="-15" cy="-5.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-19" cy="5" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-28 1 Q-25 4 -28 6" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/></svg></sc-if><sc-if value="{{bf.isSquid}}" hint-placeholder-val="{{false}}"><svg width="40" height="24" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M8 -9 q12 -6 22 0 t16 3" fill="none" stroke="#2A1E10" stroke-width="8" stroke-linecap="round"/><path d="M8 -9 q12 -6 22 0 t16 3" fill="none" stroke="{{bf.c}}" stroke-width="4" stroke-linecap="round"/><path d="M8 -3 q12 6 22 0 t16 -3" fill="none" stroke="#2A1E10" stroke-width="8" stroke-linecap="round"/><path d="M8 -3 q12 6 22 0 t16 -3" fill="none" stroke="{{bf.c}}" stroke-width="4" stroke-linecap="round"/><path d="M8 3 q12 -6 22 0 t16 3" fill="none" stroke="#2A1E10" stroke-width="8" stroke-linecap="round"/><path d="M8 3 q12 -6 22 0 t16 3" fill="none" stroke="{{bf.c}}" stroke-width="4" stroke-linecap="round"/><path d="M8 9 q12 6 22 0 t16 -3" fill="none" stroke="#2A1E10" stroke-width="8" stroke-linecap="round"/><path d="M8 9 q12 6 22 0 t16 -3" fill="none" stroke="{{bf.c}}" stroke-width="4" stroke-linecap="round"/><g stroke="#2A1E10" stroke-width="3.5" stroke-linejoin="round"><path d="M-26 -9 L-44 -20 L-40 -2Z" fill="{{bf.c}}"/><path d="M-26 9 L-44 20 L-40 2Z" fill="{{bf.c}}"/><path d="M-40 0 Q-20 -18 12 -13 Q16 0 12 13 Q-20 18 -40 0Z" fill="{{bf.c}}"/></g><circle cx="0" cy="-3" r="3.4" fill="#2A1E10"/><circle cx="1" cy="-4.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-4" cy="6" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-8 0 Q-5 3 -2 0" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/></svg></sc-if><sc-if value="{{bf.isShrimp}}" hint-placeholder-val="{{false}}"><svg width="40" height="24" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M-44 -18 Q-34 -14 -28 -8 M-46 -8 Q-36 -8 -28 -5" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><path d="M-24 -4 Q-14 -22 8 -18 Q30 -12 26 10" fill="none" stroke="#2A1E10" stroke-width="22" stroke-linecap="round"/><path d="M-24 -4 Q-14 -22 8 -18 Q30 -12 26 10" fill="none" stroke="{{bf.c}}" stroke-width="15" stroke-linecap="round"/><path d="M-4 -24 v12 M8 -24 v12 M18 -19 l-6 10" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><path d="M26 10 L18 24 L28 20 L36 26 L34 12Z" fill="{{bf.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><path d="M-10 2 l-3 8 M0 0 l-2 8 M10 -2 l0 8" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><circle cx="-24" cy="-10" r="3.4" fill="#2A1E10"/><circle cx="-23" cy="-11.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-20" cy="-1" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/></svg></sc-if><sc-if value="{{bf.isStarfish}}" hint-placeholder-val="{{false}}"><svg width="40" height="24" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M0.0 -24.0 L7.1 -7.7 L24.7 -6.0 L11.4 5.7 L15.3 23.0 L0.0 14.0 L-15.3 23.0 L-11.4 5.7 L-24.7 -6.0 L-7.1 -7.7Z" fill="#2A1E10" stroke="#2A1E10" stroke-width="13" stroke-linejoin="round"/><path d="M0.0 -24.0 L7.1 -7.7 L24.7 -6.0 L11.4 5.7 L15.3 23.0 L0.0 14.0 L-15.3 23.0 L-11.4 5.7 L-24.7 -6.0 L-7.1 -7.7Z" fill="{{bf.c}}" stroke="{{bf.c}}" stroke-width="7" stroke-linejoin="round"/><g fill="#FFFFFF" opacity="0.7"><circle cx="0" cy="-16" r="1.8"/><circle cx="-16" cy="-2" r="1.8"/><circle cx="16" cy="-2" r="1.8"/><circle cx="-9" cy="16" r="1.8"/><circle cx="9" cy="16" r="1.8"/></g><circle cx="-6" cy="0" r="3.4" fill="#2A1E10"/><circle cx="-5" cy="-1.2" r="1.2" fill="#FFFFFF"/><circle cx="6" cy="0" r="3.4" fill="#2A1E10"/><circle cx="7" cy="-1.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-11" cy="6" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><ellipse cx="11" cy="6" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-3 6 Q0 9 3 6" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/></svg></sc-if><sc-if value="{{bf.isClam}}" hint-placeholder-val="{{false}}"><svg width="40" height="24" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M-30 14 Q-32 -22 0 -24 Q32 -22 30 14 Q0 20 -30 14Z" fill="{{bf.c}}" stroke="#2A1E10" stroke-width="3.5" stroke-linejoin="round"/><path d="M0 16 L-18 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><path d="M0 16 L-9 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><path d="M0 16 L0 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><path d="M0 16 L9 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><path d="M0 16 L18 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><rect x="-9" y="13" width="18" height="8" rx="3" fill="{{bf.c}}" stroke="#2A1E10" stroke-width="3"/><circle cx="-9" cy="0" r="3.4" fill="#2A1E10"/><circle cx="-8" cy="-1.2" r="1.2" fill="#FFFFFF"/><circle cx="9" cy="0" r="3.4" fill="#2A1E10"/><circle cx="10" cy="-1.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-15" cy="7" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><ellipse cx="15" cy="7" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-3 6 Q0 9 3 6" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/></svg></sc-if><sc-if value="{{bf.isCrab}}" hint-placeholder-val="{{false}}"><svg width="40" height="24" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M-16 6 l-14 6" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M-16 6 l-14 6" stroke="{{bf.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M-16 11 l-14 9" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M-16 11 l-14 9" stroke="{{bf.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M-16 15 l-14 12" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M-16 15 l-14 12" stroke="{{bf.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M16 6 l14 6" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M16 6 l14 6" stroke="{{bf.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M16 11 l14 9" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M16 11 l14 9" stroke="{{bf.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M16 15 l14 12" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M16 15 l14 12" stroke="{{bf.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M-14 -2 L-28 -12" stroke="#2A1E10" stroke-width="7" stroke-linecap="round"/><path d="M-14 -2 L-28 -12" stroke="{{bf.c}}" stroke-width="3" stroke-linecap="round"/><path d="M-28 -12 m8 0 a8 8 0 1 0 -16 0 l4 -2 l4 6 z" fill="{{bf.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><path d="M14 -2 L28 -12" stroke="#2A1E10" stroke-width="7" stroke-linecap="round"/><path d="M14 -2 L28 -12" stroke="{{bf.c}}" stroke-width="3" stroke-linecap="round"/><path d="M28 -12 m-8 0 a8 8 0 1 0 16 0 l-4 -2 l-4 6 z" fill="{{bf.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><ellipse cx="0" cy="6" rx="22" ry="14" fill="{{bf.c}}" stroke="#2A1E10" stroke-width="3.5"/><path d="M-6 -6 v-8 M6 -6 v-8" stroke="#2A1E10" stroke-width="3" stroke-linecap="round"/><circle cx="-6" cy="-15" r="3.4" fill="#2A1E10"/><circle cx="-5" cy="-16.2" r="1.2" fill="#FFFFFF"/><circle cx="6" cy="-15" r="3.4" fill="#2A1E10"/><circle cx="7" cy="-16.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-12" cy="9" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><ellipse cx="12" cy="9" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-4 9 Q0 12 4 9" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/></svg></sc-if></div></div></sc-for>
 </div>
-<div style="position: absolute; left: 120px; top: 54px; white-space: nowrap; font-family: 'Jua', sans-serif; font-size: 22px">잡은 친구 {{fishCount}}마리</div>
+<svg style="position: absolute; left: 0; top: 0; overflow: visible" width="130" height="110" viewBox="0 0 130 110" aria-hidden="true">
+<path d="M5 30 Q65 50 125 30 L114 98 Q65 110 16 98Z" fill="#C98A4B" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/>
+<g stroke="#8B5E3C" stroke-width="3" fill="none"><path d="M10 52 Q65 68 120 52"/><path d="M13 74 Q65 90 117 74"/>
+<path d="M30 40 L32 103 M50 44 L51 106 M70 45 L70 107 M90 43 L89 105 M108 38 L105 101" stroke-width="2.5"/></g>
+<path d="M5 30 Q65 50 125 30" fill="none" stroke="#2A1E10" stroke-width="5" stroke-linecap="round"/>
+</svg>
+<div style="position: absolute; left: 140px; top: 52px; white-space: nowrap; font-family: 'Jua', sans-serif; font-size: 22px">잡은 친구 {{fishCount}}마리</div>
 </div>
 </div>
 </div>
@@ -166,8 +174,9 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 <ellipse cx="60" cy="42" rx="8" ry="4.5" fill="#FFFFFF" opacity="0.7" transform="rotate(-50 60 42)"/>
 <text x="78" y="95" text-anchor="middle" font-family="Jua, sans-serif" font-size="30" fill="#FFFFFF" stroke="#2A1E10" stroke-width="5" paint-order="stroke">{{starLabel}}</text>
 </svg></button>
+<sc-if value="{{showLegend}}" hint-placeholder-val="{{true}}"><div style="display: flex; gap: 10px"><div style="display: flex; flex-direction: column; align-items: center; gap: 2px; width: 108px; border: 3px solid #2A1E10; border-radius: 14px; background: #FFFFFF; padding: 4px 0 6px; overflow: hidden"><svg width="60" height="110" viewBox="-30 -70 60 110" aria-hidden="true"><defs><clipPath id="mc0" clipPathUnits="userSpaceOnUse"><rect x="-30" y="-80" width="60" height="80"/></clipPath></defs><rect x="-30" y="0" width="60" height="40" fill="#7FCBF2"/><g opacity="0.28"><g transform="translate(0 0)"><rect x="-4" y="-56" width="8" height="14" rx="4" fill="#E5484D" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-42" width="8" height="14" fill="#FFC93C" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-28" width="8" height="14" fill="#5BBF6A" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-14" width="8" height="14" fill="#FFFFFF" stroke="#2A1E10" stroke-width="2.5"/><ellipse cx="0" cy="16" rx="7" ry="16" fill="#FF8A3D" stroke="#2A1E10" stroke-width="2.5"/><path d="M0 32 V44" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round"/></g></g><g clip-path="url(#mc0)"><g transform="translate(0 0)"><rect x="-4" y="-56" width="8" height="14" rx="4" fill="#E5484D" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-42" width="8" height="14" fill="#FFC93C" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-28" width="8" height="14" fill="#5BBF6A" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-14" width="8" height="14" fill="#FFFFFF" stroke="#2A1E10" stroke-width="2.5"/><ellipse cx="0" cy="16" rx="7" ry="16" fill="#FF8A3D" stroke="#2A1E10" stroke-width="2.5"/><path d="M0 32 V44" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round"/></g></g><path d="M-30 0 H30" stroke="#FFFFFF" stroke-width="3"/></svg><span style="font-size: 14px; font-weight: 700">가만히</span><span style="font-family: 'Jua', sans-serif; font-size: 18px; color: #2A1E10">기다려</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 2px; width: 108px; border: 3px solid #2A1E10; border-radius: 14px; background: #FFFFFF; padding: 4px 0 6px; overflow: hidden"><svg width="60" height="110" viewBox="-30 -70 60 110" aria-hidden="true"><defs><clipPath id="mc28" clipPathUnits="userSpaceOnUse"><rect x="-30" y="-80" width="60" height="80"/></clipPath></defs><rect x="-30" y="0" width="60" height="40" fill="#7FCBF2"/><g opacity="0.28"><g transform="translate(0 28)"><rect x="-4" y="-56" width="8" height="14" rx="4" fill="#E5484D" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-42" width="8" height="14" fill="#FFC93C" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-28" width="8" height="14" fill="#5BBF6A" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-14" width="8" height="14" fill="#FFFFFF" stroke="#2A1E10" stroke-width="2.5"/><ellipse cx="0" cy="16" rx="7" ry="16" fill="#FF8A3D" stroke="#2A1E10" stroke-width="2.5"/><path d="M0 32 V44" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round"/></g></g><g clip-path="url(#mc28)"><g transform="translate(0 28)"><rect x="-4" y="-56" width="8" height="14" rx="4" fill="#E5484D" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-42" width="8" height="14" fill="#FFC93C" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-28" width="8" height="14" fill="#5BBF6A" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-14" width="8" height="14" fill="#FFFFFF" stroke="#2A1E10" stroke-width="2.5"/><ellipse cx="0" cy="16" rx="7" ry="16" fill="#FF8A3D" stroke="#2A1E10" stroke-width="2.5"/><path d="M0 32 V44" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round"/></g></g><path d="M-30 0 H30" stroke="#FFFFFF" stroke-width="3"/></svg><span style="font-size: 14px; font-weight: 700">반쯤 잠김</span><span style="font-family: 'Jua', sans-serif; font-size: 18px; color: #2A1E10">아직!</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 2px; width: 108px; border: 3px solid #2A1E10; border-radius: 14px; background: #FFFFFF; padding: 4px 0 6px; overflow: hidden"><svg width="60" height="110" viewBox="-30 -70 60 110" aria-hidden="true"><defs><clipPath id="mc66" clipPathUnits="userSpaceOnUse"><rect x="-30" y="-80" width="60" height="80"/></clipPath></defs><rect x="-30" y="0" width="60" height="40" fill="#7FCBF2"/><g opacity="0.28"><g transform="translate(2 66)"><rect x="-4" y="-56" width="8" height="14" rx="4" fill="#E5484D" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-42" width="8" height="14" fill="#FFC93C" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-28" width="8" height="14" fill="#5BBF6A" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-14" width="8" height="14" fill="#FFFFFF" stroke="#2A1E10" stroke-width="2.5"/><ellipse cx="0" cy="16" rx="7" ry="16" fill="#FF8A3D" stroke="#2A1E10" stroke-width="2.5"/><path d="M0 32 V44" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round"/></g></g><g clip-path="url(#mc66)"><g transform="translate(0 66)"><rect x="-4" y="-56" width="8" height="14" rx="4" fill="#E5484D" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-42" width="8" height="14" fill="#FFC93C" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-28" width="8" height="14" fill="#5BBF6A" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-14" width="8" height="14" fill="#FFFFFF" stroke="#2A1E10" stroke-width="2.5"/><ellipse cx="0" cy="16" rx="7" ry="16" fill="#FF8A3D" stroke="#2A1E10" stroke-width="2.5"/><path d="M0 32 V44" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round"/></g></g><path d="M-30 0 H30" stroke="#FFFFFF" stroke-width="3"/><ellipse cx="0" cy="0" rx="10" ry="3" fill="none" stroke="#FFFFFF" stroke-width="2.5"/><ellipse cx="0" cy="0" rx="20" ry="6" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.7"/></svg><span style="font-size: 14px; font-weight: 700">다 잠기고 흔들</span><span style="font-family: 'Jua', sans-serif; font-size: 18px; color: #E5484D">지금!</span></div></div></sc-if>
 <sc-if value="{{canStop}}" hint-placeholder-val="{{false}}"><button onClick="{{toDone}}" style="height: 60px; padding: 0 28px; border-radius: 30px; border: 4px solid #2A1E10; background: #FFFFFF; color: #2A1E10; font-family: 'Jua', sans-serif; font-size: 24px">선물 다 낚았다! 그만하고 열기</button></sc-if>
-<sc-if value="{{isDone}}" hint-placeholder-val="{{false}}"><button onClick="{{toCollection}}" style="height: 84px; padding: 0 40px; border-radius: 42px; border: 4px solid #2A1E10; background: #E5484D; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 32px; box-shadow: 0 7px 0 #2A1E10; animation: pulse 1.2s ease-in-out infinite">양동이 열어 보기</button></sc-if>
+<sc-if value="{{isDone}}" hint-placeholder-val="{{false}}"><button onClick="{{toCollection}}" style="height: 84px; padding: 0 40px; border-radius: 42px; border: 4px solid #2A1E10; background: #E5484D; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 32px; box-shadow: 0 7px 0 #2A1E10; animation: pulse 1.2s ease-in-out infinite">바구니 열어 보기</button></sc-if>
 </div>
 <sc-if value="{{isCollection}}" hint-placeholder-val="{{false}}">
 <div style="position: absolute; inset: 0; z-index: 30; background: #FFF3D6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px">
@@ -188,6 +197,15 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 </button>
 </sc-for>
 </div>
+<sc-if value="{{showReveal}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; inset: 0; z-index: 5; background: rgba(42, 30, 16, 0.72); display: flex; align-items: center; justify-content: center">
+<div style="position: relative; width: 300px; height: 300px; animation: zoomIn 0.6s ease-out">
+<div style="position: absolute; inset: 0; animation: {{rvWobble}}"><div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; animation: {{rvAnim}}"><sc-if value="{{rv.isFish}}" hint-placeholder-val="{{true}}"><svg width="280" height="168" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><g stroke="#2A1E10" stroke-width="3.5" stroke-linejoin="round"><path d="M26 0 L46 -14 Q42 0 46 14Z" fill="{{rv.c}}"/><path d="M-4 -15 Q6 -28 16 -13" fill="{{rv.c}}"/><ellipse cx="0" cy="0" rx="30" ry="17" fill="{{rv.c}}"/><path d="M6 -10 Q12 0 6 10" fill="none" stroke-width="2.5"/></g><circle cx="-16" cy="-4" r="3.4" fill="#2A1E10"/><circle cx="-15" cy="-5.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-19" cy="5" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-28 1 Q-25 4 -28 6" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><g transform="translate(-36 10) rotate(-18)"><rect x="-13" y="-9" width="22" height="17" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="2.5"/><path d="M-9 -3 h14 M-9 2 h10" stroke="#2A1E10" stroke-width="1.8" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{rv.isSquid}}" hint-placeholder-val="{{false}}"><svg width="280" height="168" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M8 -9 q12 -6 22 0 t16 3" fill="none" stroke="#2A1E10" stroke-width="8" stroke-linecap="round"/><path d="M8 -9 q12 -6 22 0 t16 3" fill="none" stroke="{{rv.c}}" stroke-width="4" stroke-linecap="round"/><path d="M8 -3 q12 6 22 0 t16 -3" fill="none" stroke="#2A1E10" stroke-width="8" stroke-linecap="round"/><path d="M8 -3 q12 6 22 0 t16 -3" fill="none" stroke="{{rv.c}}" stroke-width="4" stroke-linecap="round"/><path d="M8 3 q12 -6 22 0 t16 3" fill="none" stroke="#2A1E10" stroke-width="8" stroke-linecap="round"/><path d="M8 3 q12 -6 22 0 t16 3" fill="none" stroke="{{rv.c}}" stroke-width="4" stroke-linecap="round"/><path d="M8 9 q12 6 22 0 t16 -3" fill="none" stroke="#2A1E10" stroke-width="8" stroke-linecap="round"/><path d="M8 9 q12 6 22 0 t16 -3" fill="none" stroke="{{rv.c}}" stroke-width="4" stroke-linecap="round"/><g stroke="#2A1E10" stroke-width="3.5" stroke-linejoin="round"><path d="M-26 -9 L-44 -20 L-40 -2Z" fill="{{rv.c}}"/><path d="M-26 9 L-44 20 L-40 2Z" fill="{{rv.c}}"/><path d="M-40 0 Q-20 -18 12 -13 Q16 0 12 13 Q-20 18 -40 0Z" fill="{{rv.c}}"/></g><circle cx="0" cy="-3" r="3.4" fill="#2A1E10"/><circle cx="1" cy="-4.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-4" cy="6" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-8 0 Q-5 3 -2 0" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><g transform="translate(-36 10) rotate(-18)"><rect x="-13" y="-9" width="22" height="17" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="2.5"/><path d="M-9 -3 h14 M-9 2 h10" stroke="#2A1E10" stroke-width="1.8" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{rv.isShrimp}}" hint-placeholder-val="{{false}}"><svg width="280" height="168" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M-44 -18 Q-34 -14 -28 -8 M-46 -8 Q-36 -8 -28 -5" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><path d="M-24 -4 Q-14 -22 8 -18 Q30 -12 26 10" fill="none" stroke="#2A1E10" stroke-width="22" stroke-linecap="round"/><path d="M-24 -4 Q-14 -22 8 -18 Q30 -12 26 10" fill="none" stroke="{{rv.c}}" stroke-width="15" stroke-linecap="round"/><path d="M-4 -24 v12 M8 -24 v12 M18 -19 l-6 10" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><path d="M26 10 L18 24 L28 20 L36 26 L34 12Z" fill="{{rv.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><path d="M-10 2 l-3 8 M0 0 l-2 8 M10 -2 l0 8" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><circle cx="-24" cy="-10" r="3.4" fill="#2A1E10"/><circle cx="-23" cy="-11.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-20" cy="-1" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><g transform="translate(-36 10) rotate(-18)"><rect x="-13" y="-9" width="22" height="17" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="2.5"/><path d="M-9 -3 h14 M-9 2 h10" stroke="#2A1E10" stroke-width="1.8" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{rv.isStarfish}}" hint-placeholder-val="{{false}}"><svg width="280" height="168" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M0.0 -24.0 L7.1 -7.7 L24.7 -6.0 L11.4 5.7 L15.3 23.0 L0.0 14.0 L-15.3 23.0 L-11.4 5.7 L-24.7 -6.0 L-7.1 -7.7Z" fill="#2A1E10" stroke="#2A1E10" stroke-width="13" stroke-linejoin="round"/><path d="M0.0 -24.0 L7.1 -7.7 L24.7 -6.0 L11.4 5.7 L15.3 23.0 L0.0 14.0 L-15.3 23.0 L-11.4 5.7 L-24.7 -6.0 L-7.1 -7.7Z" fill="{{rv.c}}" stroke="{{rv.c}}" stroke-width="7" stroke-linejoin="round"/><g fill="#FFFFFF" opacity="0.7"><circle cx="0" cy="-16" r="1.8"/><circle cx="-16" cy="-2" r="1.8"/><circle cx="16" cy="-2" r="1.8"/><circle cx="-9" cy="16" r="1.8"/><circle cx="9" cy="16" r="1.8"/></g><circle cx="-6" cy="0" r="3.4" fill="#2A1E10"/><circle cx="-5" cy="-1.2" r="1.2" fill="#FFFFFF"/><circle cx="6" cy="0" r="3.4" fill="#2A1E10"/><circle cx="7" cy="-1.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-11" cy="6" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><ellipse cx="11" cy="6" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-3 6 Q0 9 3 6" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><g transform="translate(-36 10) rotate(-18)"><rect x="-13" y="-9" width="22" height="17" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="2.5"/><path d="M-9 -3 h14 M-9 2 h10" stroke="#2A1E10" stroke-width="1.8" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{rv.isClam}}" hint-placeholder-val="{{false}}"><svg width="280" height="168" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M-30 14 Q-32 -22 0 -24 Q32 -22 30 14 Q0 20 -30 14Z" fill="{{rv.c}}" stroke="#2A1E10" stroke-width="3.5" stroke-linejoin="round"/><path d="M0 16 L-18 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><path d="M0 16 L-9 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><path d="M0 16 L0 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><path d="M0 16 L9 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><path d="M0 16 L18 -18" stroke="#2A1E10" stroke-width="1.6" opacity="0.5"/><rect x="-9" y="13" width="18" height="8" rx="3" fill="{{rv.c}}" stroke="#2A1E10" stroke-width="3"/><circle cx="-9" cy="0" r="3.4" fill="#2A1E10"/><circle cx="-8" cy="-1.2" r="1.2" fill="#FFFFFF"/><circle cx="9" cy="0" r="3.4" fill="#2A1E10"/><circle cx="10" cy="-1.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-15" cy="7" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><ellipse cx="15" cy="7" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-3 6 Q0 9 3 6" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><g transform="translate(-36 10) rotate(-18)"><rect x="-13" y="-9" width="22" height="17" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="2.5"/><path d="M-9 -3 h14 M-9 2 h10" stroke="#2A1E10" stroke-width="1.8" stroke-linecap="round"/></g></svg></sc-if><sc-if value="{{rv.isCrab}}" hint-placeholder-val="{{false}}"><svg width="280" height="168" viewBox="-50 -30 100 60" style="overflow: visible" aria-hidden="true"><path d="M-16 6 l-14 6" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M-16 6 l-14 6" stroke="{{rv.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M-16 11 l-14 9" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M-16 11 l-14 9" stroke="{{rv.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M-16 15 l-14 12" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M-16 15 l-14 12" stroke="{{rv.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M16 6 l14 6" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M16 6 l14 6" stroke="{{rv.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M16 11 l14 9" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M16 11 l14 9" stroke="{{rv.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M16 15 l14 12" stroke="#2A1E10" stroke-width="6" stroke-linecap="round"/><path d="M16 15 l14 12" stroke="{{rv.c}}" stroke-width="2.5" stroke-linecap="round"/><path d="M-14 -2 L-28 -12" stroke="#2A1E10" stroke-width="7" stroke-linecap="round"/><path d="M-14 -2 L-28 -12" stroke="{{rv.c}}" stroke-width="3" stroke-linecap="round"/><path d="M-28 -12 m8 0 a8 8 0 1 0 -16 0 l4 -2 l4 6 z" fill="{{rv.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><path d="M14 -2 L28 -12" stroke="#2A1E10" stroke-width="7" stroke-linecap="round"/><path d="M14 -2 L28 -12" stroke="{{rv.c}}" stroke-width="3" stroke-linecap="round"/><path d="M28 -12 m-8 0 a8 8 0 1 0 16 0 l-4 -2 l-4 6 z" fill="{{rv.c}}" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><ellipse cx="0" cy="6" rx="22" ry="14" fill="{{rv.c}}" stroke="#2A1E10" stroke-width="3.5"/><path d="M-6 -6 v-8 M6 -6 v-8" stroke="#2A1E10" stroke-width="3" stroke-linecap="round"/><circle cx="-6" cy="-15" r="3.4" fill="#2A1E10"/><circle cx="-5" cy="-16.2" r="1.2" fill="#FFFFFF"/><circle cx="6" cy="-15" r="3.4" fill="#2A1E10"/><circle cx="7" cy="-16.2" r="1.2" fill="#FFFFFF"/><ellipse cx="-12" cy="9" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><ellipse cx="12" cy="9" rx="4" ry="2.3" fill="#FF8FA8" opacity="0.75"/><path d="M-4 9 Q0 12 4 9" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round"/><g transform="translate(-36 10) rotate(-18)"><rect x="-13" y="-9" width="22" height="17" rx="2" fill="#FFF3C4" stroke="#2A1E10" stroke-width="2.5"/><path d="M-9 -3 h14 M-9 2 h10" stroke="#2A1E10" stroke-width="1.8" stroke-linecap="round"/></g></svg></sc-if></div></div>
+<sc-if value="{{rvSplit}}" hint-placeholder-val="{{false}}"><div style="position: absolute; left: 100px; top: 100px; width: 100px; height: 100px; border-radius: 50%; background: #FFF6C8; animation: flash 0.7s ease-out forwards"></div></sc-if>
+</div>
+<span style="position: absolute; bottom: 90px; left: 0; right: 0; text-align: center; font-family: 'Jua', sans-serif; font-size: 40px; color: #FFFFFF">{{revealText}}</span>
+</div>
+</sc-if>
 <sc-if value="{{allOpened}}" hint-placeholder-val="{{false}}">
 <sc-if value="{{showLabelBtn}}" hint-placeholder-val="{{false}}">
 <div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
@@ -200,14 +218,16 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 </div>
 </sc-if>
 <sc-if value="{{isResult}}" hint-placeholder-val="{{false}}">
-<div style="position: absolute; inset: 0; z-index: 31; background: #FFF3D6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px">
-<span style="font-family: 'Jua', sans-serif; font-size: 34px">{{resultTitle}}</span>
-<div style="width: 420px; display: flex; flex-direction: column; align-items: center; gap: 16px; background: #FFFFFF; border: 5px solid #2A1E10; border-radius: 36px; padding: 34px 30px; box-shadow: 0 10px 0 #2A1E10; animation: rise 0.6s ease-out; box-sizing: border-box">
+<div style="position: absolute; inset: 0; z-index: 31; background: #FFF3D6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; overflow: hidden">
+<div style="position: absolute; left: 190px; top: -50px; width: 900px; height: 900px; border-radius: 50%; background: repeating-conic-gradient(#FFE08A 0deg 12deg, #FFF3D6 12deg 24deg); animation: spin 14s linear infinite; z-index: 0"></div>
+<div style="position: absolute; inset: 0; z-index: 1; pointer-events: none"><sc-for list="{{confetti}}" as="p" hint-placeholder-count="0"><div style="position: absolute; top: -30px; left: {{p.x}}px; width: {{p.w}}px; height: 22px; border-radius: 4px; background: {{p.c}}; animation: fall {{p.d}}s linear {{p.delay}}s infinite"></div></sc-for></div>
+<span style="position: relative; z-index: 2; font-family: 'Jua', sans-serif; font-size: 36px; background: #FFF3D6; padding: 4px 20px; border-radius: 20px">{{resultTitle}}</span>
+<div style="width: 420px; display: flex; flex-direction: column; align-items: center; gap: 16px; background: #FFFFFF; border: 5px solid #2A1E10; border-radius: 36px; padding: 34px 30px; box-shadow: 0 10px 0 #2A1E10; animation: rise 0.6s ease-out; box-sizing: border-box; position: relative; z-index: 2">
 <div style="width: 140px; height: 140px; border-radius: 50%; border: 5px solid #2A1E10; background: #FFE08A; display: flex; align-items: center; justify-content: center"><svg width="78" height="78" viewBox="0 0 24 24" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{result.icon}}"/></svg></div>
 <span style="font-family: 'Jua', sans-serif; font-size: 40px; text-align: center; line-height: 1.2">{{result.name}}</span>
 <span style="font-size: 19px; font-weight: 700; color: #6B5A40">{{resultNote}}</span>
 </div>
-<button onClick="{{backToCollection}}" style="height: 70px; padding: 0 40px; border-radius: 35px; border: 4px solid #2A1E10; background: #2F6FDE; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 28px; box-shadow: 0 6px 0 #2A1E10">{{backLabel}}</button>
+<button onClick="{{backToCollection}}" style="position: relative; z-index: 2; height: 70px; padding: 0 40px; border-radius: 35px; border: 4px solid #2A1E10; background: #2F6FDE; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 28px; box-shadow: 0 6px 0 #2A1E10">{{backLabel}}</button>
 </div>
 </sc-if>
 </div>
@@ -230,7 +250,24 @@ if (!window.__rewardAudio) {
 /* 연못 낚시: 미끼 = 도장 수, 선물 = 티켓 수, 보너스 25%.
    흐름: 던지기 > 기다리기(가짜 입질) > 퐁! > 톡톡 감기(물고기가 버틸 땐 쉬기) > 잡기 또는 줄 끊김 */
 const TIP0 = { x: 574, y: 272 }, BASE = { x: 730, y: 610 };
-const BITE = { x: 410, y: 368 }, SHORE = { x: 560, y: 470 };
+const SHORE = { x: 575, y: 468 };
+const HANG = 86; /* 낚싯대 끝에서 찌 물높이 기준점까지 */
+const BAND = 14;
+const ROT_UP = { fish: 90, squid: 90, shrimp: 70 };
+/* 낚싯대를 deg만큼 들었을 때 끝 위치 */
+const tipAt = (deg) => { const a = deg * Math.PI / 180; return { x: BASE.x + (TIP0.x - BASE.x) * Math.cos(a) - (TIP0.y - BASE.y) * Math.sin(a), y: BASE.y + (TIP0.x - BASE.x) * Math.sin(a) + (TIP0.y - BASE.y) * Math.cos(a) }; };
+/* 던질 자리: 연못 안 여기저기, 연잎과 낚싯대 쪽은 피함 */
+const pickSpot = () => {
+  for (let i = 0; i < 60; i++) {
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random());
+    const x = 370 + Math.cos(a) * 230 * r, y = 372 + Math.sin(a) * 84 * r;
+    if (Math.hypot(x - 165, y - 342) < 55 || Math.hypot(x - 262, y - 455) < 45) continue;
+    if (x > 520 && y > 405) continue;
+    if (Math.hypot(x - SHORE.x, y - SHORE.y) < 110) continue;
+    return { x, y };
+  }
+  return { x: 400, y: 368 };
+};
 const COLORS = ['#FF9EB8', '#FFC93C', '#7DD3FC', '#9BE38A', '#C9A4FF', '#FFB4A8', '#FFD1A1'];
 /* 잡히는 친구들: 종류, 나올 비율, 색, 이름 */
 const CRITTERS = [
@@ -314,10 +351,10 @@ class Component extends DCLogic {
     const tickets = this.real ? Math.max(1, Math.min(3, this.real.tickets || 1)) : Math.max(1, Math.min(3, Number(this.props.tickets) || 3));
     const bait = this.real ? Math.max(tickets, this.real.stamps || tickets) : 6;
     this.young = !!(this.real && this.real.kid === '수빈');
-    this.bob = { x: TIP0.x, y: TIP0.y + 46 };
+    this.bob = { x: TIP0.x, y: TIP0.y + HANG };
     this.reel = null;
     return {
-      stage: 'ready', test, tickets, bait, baitUsed: 0, caught: [], prizes: [], ripples: [], drops: [], jumpers: [],
+      stage: 'ready', test, tickets, bait, baitUsed: 0, caught: [], prizes: [], ripples: [], drops: [], jumpers: [], hanging: [],
       bubble: null, nibble: 0, dist: 1, pulling: false, snapped: false, rodDeg: 0, reelDeg: 0,
       prompt: (this.real ? this.kidCall() + ',\n' : '') + '별을 눌러서\n낚싯대를 던져 봐!', result: null, resultBonus: false, labelMsg: ''
     };
@@ -334,8 +371,8 @@ class Component extends DCLogic {
     const s = this.state;
     if (s.stage === 'cast' && this.castT0) {
       const k = Math.min(1, (now - this.castT0) / 750);
-      const sx = TIP0.x, sy = TIP0.y + 46;
-      this.bob = { x: sx + (BITE.x - sx) * k, y: sy + (BITE.y - sy) * k - Math.sin(k * Math.PI) * 120 };
+      const sx = TIP0.x, sy = TIP0.y + HANG, B = this.spot;
+      this.bob = { x: sx + (B.x - sx) * k, y: sy + (B.y - sy) * k - Math.sin(k * Math.PI) * 130 };
       if (k >= 1) { this.castT0 = null; this.land(); }
       this.setState({ tick: now });
     } else if (s.stage === 'reel' && this.reel) {
@@ -351,13 +388,16 @@ class Component extends DCLogic {
       if (pulling) { dist = Math.min(1, dist + 0.07 * r.power * dt); if (Math.random() < dt * 6) this.splash(this.bob.x, this.bob.y, 2); }
       const k = 1 - dist;
       const jx = pulling ? (Math.random() - 0.5) * 8 : 0, jy = pulling ? (Math.random() - 0.5) * 6 : 0;
-      this.bob = { x: BITE.x + (SHORE.x - BITE.x) * k + jx, y: BITE.y + (SHORE.y - BITE.y) * k + jy };
+      this.bob = { x: this.spot.x + (SHORE.x - this.spot.x) * k + jx, y: this.spot.y + (SHORE.y - this.spot.y) * k + jy };
       const rodDeg = pulling ? -7 - Math.random() * 3 : -4;
       if (pulling !== s.pulling) this.setState({ prompt: pulling ? '힘센 친구가 버틴다!\n힘내서 계속 감아!' : '좋아!\n톡톡 감아!' });
       this.setState({ dist, pulling, rodDeg, tick: now });
-    } else if ((s.stage === 'wait' || s.stage === 'bite') && Math.floor(now / 100) !== this.lastTick) {
-      this.lastTick = Math.floor(now / 100); this.setState({ tick: now });
+    } else if (s.stage === 'wait' || s.stage === 'bite' || s.stage === 'miss') {
+      this.setState({ tick: now });
     }
+    /* 찌 잠김: 목표 칸까지 부드럽게, 던진 직후엔 물에 쑥 들어갔다 떠오름 */
+    const tgt = this.sinkTarget || 0;
+    this.sink = (this.sink || 0) + (tgt - (this.sink || 0)) * Math.min(1, dt * 14);
     this.raf = requestAnimationFrame(() => this.loop());
   }
   ripple(x, y, n) {
@@ -379,6 +419,7 @@ class Component extends DCLogic {
   cast() {
     if (this.state.stage !== 'ready' || this.baitLeft() <= 0) return;
     this.castT0 = performance.now();
+    this.spot = pickSpot(); this.sinkTarget = 0; this.sink = 0;
     this.slide(900, 300, 0.45, 'triangle', 0.07);
     this.setState({ stage: 'cast', prompt: '휙~!', snapped: false, rodDeg: -12, bubble: null });
     this.later(() => this.setState({ rodDeg: 0 }), 250);
@@ -386,32 +427,38 @@ class Component extends DCLogic {
   land() {
     this.tone(330, 0, 0.12, 'sine', 0.12); this.tone(220, 0.06, 0.2, 'sine', 0.08);
     this.ripple(this.bob.x, this.bob.y, 2); this.splash(this.bob.x, this.bob.y, 4);
-    this.setState({ stage: 'wait', nibble: 0, prompt: '찌를 잘 봐!\n퐁! 잠기면 눌러!' });
+    this.plungeT0 = performance.now();
+    this.setState({ stage: 'wait', nibble: 0, prompt: '찌를 잘 봐!\n다 잠기면 눌러!' });
     /* 가짜 입질 0~3번 뒤에 진짜 퐁 */
     const fakes = this.must() ? Math.floor(Math.random() * 2) : Math.floor(Math.random() * 4);
     let t = 900 + Math.random() * 900;
     for (let i = 0; i < fakes; i++) {
       this.later(() => {
         if (this.state.stage !== 'wait') return;
-        this.dipUntil = performance.now() + 260; this.setState({ nibble: this.state.nibble + 1 }); this.tone(660, 0, 0.06, 'sine', 0.06); this.ripple(this.bob.x, this.bob.y, 1);
+        this.sinkTarget = BAND; this.later(() => { if (this.state.stage === 'wait') this.sinkTarget = 0; }, 380);
+        this.setState({ nibble: this.state.nibble + 1 }); this.tone(660, 0, 0.06, 'sine', 0.06); this.ripple(this.bob.x, this.bob.y, 1);
         this.say('톡!', '#2A1E10', 500);
       }, t);
       t += 700 + Math.random() * 1100;
     }
-    this.later(() => this.bite(), t + 300 + Math.random() * 700);
+    /* 진짜 입질: 한 칸 톡 > 두 칸 쑥(이때부터 지금!) > 꼭지만 남음 */
+    [1, 2, 3].forEach((lv, k) => this.later(() => { if (this.state.stage === 'wait') { this.sinkTarget = BAND * lv; this.tone(560 + lv * 80, 0, 0.06, 'sine', 0.06); this.ripple(this.bob.x, this.bob.y, 1); } }, t + 300 + k * 420));
+    this.later(() => this.bite(), t + 300 + 3 * 420 + 200 + Math.random() * 300);
   }
   bite() {
     if (this.state.stage !== 'wait') return;
     this.tone(196, 0, 0.18, 'square', 0.06); this.tone(784, 0.02, 0.2, 'triangle', 0.12); this.buzz(120);
     this.ripple(this.bob.x, this.bob.y, 3); this.splash(this.bob.x, this.bob.y, 6);
-    this.say('퐁! 지금!', '#E5484D');
-    this.setState({ stage: 'bite', prompt: '찌가 퐁! 잠겼다!\n지금 별을 눌러!' });
+    this.say('흔들흔들! 지금!', '#E5484D');
+    /* 막대찌가 다 잠기고 물속에서 흔들흔들: 이때만 낚을 수 있음 */
+    this.sinkTarget = BAND * 4 + 10;
+    this.setState({ stage: 'bite', prompt: '찌가 다 잠기고 흔들흔들!\n지금 별을 눌러!' });
     const win = this.must() ? 4200 : (this.young ? 2600 : 1700);
     this.biteT = this.later(() => {
       if (this.state.stage !== 'bite') return;
       [392, 330].forEach((f, i) => this.tone(f, i * 0.14, 0.16, 'sine', 0.08));
       this.say('놓쳤다!', '#2A1E10', 900);
-      this.backToReady('물고기가 미끼만 톡 건드리고 갔어.\n미끼는 그대로야, 다시 던져!');
+      this.backToReady('찌가 다시 올라왔어.\n미끼는 그대로야, 다시 던져!');
     }, win);
   }
   tooEarly() {
@@ -419,10 +466,11 @@ class Component extends DCLogic {
     [392, 330].forEach((f, i) => this.tone(f, i * 0.14, 0.16, 'sine', 0.08));
     this.splash(this.bob.x, this.bob.y, 3);
     this.say('앗, 너무 빨랐어!', '#2A1E10', 1000);
-    this.backToReady('물고기가 놀라서 도망갔어.\n퐁! 할 때까지 기다려 봐!');
+    this.backToReady('물고기가 놀라서 도망갔어.\n찌가 다 잠길 때까지 기다려!');
   }
   backToReady(msg) {
-    this.later(() => { this.bob = { x: TIP0.x, y: TIP0.y + 46 }; this.setState({ stage: 'ready', bubble: null, prompt: msg, rodDeg: 0 }); }, 900);
+    this.sinkTarget = 0;
+    this.later(() => { this.bob = { x: TIP0.x, y: TIP0.y + HANG }; this.setState({ stage: 'ready', bubble: null, prompt: msg, rodDeg: 0 }); }, 900);
     this.setState({ stage: 'miss', prompt: msg });
   }
   hook() {
@@ -480,34 +528,51 @@ class Component extends DCLogic {
     fanfare.forEach((f, i) => this.tone(f, i * 0.1, i === fanfare.length - 1 ? 0.45 : 0.14, 'triangle', 0.12));
     this.buzz(double ? [60, 40, 60, 40, 140] : [60, 40, 120]);
     this.splash(this.bob.x, this.bob.y, 10); this.ripple(this.bob.x, this.bob.y, 2);
-    const dx = 100 - this.bob.x, dy = 540 - this.bob.y;
-    const jumpers = fresh.map((p, i) => ({ id: 'j' + Date.now() + i, x: Math.round(this.bob.x + (i ? 26 : -10)), y: Math.round(this.bob.y - 10), dx: Math.round(dx - (i ? 26 : -10) + i * 22), dy: Math.round(dy), delay: (i * 0.18).toFixed(2), c: p.c, anim: 'jump', ...kindFlags(p.k) }));
+    const hanging = this.hangList(fresh, -14);
     const what = double ? (fresh[0].k === fresh[1].k ? fresh[0].kname + ' 두 마리' : fresh[0].kname + '랑 ' + fresh[1].kname) : fresh[0].kname;
     this.say(double ? '와! 두 마리나!' : what + ' 잡았다!', '#E5484D', 1500);
-    this.setState({ stage: 'caught', snapped: false, jumpers, used, rodDeg: -14,
-      baitUsed: s.test ? 0 : s.baitUsed + 1, prompt: double ? '와! ' + what + '!\n한 번에 두 마리야!' : what + ' 잡았다!\n양동이에 쏙!' });
-    this.bob = { x: TIP0.x, y: TIP0.y + 46 };
-    this.later(() => this.setState({ caught: this.state.caught.concat(fresh), prizes: this.state.prizes.concat(fresh), jumpers: [], rodDeg: 0 }), 1500);
-    this.later(() => this.afterTurn(null), 1900);
+    this.setState({ stage: 'caught', snapped: false, hanging, jumpers: [], used, rodDeg: -14,
+      baitUsed: s.test ? 0 : s.baitUsed + 1, prompt: double ? '와! ' + what + '!\n한 번에 두 마리야!' : what + ' 잡았다!' });
+    this.bob = { x: TIP0.x, y: TIP0.y + HANG };
+    /* 줄에 매달린 모습을 잠깐 보여 준 뒤 바구니로 쏙 */
+    this.later(() => this.setState({ hanging: [], jumpers: this.jumpFrom(hanging, 100, 548, 'jump'), prompt: '바구니에 쏙!' }), 2100);
+    this.later(() => { this.tone(523, 0, 0.1, 'triangle', 0.08); this.setState({ caught: this.state.caught.concat(fresh), prizes: this.state.prizes.concat(fresh), jumpers: [], rodDeg: 0 }); }, 3400);
+    this.later(() => this.afterTurn(null), 3800);
   }
   junk() {
     const j = JUNKS[Math.floor(Math.random() * JUNKS.length)];
     [330, 262].forEach((f, i) => this.tone(f, i * 0.16, 0.2, 'triangle', 0.09));
     this.splash(this.bob.x, this.bob.y, 6);
     const tx = j.to === 'bin' ? 328 : 300, ty = j.to === 'bin' ? 572 : 380;
-    const jumpers = [{ id: 'k' + Date.now(), x: Math.round(this.bob.x), y: Math.round(this.bob.y - 10), dx: Math.round(tx - this.bob.x), dy: Math.round(ty - this.bob.y + 10), delay: '0', c: '#3E8E4E', anim: j.to === 'bin' ? 'toss' : 'back', ...kindFlags(j.k) }];
+    const hanging = this.hangList([{ k: j.k, c: '#3E8E4E' }], -12);
     this.say(j.say, '#2A1E10', 1500);
-    this.setState({ stage: 'caught', snapped: false, jumpers, rodDeg: -10, baitUsed: this.state.test ? 0 : this.state.baitUsed + 1, prompt: j.prompt, junkCount: (this.state.junkCount || 0) + 1 });
-    this.bob = { x: TIP0.x, y: TIP0.y + 46 };
-    if (j.to === 'pond') this.later(() => { this.ripple(300, 370, 2); this.tone(392, 0, 0.12, 'sine', 0.1); }, 1250);
-    else this.later(() => this.tone(180, 0, 0.12, 'square', 0.06), 1250);
-    this.later(() => this.setState({ jumpers: [], rodDeg: 0 }), 1500);
-    this.later(() => this.afterTurn(null), 2100);
+    this.setState({ stage: 'caught', snapped: false, hanging, jumpers: [], rodDeg: -12, baitUsed: this.state.test ? 0 : this.state.baitUsed + 1, prompt: j.prompt, junkCount: (this.state.junkCount || 0) + 1 });
+    this.bob = { x: TIP0.x, y: TIP0.y + HANG };
+    this.later(() => this.setState({ hanging: [], jumpers: this.jumpFrom(hanging, tx, ty, j.to === 'bin' ? 'toss' : 'back') }), 1900);
+    if (j.to === 'pond') this.later(() => { this.ripple(300, 370, 2); this.tone(392, 0, 0.12, 'sine', 0.1); }, 3150);
+    else this.later(() => this.tone(180, 0, 0.12, 'square', 0.06), 3150);
+    this.later(() => this.setState({ jumpers: [], rodDeg: 0 }), 3300);
+    this.later(() => this.afterTurn(null), 3700);
+  }
+  /* 줄 끝(낚싯대 끝 아래)에 매달린 위치 */
+  hangList(items, deg) {
+    const t = tipAt(deg), ax = t.x, ay = t.y + 60;
+    return items.map((p, i) => {
+      const lx = items.length > 1 ? (i ? 26 : -26) : 0, ly = items.length > 1 ? 34 : 26;
+      const rot = ROT_UP[p.k] || 0, off = rot ? 30 : 22;
+      return { id: 'h' + i + Date.now(), ax: Math.round(ax), ay: Math.round(ay), lx, lxp: lx + 60, ly, left: lx - 45, top: ly + off - 27, rot, c: p.c, dl: (i * 0.25).toFixed(2), ...kindFlags(p.k) };
+    });
+  }
+  jumpFrom(hanging, tx, ty, anim) {
+    return hanging.map((h, i) => {
+      const x = h.ax + h.lx, y = h.ay + h.ly + (h.rot ? 30 : 22);
+      return { id: 'j' + i + Date.now(), x: Math.round(x), y: Math.round(y), dx: Math.round(tx - x + i * 22), dy: Math.round(ty - y), delay: (i * 0.18).toFixed(2), c: h.c, anim, ...kindFlags(Object.keys(h).find((k) => k.startsWith('is') && h[k]).slice(2).replace(/^./, (m) => m.toLowerCase())) };
+    });
   }
   afterTurn(msg) {
     const got = this.giftsGot(), need = this.state.tickets - got;
-    this.bob = { x: TIP0.x, y: TIP0.y + 46 };
-    if (this.baitLeft() <= 0) { this.setState({ stage: 'done', snapped: false, rodDeg: 0, prompt: '미끼를 다 썼어!\n양동이를 열어 보자!' }); return; }
+    this.bob = { x: TIP0.x, y: TIP0.y + HANG };
+    if (this.baitLeft() <= 0) { this.setState({ stage: 'done', snapped: false, rodDeg: 0, prompt: '미끼를 다 썼어!\n바구니를 열어 보자!' }); return; }
     const head = need > 0 ? '선물이 ' + need + '개 더 있어!' : '선물을 다 낚았어!';
     this.setState({ stage: 'ready', snapped: false, rodDeg: 0, prompt: msg || (head + '\n또 던져 볼까?') });
   }
@@ -571,30 +636,47 @@ class Component extends DCLogic {
     const tx = BASE.x + (TIP0.x - BASE.x) * Math.cos(a) - (TIP0.y - BASE.y) * Math.sin(a);
     const ty = BASE.y + (TIP0.x - BASE.x) * Math.sin(a) + (TIP0.y - BASE.y) * Math.cos(a);
     const bx = this.bob.x, by = this.bob.y;
-    let linePath;
-    if (s.snapped) linePath = `M${tx.toFixed(1)} ${ty.toFixed(1)} q -6 30 4 60`;
-    else if (s.stage === 'reel') linePath = `M${tx.toFixed(1)} ${ty.toFixed(1)} L${bx.toFixed(1)} ${(by - 20).toFixed(1)}`;
+    let linePath = '';
+    const hang = s.hanging && s.hanging.length ? s.hanging[0] : null;
+    if (hang) linePath = `M${tx.toFixed(1)} ${ty.toFixed(1)} L${hang.ax} ${hang.ay}`;
+    else if (s.snapped) linePath = `M${tx.toFixed(1)} ${ty.toFixed(1)} q -6 30 4 60`;
+    const water = s.stage === 'wait' || s.stage === 'bite' || s.stage === 'reel' || (s.stage === 'miss' && this.spot && Math.abs(bx - this.spot.x) < 1);
+    let sink = water ? this.sink || 0 : 0;
+    if (water && this.plungeT0) { const t = (performance.now() - this.plungeT0) / 1000; if (t < 2) sink += 50 * Math.exp(-3.2 * t) * Math.cos(8 * t); }
+    if (s.stage === 'reel') sink = BAND * 3 + (s.pulling ? Math.random() * 6 : 0);
+    const topY = by - 56 + sink;
+    if (s.stage === 'reel') linePath = `M${tx.toFixed(1)} ${ty.toFixed(1)} L${bx.toFixed(1)} ${topY.toFixed(1)}`;
     else {
-      const mx = (tx + bx) / 2, my = Math.max(ty, by) + (s.stage === 'ready' || s.stage === 'miss' ? 10 : 50);
-      linePath = `M${tx.toFixed(1)} ${ty.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${bx.toFixed(1)} ${(by - 20).toFixed(1)}`;
+      const mx = (tx + bx) / 2, my = Math.max(ty, topY) + (water ? 40 : 6);
+      linePath = `M${tx.toFixed(1)} ${ty.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${bx.toFixed(1)} ${topY.toFixed(1)}`;
     }
     const inWater = s.stage === 'wait' || s.stage === 'bite' || s.stage === 'reel';
     let bobAnim = 'float 1.6s ease-in-out infinite';
     if (s.stage === 'bite') bobAnim = 'none';
     if (s.stage === 'ready' || s.stage === 'miss' || s.stage === 'cast') bobAnim = 'wiggle 2s ease-in-out infinite';
     if (s.stage === 'reel') bobAnim = s.pulling ? 'thrash 0.3s linear infinite' : 'none';
-    const bobY = by + (s.stage === 'bite' ? 16 : 0) + (s.stage === 'wait' && performance.now() < (this.dipUntil || 0) ? 7 : 0);
+    const bobY = by;
     const st = s.stage;
     const starOn = st === 'ready' || st === 'wait' || st === 'bite' || st === 'reel';
     const label = { ready: '던지기!', wait: '기다려', bite: '지금!', reel: '감기!' }[st] || '...';
+    /* 인형뽑기처럼: 크게 나타나 두근두근 흔들리다 짠! 하고 선물 */
     const openPrize = (i) => () => {
       const p = this.state.prizes[i];
-      if (!p || p.opened) return;
-      const prizes = this.state.prizes.map((q, k) => k === i ? { ...q, opened: true } : q);
-      this.setState({ prizes, stage: 'result', result: p.reward, resultBonus: p.bonus, resultKind: p.kname });
-      [523, 659, 784, 1047].forEach((f, k) => this.tone(f, k * 0.12, k === 3 ? 0.5 : 0.14, 'triangle', 0.14));
-      this.buzz([60, 40, 120]);
+      if (!p || p.opened || this.state.reveal) return;
+      this.setState({ reveal: { i, phase: 'shake' } });
+      [0, 0.25, 0.5, 0.75].forEach((t) => this.tone(300, t, 0.08, 'square', 0.05));
+      this.later(() => {
+        this.setState({ reveal: { i, phase: 'split' } });
+        this.tone(900, 0, 0.12, 'sine', 0.12);
+        [523, 659, 784, 1047].forEach((f, k) => this.tone(f, 0.15 + k * 0.12, k === 3 ? 0.5 : 0.14, 'triangle', 0.14));
+        this.buzz([60, 40, 120]);
+      }, 1300);
+      this.later(() => {
+        const prizes = this.state.prizes.map((q, k) => k === i ? { ...q, opened: true } : q);
+        this.setState({ reveal: null, prizes, stage: 'result', result: p.reward, resultBonus: p.bonus, resultKind: p.kname });
+      }, 2000);
     };
+    const rvp = s.reveal ? s.prizes[s.reveal.i] : null;
     const r = s.result || { name: '', icon: '' };
     let resultNote = '언제 할지 엄마 아빠랑 정해요';
     if (r.max) resultNote = '이번 달 남은 횟수 ' + Math.max(0, r.max - (s.used[r.id] || 0)) + '번';
@@ -615,13 +697,15 @@ class Component extends DCLogic {
       prompt: s.prompt,
       shadowOp: st === 'reel' || st === 'caught' ? 0.4 : 1,
       hooked: st === 'reel', hookX: Math.round(bx + 4), hookY: Math.round(by + 18), hookAnim: s.pulling ? 'thrash 0.25s linear infinite' : 'wiggle 0.8s ease-in-out infinite',
-      ripples: s.ripples, drops: s.drops, jumpers: s.jumpers,
+      ripples: s.ripples, drops: s.drops, jumpers: s.jumpers, hanging: s.hanging || [],
       linePath, snapped: !!s.snapped, snapPath: '',
       rodDeg: (s.rodDeg || 0).toFixed(1), reelDeg: s.reelDeg || 0,
-      showBobber: !s.snapped && st !== 'caught',
-      bobX: bx.toFixed(1), bobY: bobY.toFixed(1), bobAnim,
+      showBobber: !s.snapped && !(st === 'caught' && (s.hanging || []).length),
+      floatAnim: st === 'bite' ? 'thrash 0.35s linear infinite' : 'none',
+      bobX: bx.toFixed(1), bobY: bobY.toFixed(1), bobAnim, sink: Math.max(-10, sink).toFixed(1), inWater: water, inAir: !water,
+      showLegend: st === 'ready' || st === 'cast' || st === 'wait' || st === 'bite' || st === 'miss',
       hasBubble: !!s.bubble, bubText: s.bubble ? s.bubble.text : '', bubColor: s.bubble ? s.bubble.color : '#2A1E10',
-      bubX: Math.round(bx), bubY: Math.round(by - 92),
+      bubX: Math.round(bx), bubY: Math.round(by - 120),
       bucketFish: s.caught.slice(-6).map((p, i) => ({ id: 'b' + i, c: p.c, x: 4 + (i % 3) * 30 + (i >= 3 ? 14 : 0), y: i >= 3 ? -10 : 6, r: (i % 2 ? 1 : -1) * (12 + (i * 7) % 14), dl: (i * 0.2).toFixed(1), ...kindFlags(p.k) })),
       fishCount: s.caught.length,
       showGauge: st === 'reel',
@@ -636,10 +720,16 @@ class Component extends DCLogic {
       starInner: starOn ? (st === 'bite' ? '#FF9EC2' : '#FFB3CD') : '#DCD0E6',
       starLabel: label, starDy: starOn ? 0 : 4, starScale: st === 'bite' ? 1.08 : 1,
       canStop: st === 'ready' && gift >= s.tickets && s.prizes.length > 0,
-      toDone: () => this.setState({ stage: 'done', prompt: '오늘 낚시 끝!\n양동이를 열어 보자!' }),
+      toDone: () => this.setState({ stage: 'done', prompt: '오늘 낚시 끝!\n바구니를 열어 보자!' }),
       isDone: st === 'done',
       toCollection: () => this.setState({ stage: 'collection' }),
       isCollection: st === 'collection', isResult: st === 'result',
+      showReveal: !!rvp, rv: rvp ? { c: rvp.c, ...kindFlags(rvp.k) } : { c: '#FFF', ...kindFlags('fish') },
+      rvWobble: s.reveal && s.reveal.phase === 'shake' ? 'wobble 0.5s ease-in-out 0.6s 2' : 'none',
+      rvAnim: s.reveal && s.reveal.phase === 'split' ? 'jumpAway 0.7s ease-in forwards' : 'none',
+      rvSplit: !!(s.reveal && s.reveal.phase === 'split'),
+      revealText: s.reveal && s.reveal.phase === 'split' ? '짠!' : '두근두근...',
+      confetti: this.confetti || (this.confetti = Array.from({ length: 36 }, (_, i) => ({ id: 'c' + i, x: Math.round(Math.random() * 1260), w: 10 + Math.round(Math.random() * 8), c: ['#FFC93C', '#7CC4FF', '#FF8A80', '#9BE38A', '#C9A4FF', '#2F6FDE', '#E5484D'][i % 7], d: (2.4 + Math.random() * 2).toFixed(2), delay: (Math.random() * 2).toFixed(2) }))),
       collectHint: '친구들이 가져온 쪽지를 열어 봐! 보너스는 지금 바로!',
       prizes: s.prizes.map((p, i) => ({ id: 'p' + i, ...kindFlags(p.k), open: openPrize(i), closed: !p.opened, opened: p.opened, c: p.c, icon: p.reward.icon, name: p.reward.name, tag: p.bonus ? '보너스' : '선물', tagBg: p.bonus ? '#7B5CE0' : '#E5484D' })),
       allOpened: s.prizes.length > 0 && s.prizes.every((p) => p.opened),
