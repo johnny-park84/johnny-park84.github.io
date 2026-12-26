@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#FFF3D6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<title>밤 숲 보물찾기</title>
+<title>마법 숲 재료 찾기</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -29,6 +29,7 @@ button{font-family:inherit;cursor:pointer}
 @keyframes rise{0%{transform:translateY(30px) scale(.4);opacity:0}60%{transform:translateY(-14px) scale(1.1);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
 @keyframes meteor{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(420px,140px);opacity:0}}
 @keyframes runOff{0%{transform:translate(0,0)}100%{transform:translate(var(--rx),var(--ry)) scale(.5);opacity:0}}
+@keyframes popfly{0%{transform:translate(0,0) scale(1);opacity:1}30%{transform:translate(0,-40px) scale(1.3)}100%{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:.6}}
 @keyframes bump{0%,100%{transform:scale(1)}40%{transform:scale(1.35)}}
 </style>
 
@@ -46,18 +47,18 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 <div id="stage"></div>
 <template id="tpl">
 
-<div ref="{{rootRef}}" onPointerDown="{{pMove}}" onPointerMove="{{pMove}}" style="width: 1280px; height: 800px; box-sizing: border-box; position: relative; overflow: hidden; background: #0E1A3A; font-family: 'Gowun Dodum', sans-serif; color: #2A1E10; touch-action: none; user-select: none; -webkit-user-select: none">
+<div ref="{{rootRef}}" onPointerDown="{{pMove}}" onPointerMove="{{pMove}}" style="width: 1280px; height: 800px; box-sizing: border-box; position: relative; overflow: hidden; background: {{rootBg}}; font-family: 'Gowun Dodum', sans-serif; color: #2A1E10; touch-action: none; user-select: none; -webkit-user-select: none">
 
 <!-- 숲 그림 -->
 <svg style="position: absolute; left: 0; top: 0; z-index: 1" width="1280" height="800" viewBox="0 0 1280 800" aria-hidden="true">
 <defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1532"/><stop offset="1" stop-color="#2A3F73"/></linearGradient>
-<linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E6B3A"/><stop offset="1" stop-color="#2B4B28"/></linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{sky1}}"/><stop offset="1" stop-color="{{sky2}}"/></linearGradient>
+<linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{ground1}}"/><stop offset="1" stop-color="{{ground2}}"/></linearGradient>
 </defs>
 <rect width="1280" height="800" fill="url(#sky)"/>
-<circle cx="1090" cy="140" r="46" fill="#FFF3C4"/><circle cx="1110" cy="128" r="40" fill="#22366A"/>
-<path d="M0 470 Q160 360 330 440 T680 420 T1000 400 T1280 430 V600 H0Z" fill="#1F3460"/>
-<g fill="#24503A">
+<sc-if value="{{isNight}}" hint-placeholder-val="{{true}}"><circle cx="1090" cy="140" r="46" fill="#FFF3C4"/><circle cx="1110" cy="128" r="40" fill="#22366A"/></sc-if><sc-if value="{{isDay}}" hint-placeholder-val="{{false}}"><circle cx="1090" cy="140" r="44" fill="#FFD86B" stroke="#2A1E10" stroke-width="4"/><path d="M140 170 q0-26 28-24 q10-22 36-12 q24-4 26 20 q16 4 12 18z M640 130 q0-22 24-20 q8-18 30-10 q20-3 22 16 q14 4 10 16z" fill="#FFFFFF" stroke="#2A1E10" stroke-width="4"/></sc-if>
+<path d="M0 470 Q160 360 330 440 T680 420 T1000 400 T1280 430 V600 H0Z" fill="{{hill}}"/>
+<g fill="{{pine}}">
 <path d="M40 560 L110 330 L180 560Z"/><path d="M860 540 L930 300 L1000 540Z"/><path d="M1000 540 L1060 350 L1120 540Z"/><path d="M180 540 L230 380 L280 540Z"/>
 </g>
 <path d="M0 540 Q300 500 640 530 T1280 520 V800 H0Z" fill="url(#ground)"/>
@@ -102,10 +103,11 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 </mask>
 </defs>
 <rect width="1280" height="800" fill="#050A1E" opacity="{{darkOp}}" mask="url(#dark)" style="transition: opacity 0.35s"/>
+<sc-if value="{{isDay}}" hint-placeholder-val="{{false}}"><g ref="{{lensRef}}" transform="translate({{lx}} {{ly}})"><circle r="92" fill="#FFFFFF" opacity="0.16"/><circle r="92" fill="none" stroke="#2A1E10" stroke-width="12"/><circle r="92" fill="none" stroke="#FFC93C" stroke-width="6"/><path d="M66 66 L118 118" stroke="#2A1E10" stroke-width="24" stroke-linecap="round"/><path d="M66 66 L118 118" stroke="#C98A4B" stroke-width="15" stroke-linecap="round"/><path d="M-50 -40 q20 -26 52 -30" stroke="#FFFFFF" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.8"/></g></sc-if>
 </svg>
 
 <!-- 별, 반딧불이 -->
-<div style="position: absolute; inset: 0; z-index: 7; pointer-events: none">
+<div style="position: absolute; inset: 0; z-index: 7; pointer-events: none; opacity: {{nightOp}}">
 <sc-for list="{{stars}}" as="st" hint-placeholder-count="6">
 <div style="position: absolute; left: {{st.x}}px; top: {{st.y}}px; width: {{st.s}}px; height: {{st.s}}px; border-radius: 50%; background: #FFFFFF; animation: twinkle {{st.d}}s ease-in-out {{st.delay}}s infinite"></div>
 </sc-for>
@@ -126,7 +128,7 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 <sc-if value="{{hasThief}}" hint-placeholder-val="{{false}}">
 <div style="position: absolute; left: {{thief.x}}px; top: {{thief.y}}px; z-index: 11; pointer-events: none; animation: peek 0.4s ease-out">
 <div style="animation: runOff 1.6s ease-in 0.9s forwards; --rx: {{thief.rx}}px; --ry: {{thief.ry}}px; display: flex; align-items: flex-end">
-<svg width="70" height="58" viewBox="0 0 100 82" aria-hidden="true"><path d="M8 34 Q8 6 50 6 Q92 6 92 34Z" fill="#B5702F" stroke="#2A1E10" stroke-width="5" stroke-linejoin="round"/><rect x="8" y="34" width="84" height="44" rx="4" fill="#9A5A22" stroke="#2A1E10" stroke-width="5"/><rect x="42" y="6" width="16" height="72" fill="#FFC93C" stroke="#2A1E10" stroke-width="4"/></svg>
+<svg width="60" height="58" viewBox="0 0 60 58" aria-hidden="true"><path d="M10 22 Q4 54 30 54 Q56 54 50 22Z" fill="#E8A15C" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/><path d="M14 22 Q30 10 46 22" fill="none" stroke="#2A1E10" stroke-width="4"/><path d="M22 14 l8 -10 l8 10" fill="#FF9EB8" stroke="#2A1E10" stroke-width="3"/><circle cx="30" cy="36" r="6" fill="#FFC93C" stroke="#2A1E10" stroke-width="2.5"/></svg>
 <svg width="80" height="72" viewBox="0 0 96 86" aria-hidden="true"><path d="M62 80 Q96 70 90 36 Q86 10 66 16 Q80 30 70 50 Q62 64 62 80Z" fill="#C9772F" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/><ellipse cx="40" cy="60" rx="24" ry="22" fill="#D98A3E" stroke="#2A1E10" stroke-width="4"/><circle cx="38" cy="30" r="20" fill="#D98A3E" stroke="#2A1E10" stroke-width="4"/><path d="M24 16 L22 4 L32 12Z M48 14 L54 3 L56 16Z" fill="#D98A3E" stroke="#2A1E10" stroke-width="3" stroke-linejoin="round"/><circle cx="31" cy="29" r="3.5" fill="#2A1E10"/><circle cx="45" cy="29" r="3.5" fill="#2A1E10"/><ellipse cx="38" cy="38" rx="4" ry="3" fill="#2A1E10"/></svg>
 </div>
 </div>
@@ -157,9 +159,7 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 </sc-if>
 </div>
 </sc-if>
-<sc-if value="{{f.isClosedChest}}" hint-placeholder-val="{{true}}">
-<svg width="100" height="82" viewBox="0 0 100 82" aria-hidden="true"><path d="M8 34 Q8 6 50 6 Q92 6 92 34Z" fill="#B5702F" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/><rect x="8" y="34" width="84" height="44" rx="4" fill="#9A5A22" stroke="#2A1E10" stroke-width="4"/><rect x="42" y="6" width="16" height="72" fill="#FFC93C" stroke="#2A1E10" stroke-width="3"/><rect x="40" y="38" width="20" height="18" rx="3" fill="#FFE27A" stroke="#2A1E10" stroke-width="3"/><circle cx="50" cy="47" r="3" fill="#2A1E10"/></svg>
-</sc-if>
+<sc-if value="{{f.isClosedChest}}" hint-placeholder-val="{{true}}"><div style="position: relative; width: 110px; height: 80px"><sc-for list="{{f.ings}}" as="ig" hint-placeholder-count="1"><img src="{{ig.src}}" alt="" style="position: absolute; left: {{ig.x}}px; top: {{ig.y}}px; width: 62px; height: 62px; filter: drop-shadow(0 0 8px rgba(255, 236, 140, 0.95))"></sc-for></div></sc-if><sc-if value="{{f.isBug}}" hint-placeholder-val="{{false}}"><svg width="110" height="60" viewBox="-55 -34 110 60" aria-hidden="true"><g stroke="#2A1E10" stroke-width="4"><circle cx="-36" cy="6" r="13" fill="#9BE38A"/><circle cx="-14" cy="0" r="15" fill="#9BE38A"/><circle cx="10" cy="2" r="16" fill="#9BE38A"/><circle cx="34" cy="-6" r="18" fill="#B5EE9F"/><path d="M30 -22 l-4 -10 M40 -22 l4 -10" stroke-linecap="round"/></g><circle cx="28" cy="-9" r="3.4" fill="#2A1E10"/><circle cx="40" cy="-9" r="3.4" fill="#2A1E10"/><path d="M29 0 q5 4 10 0" fill="none" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="22" cy="-1" rx="4" ry="2.4" fill="#FF8FA8"/></svg></sc-if>
 <sc-if value="{{f.isOwl}}" hint-placeholder-val="{{false}}">
 <svg width="84" height="90" viewBox="0 0 84 90" aria-hidden="true"><path d="M14 22 L22 4 L32 18 L52 18 L62 4 L70 22 Q80 50 70 76 Q60 88 42 88 Q24 88 14 76 Q4 50 14 22Z" fill="#9C6B43" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/><ellipse cx="42" cy="64" rx="18" ry="18" fill="#E8C9A0"/><circle cx="29" cy="36" r="13" fill="#FFFFFF" stroke="#2A1E10" stroke-width="3"/><circle cx="55" cy="36" r="13" fill="#FFFFFF" stroke="#2A1E10" stroke-width="3"/><circle cx="31" cy="37" r="6" fill="#2A1E10"/><circle cx="53" cy="37" r="6" fill="#2A1E10"/><path d="M38 46 L42 54 L46 46Z" fill="#F0A020" stroke="#2A1E10" stroke-width="2" stroke-linejoin="round"/></svg>
 </sc-if>
@@ -182,12 +182,15 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 </div>
 </sc-for>
 
+<sc-for list="{{pops}}" as="pp" hint-placeholder-count="0">
+<div style="position: absolute; left: {{pp.x}}px; top: {{pp.y}}px; width: 0; height: 0; z-index: 25; pointer-events: none"><img src="{{pp.src}}" alt="" style="position: absolute; left: -32px; top: -32px; width: 64px; height: 64px; --dx: {{pp.dx}}px; --dy: {{pp.dy}}px; animation: popfly 1.1s ease-in-out {{pp.delay}}s both"></div>
+</sc-for>
 <!-- 동물 말풍선 힌트 -->
 <sc-if value="{{hasHint}}" hint-placeholder-val="{{false}}">
 <div style="position: absolute; left: {{hint.x}}px; top: {{hint.y}}px; z-index: 12; pointer-events: none; transform-origin: 50% 100%; animation: bubbleIn 0.3s ease-out">
 <div style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 4px solid #2A1E10; border-radius: 22px; padding: 10px 16px; font-family: 'Jua', sans-serif; font-size: 22px; white-space: nowrap">
 {{hint.text}}
-<svg width="34" height="34" viewBox="0 0 24 24" style="transform: rotate({{hint.deg}}deg)" aria-hidden="true"><path d="M3 12h14M12 6l6 6-6 6" fill="none" stroke="#E5484D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg width="34" height="34" viewBox="0 0 24 24" style="transform: rotate({{hint.deg}}deg); opacity: {{hint.op}}" aria-hidden="true"><path d="M3 12h14M12 6l6 6-6 6" fill="none" stroke="#E5484D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </div>
 </div>
 </sc-if>
@@ -196,20 +199,15 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 <div style="position: absolute; left: 0; top: 0; right: 0; height: 84px; display: flex; justify-content: space-between; align-items: center; padding: 0 28px; box-sizing: border-box; z-index: 20">
 <div style="display: flex; align-items: center; gap: 12px">
 <div style="width: 50px; height: 50px; border-radius: 50%; border: 4px solid #2A1E10; box-sizing: border-box; background: #FFC93C; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2A1E10" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6v6l-1 2h-4L9 8z"/><path d="M10 10h4v11a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1z"/><path d="M12 13v3"/></svg></div>
-<span style="font-family: 'Jua', sans-serif; font-size: 32px; color: #FFFFFF">밤 숲 보물찾기</span>
+<span style="font-family: 'Jua', sans-serif; font-size: 32px; color: {{titleColor}}">{{title}}</span>
 </div>
 <div style="display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.95); border: 3px solid #2A1E10; border-radius: 28px; padding: 8px 18px; animation: {{barAnim}}">
-<span style="font-size: 18px; font-weight: 700">찾은 선물</span>
-<sc-for list="{{ticketDots}}" as="td" hint-placeholder-count="3">
-<svg width="34" height="26" viewBox="0 0 30 22" aria-hidden="true"><path d="M2 2h26v6a3 3 0 0 0 0 6v6H2v-6a3 3 0 0 0 0-6z" fill="{{td.fill}}" stroke="#2A1E10" stroke-width="2" stroke-linejoin="round"/></svg>
-</sc-for>
-<span style="width: 2px; height: 28px; background: #2A1E10; opacity: 0.25"></span>
-<svg width="34" height="28" viewBox="0 0 100 82" aria-hidden="true"><path d="M8 34 Q8 6 50 6 Q92 6 92 34Z" fill="#B5702F" stroke="#2A1E10" stroke-width="6" stroke-linejoin="round"/><rect x="8" y="34" width="84" height="44" rx="4" fill="#9A5A22" stroke="#2A1E10" stroke-width="6"/><rect x="42" y="6" width="16" height="72" fill="#FFC93C" stroke="#2A1E10" stroke-width="4"/></svg>
-<span style="font-family: 'Jua', sans-serif; font-size: 24px">{{chestCount}}</span>
+<span style="font-size: 18px; font-weight: 700">찾기 {{searchLabel}}번</span><span style="width: 2px; height: 28px; background: #2A1E10; opacity: 0.25"></span><svg width="34" height="30" viewBox="0 0 130 110" aria-hidden="true"><path d="M5 30 Q65 50 125 30 L114 98 Q65 110 16 98Z" fill="#C98A4B" stroke="#2A1E10" stroke-width="8" stroke-linejoin="round"/></svg><span style="font-family: 'Jua', sans-serif; font-size: 24px">재료 {{invCount}}개</span>
 </div>
 <div style="display: flex; gap: 10px">
+<sc-if value="{{canMode}}" hint-placeholder-val="{{true}}"><button onClick="{{toggleMode}}" onPointerDown="{{stop}}" style="height: 50px; padding: 0 18px; border-radius: 25px; border: 3px solid #2A1E10; background: {{modeBg}}; font-size: 17px; font-weight: 700; color: {{modeFg}}">{{modeLabel}}</button></sc-if>
 <button onClick="{{toggleSound}}" onPointerDown="{{stop}}" style="height: 50px; padding: 0 18px; border-radius: 25px; border: 3px solid #2A1E10; background: #FFFFFF; font-size: 17px; font-weight: 700; color: #2A1E10">{{soundLabel}}</button>
-<sc-if value="{{navFree}}" hint-placeholder-val="{{true}}"><sc-if value="{{demo}}" hint-placeholder-val="{{true}}"><button onClick="{{restart}}" onPointerDown="{{stop}}" style="height: 50px; padding: 0 18px; border-radius: 25px; border: 3px solid #2A1E10; background: #FFFFFF; font-size: 17px; font-weight: 700; color: #2A1E10">새 숲</button></sc-if>
+<sc-if value="{{navFree}}" hint-placeholder-val="{{true}}"><sc-if value="{{demo}}" hint-placeholder-val="{{true}}"><button onClick="{{restart}}" onPointerDown="{{stop}}" style="height: 50px; padding: 0 18px; border-radius: 25px; border: 3px solid #2A1E10; background: #FFFFFF; font-size: 17px; font-weight: 700; color: #2A1E10">다시 하기</button></sc-if>
 <a href="index.html" style="height: 50px; padding: 0 18px; border-radius: 25px; border: 3px solid #2A1E10; background: #FFFFFF; font-size: 17px; font-weight: 700; display: flex; align-items: center; text-decoration: none; box-sizing: border-box">처음으로</a></sc-if>
 
 </div>
@@ -220,10 +218,15 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 <div style="position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 20; pointer-events: none; background: rgba(255,255,255,0.95); border: 4px solid #2A1E10; border-radius: 30px; padding: 12px 28px; font-family: 'Jua', sans-serif; font-size: 26px; white-space: nowrap">{{prompt}}</div>
 </sc-if>
 <sc-if value="{{isDone}}" hint-placeholder-val="{{false}}">
-<div style="position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 14px">
-<div style="background: rgba(255,255,255,0.95); border: 4px solid #2A1E10; border-radius: 30px; padding: 10px 26px; font-family: 'Jua', sans-serif; font-size: 26px; white-space: nowrap">선물을 다 찾았어! 모두 {{giftCount}}개!</div>
-<button onClick="{{toCollection}}" onPointerDown="{{stop}}" style="height: 84px; padding: 0 46px; border-radius: 42px; border: 4px solid #2A1E10; background: #E5484D; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 32px; box-shadow: 0 7px 0 #2A1E10; animation: pulse 1.2s ease-in-out infinite">선물 모아 보기</button>
+<div onPointerDown="{{stop}}" onPointerMove="{{stop}}" style="position: absolute; inset: 0; z-index: 30; background: rgba(42, 30, 16, 0.55); display: flex; align-items: center; justify-content: center">
+<div style="width: 760px; background: #FFF8EC; border: 5px solid #2A1E10; border-radius: 34px; padding: 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 16px; animation: rise 0.5s ease-out">
+<span style="font-family: 'Jua', sans-serif; font-size: 40px">재료를 다 찾았어! 모두 {{invCount}}개</span>
+<span style="font-size: 19px; font-weight: 700">재료 3개면 수프 1그릇! 수프 {{soupCount}}그릇을 만들 수 있어</span>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 680px">
+<sc-for list="{{invList}}" as="iv" hint-placeholder-count="4"><div style="position: relative; width: 74px; height: 86px; display: flex; flex-direction: column; align-items: center; background: #FFFFFF; border: 3px solid #2A1E10; border-radius: 14px"><img src="{{iv.src}}" alt="" style="width: 52px; height: 52px; margin-top: 4px"><span style="font-size: 12px; font-weight: 700; white-space: nowrap">{{iv.name}}</span><span style="position: absolute; right: -8px; top: -9px; min-width: 24px; height: 24px; border-radius: 12px; background: #E5484D; color: #FFFFFF; border: 2px solid #2A1E10; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{iv.n}}</span></div></sc-for>
 </div>
+<a href="soup.html" onClick="{{saveInv}}" style="height: 80px; padding: 0 44px; border-radius: 40px; border: 4px solid #2A1E10; background: #B98BFF; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 32px; box-shadow: 0 7px 0 #2A1E10; display: flex; align-items: center; text-decoration: none; animation: pulse 1.2s ease-in-out infinite">꼬마 마녀 오두막으로 가기</a>
+</div></div>
 </sc-if>
 
 <!-- 모은 보물 -->
@@ -288,6 +291,8 @@ if (!window.__rewardAudio) {
   };
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (ev) { window.addEventListener(ev, wake, { capture: true, passive: true }); });
 }
+const ING = [{"id": "mush_red", "name": "빨간 버섯", "cat": "버섯", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-8 -1 h16 v16 q-8 6 -16 0z\" fill=\"%23FFF3C4\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-23 1 Q-23 -24 0 -24 Q23 -24 23 1Z\" fill=\"%23E5484D\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-10\" cy=\"-12\" r=\"4\" fill=\"%23FFFFFF\"/><circle cx=\"8\" cy=\"-16\" r=\"3\" fill=\"%23FFFFFF\"/><circle cx=\"11\" cy=\"-5\" r=\"2.5\" fill=\"%23FFFFFF\"/></svg>"}, {"id": "mush_blue", "name": "파란 버섯", "cat": "버섯", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-8 -1 h16 v16 q-8 6 -16 0z\" fill=\"%23FFF3C4\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-23 1 Q-23 -24 0 -24 Q23 -24 23 1Z\" fill=\"%237DD3FC\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-10\" cy=\"-12\" r=\"4\" fill=\"%23FFFFFF\"/><circle cx=\"8\" cy=\"-16\" r=\"3\" fill=\"%23FFFFFF\"/><circle cx=\"11\" cy=\"-5\" r=\"2.5\" fill=\"%23FFFFFF\"/></svg>"}, {"id": "mush_purple", "name": "보라 버섯", "cat": "버섯", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-8 -1 h16 v16 q-8 6 -16 0z\" fill=\"%23FFF3C4\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-23 1 Q-23 -24 0 -24 Q23 -24 23 1Z\" fill=\"%23A68BFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-10\" cy=\"-12\" r=\"4\" fill=\"%23FFF3C4\"/><circle cx=\"8\" cy=\"-16\" r=\"3\" fill=\"%23FFF3C4\"/><circle cx=\"11\" cy=\"-5\" r=\"2.5\" fill=\"%23FFF3C4\"/></svg>"}, {"id": "mush_gold", "name": "황금 버섯", "cat": "버섯", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-8 -1 h16 v16 q-8 6 -16 0z\" fill=\"%23FFF8E1\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-23 1 Q-23 -24 0 -24 Q23 -24 23 1Z\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-10\" cy=\"-12\" r=\"4\" fill=\"%23FFFFFF\"/><circle cx=\"8\" cy=\"-16\" r=\"3\" fill=\"%23FFFFFF\"/><circle cx=\"11\" cy=\"-5\" r=\"2.5\" fill=\"%23FFFFFF\"/></svg>"}, {"id": "mush_glow", "name": "반짝 버섯", "cat": "버섯", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-8 -1 h16 v20 q-8 6 -16 0z\" fill=\"%23FFF3C4\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-23 1 Q-23 -24 0 -24 Q23 -24 23 1Z\" fill=\"%238EE6C8\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-10\" cy=\"-12\" r=\"4\" fill=\"%23FFFFFF\"/><circle cx=\"8\" cy=\"-16\" r=\"3\" fill=\"%23FFFFFF\"/><circle cx=\"11\" cy=\"-5\" r=\"2.5\" fill=\"%23FFFFFF\"/><path d=\"M18.0 -27.0 L19.2 -23.6 L22.8 -23.5 L19.9 -21.4 L20.9 -18.0 L18.0 -20.0 L15.1 -18.0 L16.1 -21.4 L13.2 -23.5 L16.8 -23.6Z\" fill=\"%23FFF3C4\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>"}, {"id": "berry_heart", "name": "하트 열매", "cat": "열매", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M0 22 C-28 4 -17 -19 0 -6 C17 -19 28 4 0 22Z\" fill=\"%23FF6B9A\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M0 -12 q4 -10 13 -12 q-2 9 -13 12z\" fill=\"%235BBF6A\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-7\" cy=\"-2\" r=\"3\" fill=\"%23FFFFFF\" opacity=\"0.8\"/></svg>"}, {"id": "berry_star", "name": "별 열매", "cat": "열매", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M0.0 -16.0 L5.9 -4.1 L19.0 -2.2 L9.5 7.1 L11.8 20.2 L0.0 14.0 L-11.8 20.2 L-9.5 7.1 L-19.0 -2.2 L-5.9 -4.1Z\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M0 -14 q4 -10 13 -12 q-2 9 -13 12z\" fill=\"%235BBF6A\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-5\" cy=\"0\" r=\"3\" fill=\"%23FFFFFF\" opacity=\"0.8\"/></svg>"}, {"id": "apple", "name": "빨간 사과", "cat": "열매", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><circle cx=\"0\" cy=\"4\" r=\"17\" fill=\"%23E5484D\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M0 -12 q4 -10 13 -12 q-2 9 -13 12z\" fill=\"%235BBF6A\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-7\" cy=\"-2\" r=\"3\" fill=\"%23FFFFFF\" opacity=\"0.8\"/></svg>"}, {"id": "cherry", "name": "체리", "cat": "열매", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-10 6 Q-4 -14 4 -22 M10 8 Q8 -10 4 -22\" fill=\"none\" stroke=\"%235BBF6A\" stroke-width=\"3\"/><circle cx=\"-10\" cy=\"12\" r=\"10\" fill=\"%23E5484D\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"10\" cy=\"14\" r=\"10\" fill=\"%23E5484D\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-13\" cy=\"9\" r=\"2.5\" fill=\"%23FFFFFF\" opacity=\"0.8\"/></svg>"}, {"id": "grape", "name": "보라 포도", "cat": "열매", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><circle cx=\"-10\" cy=\"-6\" r=\"7\" fill=\"%23A68BFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"2\" cy=\"-6\" r=\"7\" fill=\"%23A68BFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"14\" cy=\"-6\" r=\"7\" fill=\"%23A68BFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-4\" cy=\"5\" r=\"7\" fill=\"%23A68BFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"8\" cy=\"5\" r=\"7\" fill=\"%23A68BFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"2\" cy=\"16\" r=\"7\" fill=\"%23A68BFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M2 -14 V-24\" stroke=\"%238B5E3C\" stroke-width=\"3\"/></svg>"}, {"id": "strawberry", "name": "딸기", "cat": "열매", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-18 -6 Q-18 24 0 24 Q18 24 18 -6 Q0 -14 -18 -6Z\" fill=\"%23FF6B6B\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-14 -8 L-8 -18 L0 -10 L8 -18 L14 -8Z\" fill=\"%235BBF6A\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-8\" cy=\"2\" r=\"1.6\" fill=\"%23FFF3C4\"/><circle cx=\"4\" cy=\"0\" r=\"1.6\" fill=\"%23FFF3C4\"/><circle cx=\"10\" cy=\"8\" r=\"1.6\" fill=\"%23FFF3C4\"/><circle cx=\"-4\" cy=\"12\" r=\"1.6\" fill=\"%23FFF3C4\"/><circle cx=\"6\" cy=\"16\" r=\"1.6\" fill=\"%23FFF3C4\"/><circle cx=\"-10\" cy=\"10\" r=\"1.6\" fill=\"%23FFF3C4\"/></svg>"}, {"id": "blueberry", "name": "블루베리", "cat": "열매", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><circle cx=\"-10\" cy=\"8\" r=\"11\" fill=\"%235B7FE6\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-13 0 l3 3 l3 -3\" fill=\"none\" stroke=\"%232A1E10\" stroke-width=\"2\"/><circle cx=\"10\" cy=\"6\" r=\"11\" fill=\"%235B7FE6\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M7 -2 l3 3 l3 -3\" fill=\"none\" stroke=\"%232A1E10\" stroke-width=\"2\"/><circle cx=\"0\" cy=\"-8\" r=\"11\" fill=\"%235B7FE6\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-3 -16 l3 3 l3 -3\" fill=\"none\" stroke=\"%232A1E10\" stroke-width=\"2\"/></svg>"}, {"id": "lemon", "name": "레몬", "cat": "열매", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><ellipse cx=\"0\" cy=\"2\" rx=\"20\" ry=\"15\" fill=\"%23FFE36B\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-20 2 l-5 -2 M20 2 l5 -2\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"-7\" cy=\"-4\" r=\"3\" fill=\"%23FFFFFF\" opacity=\"0.8\"/></svg>"}, {"id": "flower_rainbow", "name": "무지개 꽃", "cat": "꽃", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M0 10 V27\" stroke=\"%235BBF6A\" stroke-width=\"4\" stroke-linecap=\"round\"/><ellipse cx=\"0.0\" cy=\"-15.0\" rx=\"8\" ry=\"8\" fill=\"%23FF8FA8\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"11.4\" cy=\"-6.7\" rx=\"8\" ry=\"8\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"7.1\" cy=\"6.7\" rx=\"8\" ry=\"8\" fill=\"%238EE08E\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"-7.1\" cy=\"6.7\" rx=\"8\" ry=\"8\" fill=\"%237DD3FC\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"-11.4\" cy=\"-6.7\" rx=\"8\" ry=\"8\" fill=\"%23A68BFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-3\" r=\"7\" fill=\"%23FFF3C4\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>"}, {"id": "daisy", "name": "데이지", "cat": "꽃", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M0 10 V27\" stroke=\"%235BBF6A\" stroke-width=\"4\" stroke-linecap=\"round\"/><ellipse cx=\"0.0\" cy=\"-15.0\" rx=\"6\" ry=\"6\" fill=\"%23FFFFFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"8.5\" cy=\"-11.5\" rx=\"6\" ry=\"6\" fill=\"%23FFFFFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"12.0\" cy=\"-3.0\" rx=\"6\" ry=\"6\" fill=\"%23FFFFFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"8.5\" cy=\"5.5\" rx=\"6\" ry=\"6\" fill=\"%23FFFFFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"0.0\" cy=\"9.0\" rx=\"6\" ry=\"6\" fill=\"%23FFFFFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"-8.5\" cy=\"5.5\" rx=\"6\" ry=\"6\" fill=\"%23FFFFFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"-12.0\" cy=\"-3.0\" rx=\"6\" ry=\"6\" fill=\"%23FFFFFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"-8.5\" cy=\"-11.5\" rx=\"6\" ry=\"6\" fill=\"%23FFFFFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-3\" r=\"7\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>"}, {"id": "tulip", "name": "분홍 튤립", "cat": "꽃", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M0 6 V27\" stroke=\"%235BBF6A\" stroke-width=\"4\"/><path d=\"M-14 -16 L-14 2 Q0 14 14 2 L14 -16 L7 -8 L0 -18 L-7 -8Z\" fill=\"%23FF9EB8\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>"}, {"id": "sunflower", "name": "해바라기", "cat": "꽃", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M0 10 V27\" stroke=\"%235BBF6A\" stroke-width=\"4\" stroke-linecap=\"round\"/><ellipse cx=\"0.0\" cy=\"-17.0\" rx=\"6\" ry=\"6\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"8.2\" cy=\"-14.3\" rx=\"6\" ry=\"6\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"13.3\" cy=\"-7.3\" rx=\"6\" ry=\"6\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"13.3\" cy=\"1.3\" rx=\"6\" ry=\"6\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"8.2\" cy=\"8.3\" rx=\"6\" ry=\"6\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"0.0\" cy=\"11.0\" rx=\"6\" ry=\"6\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"-8.2\" cy=\"8.3\" rx=\"6\" ry=\"6\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"-13.3\" cy=\"1.3\" rx=\"6\" ry=\"6\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"-13.3\" cy=\"-7.3\" rx=\"6\" ry=\"6\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"-8.2\" cy=\"-14.3\" rx=\"6\" ry=\"6\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-3\" r=\"7\" fill=\"%238B5E3C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>"}, {"id": "blossom", "name": "벚꽃", "cat": "꽃", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><ellipse cx=\"0.0\" cy=\"-14.0\" rx=\"8\" ry=\"8\" fill=\"%23FFD3E2\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"10.5\" cy=\"-6.4\" rx=\"8\" ry=\"8\" fill=\"%23FFD3E2\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"6.5\" cy=\"5.9\" rx=\"8\" ry=\"8\" fill=\"%23FFD3E2\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"-6.5\" cy=\"5.9\" rx=\"8\" ry=\"8\" fill=\"%23FFD3E2\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"-10.5\" cy=\"-6.4\" rx=\"8\" ry=\"8\" fill=\"%23FFD3E2\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-3\" r=\"7\" fill=\"%23FF8FA8\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>"}, {"id": "clover", "name": "네잎클로버", "cat": "꽃", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M2 4 Q8 16 12 27\" fill=\"none\" stroke=\"%233E8E4E\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><path d=\"M0 0.0 C-15.400000000000002 -9.9 -9.350000000000001 -22.55 0 -15.4 C9.350000000000001 -22.55 15.400000000000002 -9.9 0 0.0Z\" transform=\"rotate%280%29\" fill=\"%235BBF6A\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M0 0.0 C-15.400000000000002 -9.9 -9.350000000000001 -22.55 0 -15.4 C9.350000000000001 -22.55 15.400000000000002 -9.9 0 0.0Z\" transform=\"rotate%2890%29\" fill=\"%235BBF6A\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M0 0.0 C-15.400000000000002 -9.9 -9.350000000000001 -22.55 0 -15.4 C9.350000000000001 -22.55 15.400000000000002 -9.9 0 0.0Z\" transform=\"rotate%28180%29\" fill=\"%235BBF6A\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M0 0.0 C-15.400000000000002 -9.9 -9.350000000000001 -22.55 0 -15.4 C9.350000000000001 -22.55 15.400000000000002 -9.9 0 0.0Z\" transform=\"rotate%28270%29\" fill=\"%235BBF6A\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"0\" r=\"2.5\" fill=\"%233E8E4E\"/></svg>"}, {"id": "bell_flower", "name": "방울꽃", "cat": "꽃", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-10 -20 Q0 -26 10 -20\" fill=\"none\" stroke=\"%235BBF6A\" stroke-width=\"3\"/><path d=\"M-18 -2 Q-18 -16 -10 -16 Q-2 -16 -2 -2 l-4 -3 l-4 3 l-4 -3z\" fill=\"%23B9A6F2\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M2 4 Q2 -10 10 -10 Q18 -10 18 4 l-4 -3 l-4 3 l-4 -3z\" fill=\"%23B9A6F2\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-8 18 Q-8 4 0 4 Q8 4 8 18 l-4 -3 l-4 3 l-4 -3z\" fill=\"%23B9A6F2\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>"}, {"id": "rose", "name": "빨간 장미", "cat": "꽃", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M0 8 V28\" stroke=\"%233E8E4E\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M0 20 q-14 -2 -16 -12 q12 0 16 10z\" fill=\"%235BBF6A\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-16 -4 Q-18 14 0 14 Q18 14 16 -4 Q10 0 6 -8 Q0 -2 -6 -8 Q-10 0 -16 -4Z\" fill=\"%23E5484D\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-10 -8 Q-8 -24 0 -22 Q8 -24 10 -8 Q4 -2 0 -10 Q-4 -2 -10 -8Z\" fill=\"%23FF6B6B\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-4 -12 q4 -6 8 0\" fill=\"none\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>"}, {"id": "star_candy", "name": "별사탕", "cat": "과자", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M0.0 -18.0 L5.3 -5.3 L19.0 -4.2 L8.6 4.8 L11.8 18.2 L0.0 11.0 L-11.8 18.2 L-8.6 4.8 L-19.0 -4.2 L-5.3 -5.3Z\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"7\" stroke-linejoin=\"round\"/><path d=\"M0.0 -18.0 L5.3 -5.3 L19.0 -4.2 L8.6 4.8 L11.8 18.2 L0.0 11.0 L-11.8 18.2 L-8.6 4.8 L-19.0 -4.2 L-5.3 -5.3Z\" fill=\"%23FFC93C\" stroke=\"%23FFC93C\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><circle cx=\"-5\" cy=\"-3\" r=\"3\" fill=\"%23FFFFFF\" opacity=\"0.8\"/></svg>"}, {"id": "cotton", "name": "구름 솜사탕", "cat": "과자", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M0 12 V28\" stroke=\"%23C98A4B\" stroke-width=\"3.5\"/><path d=\"M-20 10 q-6 -16 10 -16 q4 -14 18 -8 q14 -6 16 10 q10 2 6 14z\" fill=\"%23FFE3F1\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>"}, {"id": "lollipop", "name": "막대사탕", "cat": "과자", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M0 6 V28\" stroke=\"%23FFFFFF\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M0 6 V28\" stroke=\"%232A1E10\" stroke-width=\"7\" stroke-linecap=\"round\" opacity=\"0\"/><path d=\"M0 6 V28\" stroke=\"%232A1E10\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M0 6 V28\" stroke=\"%23FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"-8\" r=\"16\" fill=\"%23FF9EB8\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M0 -8 m-10 0 a10 10 0 0 1 10 -10 a6 6 0 0 1 6 6 a3 3 0 0 1 -3 3\" fill=\"none\" stroke=\"%23FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>"}, {"id": "jelly_bear", "name": "젤리 곰", "cat": "과자", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><circle cx=\"-10\" cy=\"-16\" r=\"6\" fill=\"%238EE08E\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"10\" cy=\"-16\" r=\"6\" fill=\"%238EE08E\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-14 -10 Q-18 24 0 24 Q18 24 14 -10 Q0 -22 -14 -10Z\" fill=\"%238EE08E\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-5\" cy=\"-6\" r=\"2.6\" fill=\"%232A1E10\"/><circle cx=\"5\" cy=\"-6\" r=\"2.6\" fill=\"%232A1E10\"/><path d=\"M-3 -1 q3 3 6 0\" fill=\"none\" stroke=\"%232A1E10\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"-8\" cy=\"6\" r=\"2.5\" fill=\"%23FFFFFF\" opacity=\"0.8\"/></svg>"}, {"id": "macaron", "name": "마카롱", "cat": "과자", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><ellipse cx=\"0\" cy=\"-8\" rx=\"20\" ry=\"10\" fill=\"%23FFB3CD\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"-18\" y=\"-4\" width=\"36\" height=\"7\" rx=\"3\" fill=\"%23FFF3F7\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"0\" cy=\"9\" rx=\"20\" ry=\"10\" fill=\"%23FFB3CD\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>"}, {"id": "cookie", "name": "별 쿠키", "cat": "과자", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M0.0 -20.0 L7.6 -8.5 L20.9 -4.8 L12.4 6.0 L12.9 19.8 L0.0 15.0 L-12.9 19.8 L-12.4 6.0 L-20.9 -4.8 L-7.6 -8.5Z\" fill=\"%23E8A15C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-6\" cy=\"-2\" r=\"2.2\" fill=\"%238B5E3C\"/><circle cx=\"5\" cy=\"4\" r=\"2.2\" fill=\"%238B5E3C\"/><circle cx=\"0\" cy=\"12\" r=\"2.2\" fill=\"%238B5E3C\"/><circle cx=\"6\" cy=\"-6\" r=\"2.2\" fill=\"%238B5E3C\"/></svg>"}, {"id": "choco", "name": "초콜릿", "cat": "과자", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><rect x=\"-18\" y=\"-14\" width=\"36\" height=\"28\" rx=\"4\" fill=\"%238B5E3C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-6 -14 V14 M6 -14 V14 M-18 0 H18\" stroke=\"%236B4423\" stroke-width=\"2.5\"/><circle cx=\"-12\" cy=\"-9\" r=\"2\" fill=\"%23FFFFFF\" opacity=\"0.8\"/></svg>"}, {"id": "donut", "name": "분홍 도넛", "cat": "과자", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><circle cx=\"0\" cy=\"0\" r=\"20\" fill=\"%23E8A15C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-17 -6 a18 18 0 0 1 34 0 q-4 6 -8 2 q-4 6 -9 1 q-5 6 -9 0 q-5 4 -8 -3z\" fill=\"%23FF9EB8\"/><circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"%23FFF3D6\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"-10\" y=\"-10\" width=\"5\" height=\"2\" rx=\"1\" fill=\"%237DD3FC\" transform=\"rotate%2820 -10 -10%29\"/><rect x=\"6\" y=\"-12\" width=\"5\" height=\"2\" rx=\"1\" fill=\"%23FFC93C\" transform=\"rotate%28-30 6 -12%29\"/><rect x=\"10\" y=\"-2\" width=\"5\" height=\"2\" rx=\"1\" fill=\"%238EE08E\" transform=\"rotate%2840 10 -2%29\"/></svg>"}, {"id": "moon", "name": "달 조각", "cat": "하늘", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M6 -22 a22 22 0 1 0 14 34 a18 18 0 1 1 -14 -34z\" fill=\"%23FFE08A\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-5\" cy=\"4\" r=\"2.6\" fill=\"%232A1E10\"/><circle cx=\"5\" cy=\"4\" r=\"2.6\" fill=\"%232A1E10\"/><path d=\"M-3 9 q3 3 6 0\" fill=\"none\" stroke=\"%232A1E10\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>"}, {"id": "star_dust", "name": "별가루", "cat": "하늘", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-6.0 -10.0 L-2.5 -0.9 L7.3 -0.3 L-0.3 5.9 L2.2 15.3 L-6.0 10.0 L-14.2 15.3 L-11.7 5.9 L-19.3 -0.3 L-9.5 -0.9Z\" fill=\"%23FFF3C4\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M12.0 -18.0 L14.1 -12.8 L19.6 -12.5 L15.3 -8.9 L16.7 -3.5 L12.0 -6.5 L7.3 -3.5 L8.7 -8.9 L4.4 -12.5 L9.9 -12.8Z\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M14.0 8.0 L15.5 12.0 L19.7 12.1 L16.4 14.8 L17.5 18.9 L14.0 16.5 L10.5 18.9 L11.6 14.8 L8.3 12.1 L12.5 12.0Z\" fill=\"%23FFF3C4\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>"}, {"id": "rainbow", "name": "무지개 조각", "cat": "하늘", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-22 10 A22 22 0 0 1 22 10\" fill=\"none\" stroke=\"%23FF8FA8\" stroke-width=\"6\"/><path d=\"M-16 10 A16 16 0 0 1 16 10\" fill=\"none\" stroke=\"%23FFC93C\" stroke-width=\"6\"/><path d=\"M-10 10 A10 10 0 0 1 10 10\" fill=\"none\" stroke=\"%237DD3FC\" stroke-width=\"6\"/><path d=\"M-25 10 A25 25 0 0 1 25 10 M-7 10 A7 7 0 0 1 7 10\" fill=\"none\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>"}, {"id": "sun_drop", "name": "햇살 방울", "cat": "하늘", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><circle cx=\"0\" cy=\"0\" r=\"13\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M17.0 0.0 L24.0 0.0\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M12.0 12.0 L17.0 17.0\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M0.0 17.0 L0.0 24.0\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M-12.0 12.0 L-17.0 17.0\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M-17.0 0.0 L-24.0 0.0\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M-12.0 -12.0 L-17.0 -17.0\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M-0.0 -17.0 L-0.0 -24.0\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M12.0 -12.0 L17.0 -17.0\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"-4\" cy=\"-4\" r=\"3\" fill=\"%23FFFFFF\" opacity=\"0.8\"/></svg>"}, {"id": "dew", "name": "아침 이슬", "cat": "하늘", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M0 -22 Q16 0 14 10 a14 14 0 0 1 -28 0 Q-16 0 0 -22Z\" fill=\"%239FDBFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-5\" cy=\"4\" r=\"3.5\" fill=\"%23FFFFFF\" opacity=\"0.8\"/></svg>"}, {"id": "snowflake", "name": "눈송이", "cat": "하늘", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M0 0 L20.0 0.0 M11.9 4.0 L12.0 0.0 L11.9 -4.0\" stroke=\"%237DD3FC\" stroke-width=\"4\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M0 0 L10.0 17.3 M2.5 12.3 L6.0 10.4 L9.4 8.3\" stroke=\"%237DD3FC\" stroke-width=\"4\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M0 0 L-10.0 17.3 M-9.4 8.3 L-6.0 10.4 L-2.5 12.3\" stroke=\"%237DD3FC\" stroke-width=\"4\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M0 0 L-20.0 0.0 M-11.9 -4.0 L-12.0 0.0 L-11.9 4.0\" stroke=\"%237DD3FC\" stroke-width=\"4\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M0 0 L-10.0 -17.3 M-2.5 -12.3 L-6.0 -10.4 L-9.4 -8.3\" stroke=\"%237DD3FC\" stroke-width=\"4\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M0 0 L10.0 -17.3 M9.4 -8.3 L6.0 -10.4 L2.5 -12.3\" stroke=\"%237DD3FC\" stroke-width=\"4\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"0\" cy=\"0\" r=\"4\" fill=\"%23FFFFFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>"}, {"id": "feather", "name": "무지개 깃털", "cat": "하늘", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-16 22 Q-14 -10 16 -22 Q12 8 -16 22Z\" fill=\"%23B9A6F2\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-16 22 Q0 0 12 -16\" stroke=\"%232A1E10\" stroke-width=\"2.2\" fill=\"none\"/><path d=\"M-6 6 l8 4 M0 -2 l9 2\" stroke=\"%23FFFFFF\" stroke-width=\"2\" opacity=\"0.8\"/></svg>"}, {"id": "acorn", "name": "황금 도토리", "cat": "숲", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-14 -2 h28 v8 a14 16 0 0 1 -28 0z\" fill=\"%23E8A15C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-17 -2 q17 -22 34 0z\" fill=\"%238B5E3C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M0 -14 v-7\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"-5\" cy=\"8\" r=\"3\" fill=\"%23FFFFFF\" opacity=\"0.8\"/></svg>"}, {"id": "pinecone", "name": "솔방울", "cat": "숲", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><ellipse cx=\"0\" cy=\"2\" rx=\"15\" ry=\"21\" fill=\"%23A86B3C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-6 -12 q6 6 12 0\" fill=\"none\" stroke=\"%232A1E10\" stroke-width=\"2\"/><path d=\"M-11 -3 q6 6 12 0\" fill=\"none\" stroke=\"%232A1E10\" stroke-width=\"2\"/><path d=\"M-1 -3 q6 6 12 0\" fill=\"none\" stroke=\"%232A1E10\" stroke-width=\"2\"/><path d=\"M-6 6 q6 6 12 0\" fill=\"none\" stroke=\"%232A1E10\" stroke-width=\"2\"/><path d=\"M-11 14 q6 6 12 0\" fill=\"none\" stroke=\"%232A1E10\" stroke-width=\"2\"/><path d=\"M-1 14 q6 6 12 0\" fill=\"none\" stroke=\"%232A1E10\" stroke-width=\"2\"/></svg>"}, {"id": "maple", "name": "단풍잎", "cat": "숲", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M0 8 L2 26\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M0.0 -24.0 L6.5 -10.9 L20.9 -8.8 L10.5 1.4 L12.9 15.8 L0.0 9.0 L-12.9 15.8 L-10.5 1.4 L-20.9 -8.8 L-6.5 -10.9Z\" fill=\"%23FF8A3D\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>"}, {"id": "ginkgo", "name": "은행잎", "cat": "숲", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M0 26 V8\" stroke=\"%232A1E10\" stroke-width=\"3\"/><path d=\"M0 10 L-20 -12 Q0 -24 20 -12Z\" fill=\"%23FFD34D\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M0 10 L-6 -16 M0 10 L6 -16\" stroke=\"%232A1E10\" stroke-width=\"1.5\" opacity=\"0.5\"/></svg>"}, {"id": "mint", "name": "민트 잎", "cat": "숲", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-18 18 Q-20 -18 18 -20 Q20 16 -18 18Z\" fill=\"%235BBF6A\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-18 18 L12 -14\" stroke=\"%232A1E10\" stroke-width=\"2\" opacity=\"0.5\"/></svg>"}, {"id": "honey", "name": "꿀단지", "cat": "숲", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-15 -14 h30 v4 q6 4 6 12 v18 q0 6 -6 6 h-30 q-6 0 -6 -6 v-18 q0 -8 6 -12z\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"-16\" y=\"-22\" width=\"32\" height=\"9\" rx=\"3\" fill=\"%23C98A4B\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"-11\" y=\"0\" width=\"22\" height=\"12\" rx=\"3\" fill=\"%23FFF3C4\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-10 -12 q4 8 2 14\" stroke=\"%23E8A15C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/></svg>"}, {"id": "snail_shell", "name": "달팽이 껍데기", "cat": "숲", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><circle cx=\"0\" cy=\"0\" r=\"18\" fill=\"%23FFB46B\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M0 0 m-12 0 a12 12 0 1 1 12 12 a8 8 0 1 1 -8 -8 a4 4 0 1 1 4 4\" fill=\"none\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>"}, {"id": "ruby", "name": "루비", "cat": "보석", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-18 -8 L-10 -18 H10 L18 -8 L0 20Z\" fill=\"%23E5484D\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-18 -8 H18 M-10 -18 L-4 -8 L0 20 L4 -8 L10 -18\" fill=\"none\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-8\" cy=\"-11\" r=\"2.5\" fill=\"%23FFFFFF\" opacity=\"0.8\"/></svg>"}, {"id": "sapphire", "name": "사파이어", "cat": "보석", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-18 -8 L-10 -18 H10 L18 -8 L0 20Z\" fill=\"%235B7FE6\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-18 -8 H18 M-10 -18 L-4 -8 L0 20 L4 -8 L10 -18\" fill=\"none\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-8\" cy=\"-11\" r=\"2.5\" fill=\"%23FFFFFF\" opacity=\"0.8\"/></svg>"}, {"id": "emerald", "name": "에메랄드", "cat": "보석", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M0 -20 L17 -6 L11 16 H-11 L-17 -6Z\" fill=\"%233FBF7F\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M0 -20 V16 M-17 -6 L17 -6\" stroke=\"%23FFFFFF\" stroke-width=\"2\" opacity=\"0.6\"/><circle cx=\"-6\" cy=\"-9\" r=\"2.5\" fill=\"%23FFFFFF\" opacity=\"0.8\"/></svg>"}, {"id": "pearl", "name": "진주", "cat": "보석", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-20 10 Q-22 -18 0 -20 Q22 -18 20 10 Q0 18 -20 10Z\" fill=\"%23FFD3E2\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"2\" r=\"9\" fill=\"%23FFFFFF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-3\" cy=\"-1\" r=\"2.5\" fill=\"%23FFFFFF\" opacity=\"0.8\"/></svg>"}, {"id": "moon_milk", "name": "달빛 우유", "cat": "음료", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-12 -18 h24 v6 q6 6 6 14 v20 q0 4 -4 4 h-28 q-4 0 -4 -4 v-20 q0 -8 6 -14z\" fill=\"%23DDE9FF\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-14 4 h28\" stroke=\"%23A8C4FF\" stroke-width=\"5\"/><path d=\"M4 -4 a6 6 0 1 1 -2 10 a5 5 0 1 0 2 -10z\" fill=\"%23FFC93C\" stroke=\"%232A1E10\" stroke-width=\"1.5\"/></svg>"}, {"id": "fairy_water", "name": "요정 물방울", "cat": "음료", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-6 -22 h12 v12 q14 6 14 20 a20 18 0 0 1 -40 0 q0 -14 14 -20z\" fill=\"%238EE6C8\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"-8\" y=\"-28\" width=\"16\" height=\"8\" rx=\"2\" fill=\"%23C98A4B\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-9\" cy=\"6\" r=\"3\" fill=\"%23FFFFFF\" opacity=\"0.8\"/></svg>"}, {"id": "pink_potion", "name": "분홍 물약", "cat": "음료", "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-32 -32 64 64\"><path d=\"M-6 -22 h12 v12 q14 6 14 20 a20 18 0 0 1 -40 0 q0 -14 14 -20z\" fill=\"%23FF9EB8\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"-8\" y=\"-28\" width=\"16\" height=\"8\" rx=\"2\" fill=\"%23C98A4B\" stroke=\"%232A1E10\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"-9\" cy=\"6\" r=\"3\" fill=\"%23FFFFFF\" opacity=\"0.8\"/></svg>"}];
+const ING_BY = {}; ING.forEach((g) => { ING_BY[g.id] = g; });
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -301,7 +306,7 @@ class Component extends DCLogic {
       fire: { w: 160, h: 72, sx: 125, sy: -35 }
     };
     this.animals = ['owl', 'squirrel', 'rabbit', 'hedgehog', 'frog', 'raccoon'];
-    this.animalSay = { owl: '부엉부엉!', squirrel: '도토리 찾아?', rabbit: '깡총!', hedgehog: '쉿, 나 숨었어', frog: '개굴개굴!', raccoon: '안녕?' };
+    this.animalSay = { bug: '안녕~', owl: '부엉부엉!', squirrel: '도토리 찾아?', rabbit: '깡총!', hedgehog: '쉿, 나 숨었어', frog: '개굴개굴!', raccoon: '안녕?' };
     this.lx = 640; this.ly = 470;
     this.timers = [];
     this.stars = Array.from({ length: 28 }, (_, i) => ({ x: Math.round((i * 197) % 1260 + 10), y: Math.round(90 + ((i * 89) % 240)), s: 2 + (i % 3), d: (1.6 + (i % 5) * 0.5).toFixed(1), delay: ((i * 0.37) % 3).toFixed(2) }));
@@ -338,26 +343,42 @@ class Component extends DCLogic {
     return null;
   }
   fresh() {
-    this.real = this.today('forest');
-    const n = this.real ? Math.max(1, Math.min(3, this.real.tickets)) : Math.max(1, Math.min(3, Number(this.props.tickets) || 3));
+    this.real = this.today('soup');
+    const test = !!this.opts().test || !!(this.real && this.real.test);
+    const tickets = this.real ? Math.max(1, Math.min(3, this.real.tickets || 1)) : Math.max(1, Math.min(3, Number(this.props.tickets) || 3));
+    const searches = this.real ? Math.max(tickets * 2, this.real.stamps || tickets * 3) : 6;
+    let mode = 'night'; try { mode = localStorage.getItem('forestMode') || 'night'; } catch (e) {}
+    this.mode = mode;
+    /* 이번 판에 숨은 재료: 50가지 중 12가지 */
+    this.pool = ING.map((g) => g.id).sort(() => Math.random() - 0.5).slice(0, 12);
+    const round = this.newRound();
+    this.later(() => this.meteorLater(), 0);
+    return { ...round, opening: {}, meteor: false, meteorX: 0, darkOp: mode === 'day' ? 0 : 0.93, thief: null, stage: 'play', test, tickets, searches, used: 0, inv: {}, pops: [], hint: null, glints: [], barBump: 0, prizes: [],
+      prompt: mode === 'day' ? '돋보기로 숲을 살펴봐!' : '손전등으로 숲을 비춰 봐!' };
+  }
+  /* 재료 무더기 5~8곳, 애벌레 1~2곳, 동물 친구 힌트 */
+  newRound() {
     this.layout();
-    const picked = this.spots;
-    const ids = picked.map((o) => o.id);
-    /* 보물 상자 5~8개, 그중 티켓 수만큼만 선물이 들어 있음 */
-    const chests = 5 + Math.floor(Math.random() * 4);
-    const content = {}, gift = {};
+    const ids = this.spots.map((o) => o.id);
+    const piles = 5 + Math.floor(Math.random() * 4), bugs = 1 + Math.floor(Math.random() * 2);
+    const content = {}, items = {};
     ids.forEach((id, i) => {
-      if (i < chests) { content[id] = 'chest'; if (i < n) gift[id] = true; }
-      else if (i < chests + 4) content[id] = this.animals[(i - chests) % this.animals.length];
+      if (i < piles) {
+        content[id] = 'chest';
+        const r = Math.random(), n = r < 0.62 ? 1 : (r < 0.9 ? 2 : 3);
+        items[id] = Array.from({ length: n }, () => this.pool[Math.floor(Math.random() * this.pool.length)]);
+      } else if (i < piles + bugs) content[id] = 'bug';
+      else if (i < piles + bugs + 4) content[id] = this.animals[(i - piles - bugs) % this.animals.length];
       else content[id] = 'none';
     });
     this.dwell = {};
     this.thiefArmed = Math.random() < 0.5;
     this.thiefUsed = false;
-    this.later(() => this.meteorLater(), 0);
-    return { opening: {}, meteor: false, meteorX: 0, darkOp: 0.93, thief: null, stage: 'play', tickets: n, chests, left: chests, gift, content, revealed: {}, collected: {}, flying: {}, prizes: [], hint: null, glints: [], barBump: 0, result: null, resultBonus: false, prompt: '손가락으로 숲을 비춰 봐!' };
+    return { content, items, revealed: {}, collected: {}, chests: piles, left: piles };
   }
-
+  invTotal(inv) { return Object.values(inv || this.state.inv).reduce((a, b) => a + b, 0); }
+  searchesLeft() { return this.state.test ? 99 : this.state.searches - this.state.used; }
+  book() { try { const b = JSON.parse(localStorage.getItem('soupBook') || 'null'); if (b && b.ings) return b; } catch (e) {} return { ings: [], recipes: [] }; }
   /* 판마다 캠핑장 배치를 새로 만듦 */
   layout() {
     const rnd = (a, b) => a + Math.random() * (b - a);
@@ -402,7 +423,7 @@ class Component extends DCLogic {
   meteorLater() {
     const id = (this.round = (this.round || 0) + 1);
     const go = (ms) => this.later(() => {
-      if (this.round !== id || this.state.stage !== 'play') return;
+      if (this.round !== id || this.state.stage !== 'play' || this.mode === 'day') return;
       this.setState({ meteor: true, meteorX: Math.round(100 + Math.random() * 600), darkOp: 0.55 });
       [1568, 1319, 1047].forEach((f, i) => this.tone(f, i * 0.07, 0.25, 'sine', 0.05));
       this.later(() => this.setState({ darkOp: 0.93 }), 700);
@@ -433,6 +454,7 @@ class Component extends DCLogic {
   moveLight(x, y) {
     this.lx = Math.max(0, Math.min(1280, x)); this.ly = Math.max(90, Math.min(800, y));
     if (this.lightEl) { this.lightEl.setAttribute('cx', this.lx); this.lightEl.setAttribute('cy', this.ly); }
+    if (this.lensEl) this.lensEl.setAttribute('transform', 'translate(' + this.lx + ' ' + this.ly + ')');
   }
 
   loop() {
@@ -468,24 +490,30 @@ class Component extends DCLogic {
     const revealed = { ...s.revealed, [sp.id]: true };
     this.glintKey = '';
     if (kind === 'chest') {
-      this.setState({ revealed, glints: [], hint: null, prompt: '보물 상자다! 눌러서 가져가자!' });
+      this.setState({ revealed, glints: [], hint: null, prompt: '재료를 찾았다! 눌러서 바구니에 담자!' });
       [523, 659, 784, 1047].forEach((f, i) => this.tone(f, i * 0.09, 0.18, 'triangle', 0.12));
       this.buzz([40, 30, 60]);
       return;
     }
     if (kind === 'none') {
-      this.setState({ revealed, glints: [], prompt: '여기는 아무것도 없네. 다른 곳도 비춰 봐!' });
+      this.setState({ revealed, glints: [], prompt: '여기는 아무것도 없네. 다른 곳도 살펴봐!' });
       this.tone(330, 0, 0.12, 'sine', 0.06);
       return;
     }
-    /* 동물 친구: 아직 못 찾은 보물 쪽을 알려 줌 */
+    if (kind === 'bug') {
+      this.setState({ revealed, glints: [], hint: { x: Math.max(20, Math.min(1000, sp.x - 20)), y: Math.max(96, sp.y - 40), deg: -90, op: 0, text: '안녕~ 나는 애벌레야! 꽝!', id: sp.id }, prompt: '애벌레 친구였네! 다른 곳도 살펴봐!' });
+      [392, 330].forEach((f, i) => this.tone(f, i * 0.14, 0.15, 'sine', 0.08));
+      this.later(() => { if (this.state.hint && this.state.hint.id === sp.id) this.setState({ hint: null }); }, 2600);
+      return;
+    }
+    /* 동물 친구: 아직 못 찾은 재료 쪽을 알려 줌 */
     const target = this.spots.filter((o) => s.content[o.id] === 'chest' && !revealed[o.id])
       .sort((a, b) => Math.hypot(a.cx - sp.cx, a.cy - sp.cy) - Math.hypot(b.cx - sp.cx, b.cy - sp.cy))[0];
     let hint = null;
     if (target) {
       const deg = Math.round(Math.atan2(target.cy - sp.cy, target.cx - sp.cx) * 57.3);
       const hx = Math.max(20, Math.min(1000, sp.x - 40)), hy = Math.max(96, sp.y - 70);
-      hint = { x: hx, y: hy, deg, text: this.animalSay[kind] + ' 보물은 저쪽!', id: sp.id };
+      hint = { x: hx, y: hy, deg, text: this.animalSay[kind] + ' 재료는 저쪽!', id: sp.id };
     }
     this.setState({ revealed, glints: [], hint, prompt: '동물 친구가 길을 알려 줬어!' });
     const sounds = { owl: [[392, 0], [330, 0.28]], squirrel: [[1200, 0], [1400, 0.08], [1200, 0.16]], rabbit: [[700, 0], [900, 0.1]], hedgehog: [[500, 0], [480, 0.12]], frog: [[180, 0], [160, 0.18]], raccoon: [[600, 0], [750, 0.12]] };
@@ -500,13 +528,12 @@ class Component extends DCLogic {
     if (!far.length) return;
     const to = far[Math.floor(Math.random() * far.length)];
     const content = { ...s.content, [to.id]: 'chest', [sp.id]: s.content[to.id] };
-    const gift = { ...s.gift };
-    if (gift[sp.id]) { delete gift[sp.id]; gift[to.id] = true; }
+    const items = { ...s.items }; items[to.id] = items[sp.id]; delete items[sp.id];
     this.dwell[sp.id] = 0;
     const deg = Math.round(Math.atan2(to.cy - sp.cy, to.cx - sp.cx) * 57.3);
     this.glintKey = '';
-    this.setState({ content, gift, glints: [], thief: { x: sp.x, y: sp.y + 20, rx: Math.round(Math.cos(deg / 57.3) * 260), ry: Math.round(Math.sin(deg / 57.3) * 120) },
-      hint: { x: Math.max(20, Math.min(900, sp.x - 40)), y: Math.max(96, sp.y - 60), deg, text: '앗! 다람쥐가 상자를 들고 도망갔다!', id: 'thief' }, prompt: '다람쥐가 간 쪽을 비춰 봐!' });
+    this.setState({ content, items, glints: [], thief: { x: sp.x, y: sp.y + 20, rx: Math.round(Math.cos(deg / 57.3) * 260), ry: Math.round(Math.sin(deg / 57.3) * 120) },
+      hint: { x: Math.max(20, Math.min(900, sp.x - 40)), y: Math.max(96, sp.y - 60), deg, text: '앗! 다람쥐가 재료를 들고 도망갔다!', id: 'thief' }, prompt: '다람쥐가 간 쪽을 비춰 봐!' });
     [1400, 1200, 1500, 1100].forEach((f, i) => this.tone(f, i * 0.07, 0.08, 'square', 0.05));
     this.later(() => this.setState({ thief: null }), 2600);
     this.later(() => { if (this.state.hint && this.state.hint.id === 'thief') this.setState({ hint: null }); }, 3600);
@@ -514,27 +541,28 @@ class Component extends DCLogic {
   /* 상자를 누르면 그 자리에서 바로 열림 */
   collect(sp) {
     const s = this.state;
-    if (s.stage !== 'play' || s.collected[sp.id] || s.opening[sp.id]) return;
-    const { pools, bonusPool } = this.data();
-    let reward = null, bonus = false;
-    if (s.gift[sp.id]) {
-      bonus = Math.random() < 0.25;
-      reward = bonus ? bonusPool[Math.floor(Math.random() * bonusPool.length)] : this.draw(pools.mix);
+    if (s.stage !== 'play' || s.collected[sp.id] || this.searchesLeft() <= 0) return;
+    let got = (s.items[sp.id] || []).slice();
+    /* 남은 찾기로 티켓 수만큼 수프(재료 3개씩)를 못 만들게 되면 더 많이 나옴 */
+    const need = s.tickets * 3 - this.invTotal(), leftAfter = this.searchesLeft() - 1;
+    if (!s.test && need > 0) {
+      const needNow = need - leftAfter * 2;
+      while (got.length < Math.min(3, needNow)) got.push(this.pool[Math.floor(Math.random() * this.pool.length)]);
     }
-    const used = { ...s.used };
-    if (reward && !bonus && reward.id) used[reward.id] = (used[reward.id] || 0) + 1;
-    const prizes = reward ? s.prizes.concat([{ reward, bonus, opened: true }]) : s.prizes;
-    const giftsLeft = s.tickets - prizes.length;
-    const left = s.left - 1;
-    this.setState({ used, opening: { ...s.opening, [sp.id]: { reward, bonus } }, prizes, left,
-      prompt: reward ? (giftsLeft > 0 ? '선물이다! 선물이 ' + giftsLeft + '개 더 숨어 있어!' : '선물을 다 찾았어!') : (giftsLeft > 0 ? '텅 비었네! 다른 상자를 찾아 봐!' : '선물을 다 찾았어!') });
-    if (reward) { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, i * 0.1, i === 3 ? 0.45 : 0.15, 'triangle', 0.13)); this.buzz([50, 30, 90]); }
-    else [440, 392].forEach((f, i) => this.tone(f, i * 0.15, 0.18, 'sine', 0.1));
+    const inv = { ...s.inv }; got.forEach((id) => { inv[id] = (inv[id] || 0) + 1; });
+    const b = this.book(); got.forEach((id) => { if (b.ings.indexOf(id) < 0) b.ings.push(id); }); try { localStorage.setItem('soupBook', JSON.stringify(b)); } catch (e) {}
+    const pops = got.map((id, i) => ({ id: 'p' + Date.now() + i, src: ING_BY[id].src, x: sp.x + 55 + (i - (got.length - 1) / 2) * 50, y: sp.y + 40, dx: Math.round(560 - (sp.x + 55 + (i - (got.length - 1) / 2) * 50)), dy: Math.round(42 - (sp.y + 40)), delay: (i * 0.12).toFixed(2) }));
+    const used = s.test ? 0 : s.used + 1;
+    const names = got.map((id) => ING_BY[id].name);
+    this.setState({ inv, used, pops: s.pops.concat(pops), collected: { ...s.collected, [sp.id]: true }, left: s.left - 1, barBump: s.barBump + 1,
+      prompt: (got.length > 1 ? '와! ' + got.length + '개나! ' : '') + names.join(', ') + ' 담았다!' });
+    (got.length > 1 ? [523, 659, 784, 1047] : [659, 880]).forEach((f, i) => this.tone(f, i * 0.09, 0.14, 'triangle', 0.11));
+    this.buzz(got.length > 1 ? [40, 30, 80] : 40);
+    this.later(() => this.setState({ pops: this.state.pops.filter((p) => pops.indexOf(p) < 0) }), 1400);
     this.later(() => {
-      const opening = { ...this.state.opening }; delete opening[sp.id];
-      this.setState({ opening, collected: { ...this.state.collected, [sp.id]: true }, barBump: this.state.barBump + 1 });
-      if (this.state.prizes.length >= this.state.tickets || this.state.left <= 0) this.later(() => this.setState({ stage: 'done', hint: null, glints: [] }), 300);
-    }, reward ? 2400 : 1400);
+      if (this.searchesLeft() <= 0) { this.setState({ stage: 'done', hint: null, glints: [] }); return; }
+      if (this.state.left <= 0) { this.setState({ ...this.newRound(), hint: null, glints: [], prompt: '숲에 새 재료가 숨었어! 또 찾아 봐!' }); }
+    }, 1200);
   }
   data() {
     const I = {
@@ -588,10 +616,11 @@ class Component extends DCLogic {
       const op = s.opening[sp.id];
       const flying = false;
       return {
-        isOpen: !!op, isClosedChest: chest && !op, openGift: !!(op && op.reward), openEmpty: !!(op && !op.reward),
+        isOpen: false, isClosedChest: chest, openGift: false, openEmpty: false, isBug: kind === 'bug',
+        ings: chest ? (s.items[sp.id] || []).map((id, k, arr) => ({ id: sp.id + k, src: ING_BY[id].src, x: 24 + (k - (arr.length - 1) / 2) * 34, y: 14 - (k % 2) * 10 })) : [],
         openName: op && op.reward ? op.reward.name : '', openIcon: op && op.reward ? op.reward.icon : '', openTag: op && op.bonus ? '보너스' : '선물', openTagBg: op && op.bonus ? '#7B5CE0' : '#E5484D',
         x: sp.x, y: sp.y, isChest: chest, isOwl: kind === 'owl', isSquirrel: kind === 'squirrel', isRabbit: kind === 'rabbit', isHedgehog: kind === 'hedgehog', isFrog: kind === 'frog', isRaccoon: kind === 'raccoon',
-        anim: op ? 'none' : (chest ? 'glowPulse 1.2s ease-in-out infinite, bob 1.4s ease-in-out infinite' : 'bob 2s ease-in-out infinite'),
+        anim: chest ? 'bob 1.4s ease-in-out infinite' : 'bob 2s ease-in-out infinite',
         tx: Math.round(640 - sp.x - 55), ty: Math.round(40 - sp.y - 50),
         cursor: chest && !op ? 'pointer' : 'default',
         tap: chest ? (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.collect(sp); } : () => {}
@@ -627,7 +656,22 @@ class Component extends DCLogic {
       printLabels: () => this.printLabels(labelIds),
 
       demo: !this.real,
-      navFree: test || !(s.chests - s.left > 0 || Object.keys(s.opening || {}).length > 0) || s.stage === 'collection',
+      navFree: test || s.used === 0,
+      canMode: s.used === 0 && s.stage === 'play',
+      isNight: this.mode !== 'day', isDay: this.mode === 'day',
+      modeLabel: this.mode === 'day' ? '낮 숲 (밤으로 바꾸기)' : '밤 숲 (낮으로 바꾸기)', modeBg: this.mode === 'day' ? '#1F3460' : '#FFD86B', modeFg: this.mode === 'day' ? '#FFFFFF' : '#2A1E10',
+      toggleMode: () => { this.mode = this.mode === 'day' ? 'night' : 'day'; try { localStorage.setItem('forestMode', this.mode); } catch (e) {} this.setState({ darkOp: this.mode === 'day' ? 0 : 0.93, meteor: false, prompt: this.mode === 'day' ? '돋보기로 숲을 살펴봐!' : '손전등으로 숲을 비춰 봐!' }); if (this.mode === 'night') this.meteorLater(); },
+      sky1: this.mode === 'day' ? '#9FDBFF' : '#0B1532', sky2: this.mode === 'day' ? '#E3F4FF' : '#2A3F73',
+      ground1: this.mode === 'day' ? '#8FD18A' : '#3E6B3A', ground2: this.mode === 'day' ? '#6FBF6A' : '#2B4B28',
+      hill: this.mode === 'day' ? '#A6DE8C' : '#1F3460', pine: this.mode === 'day' ? '#4FA65A' : '#24503A',
+      rootBg: this.mode === 'day' ? '#9FDBFF' : '#0E1A3A', nightOp: this.mode === 'day' ? 0 : 1,
+      title: '마법 숲 재료 찾기', titleColor: this.mode === 'day' ? '#2A1E10' : '#FFFFFF',
+      lensRef: (el) => { if (el) this.lensEl = el; },
+      searchLabel: test ? '무제한' : String(this.searchesLeft()),
+      invCount: this.invTotal(), soupCount: Math.floor(this.invTotal() / 3),
+      invList: Object.keys(s.inv).map((id) => ({ id, src: ING_BY[id].src, name: ING_BY[id].name, n: s.inv[id] })),
+      pops: s.pops || [],
+      saveInv: () => { try { localStorage.setItem('soupInv', JSON.stringify({ inv: this.state.inv, t: Date.now() })); } catch (e) {} },
       lightRef: (el) => { if (el) this.lightEl = el; },
       lx: Math.round(this.lx), ly: Math.round(this.ly),
       pMove: (e) => { if (this.state.stage !== 'play') return; const p = this.local(e); this.moveLight(p.x, p.y); },
