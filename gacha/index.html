@@ -502,6 +502,22 @@ button,a,[tabindex]{outline:none}
 </div>
 </sc-if>
 
+<sc-if value="{{gateOpen}}" hint-placeholder-val="{{false}}">
+<div onClick="{{gateClose}}" style="position: absolute; inset: 0; z-index: 60; background: rgba(42,30,16,0.55); display: flex; align-items: center; justify-content: center">
+<div onClick="{{gateStop}}" style="width: 440px; background: #FFFFFF; border: 5px solid #2A1E10; border-radius: 30px; padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 14px; box-shadow: 0 8px 0 #2A1E10">
+<span style="font-family: 'Jua', sans-serif; font-size: 28px">어른 확인</span>
+<span style="font-size: 16px; color: #6B5A40; text-align: center">테스트 모드를 켜려면 문제를 풀어 주세요.<br>켜면 도장, 티켓 입력과 문제 풀기를 건너뛰어요.</span>
+<div style="display: flex; align-items: center; gap: 14px"><span style="font-family: 'Jua', sans-serif; font-size: 40px">{{gateQ}} =</span>
+<div style="width: 130px; height: 62px; box-sizing: border-box; border-radius: 16px; border: 3px solid {{gateBorder}}; background: #FFF3D6; display: flex; align-items: center; justify-content: center; font-family: 'Jua', sans-serif; font-size: 36px; animation: {{gateAnim}}">{{gateText}}</div></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%">
+<sc-for list="{{gateKeys}}" as="gk" hint-placeholder-count="12">
+<button onClick="{{gk.press}}" aria-label="{{gk.label}}" style="height: 56px; border-radius: 18px; border: 3px solid #2A1E10; background: {{gk.bg}}; font-family: 'Jua', sans-serif; font-size: 24px; color: {{gk.fg}}">{{gk.label}}</button>
+</sc-for>
+</div>
+<button onClick="{{gateClose}}" style="height: 48px; padding: 0 26px; border-radius: 24px; border: 3px solid #2A1E10; background: #FFFFFF; font-size: 17px; font-weight: 700; color: #2A1E10">그만두기</button>
+</div>
+</div>
+</sc-if>
 </div>
 </template>
 <script>
@@ -1294,7 +1310,9 @@ class Component extends DCLogic {
       dollAnim: ph === 'split' ? 'jumpAway 0.7s ease-in forwards' : 'none',
       toggleSound: () => this.setState({ sound: !this.state.sound }),
       soundLabel: s.sound ? '소리 켜짐' : '소리 꺼짐',
-      kids: kids.map((k, i) => ({ ...k, pick: go({ screen: 'pin', kid: i, tier: 0, pin: '', wrong: false, quiz: this.genQuiz(), stamps: 0, tickets: 0, noTicket: false, played: false, prizes: [] }) })),
+      kids: kids.map((k, i) => ({ ...k, pick: test
+        ? go({ screen: 'choose', kid: i, tier: 0, pin: '', wrong: false, quiz: this.genQuiz(), stamps: 8, tickets: 3, noTicket: false, played: false, prizes: [] })
+        : go({ screen: 'pin', kid: i, tier: 0, pin: '', wrong: false, quiz: this.genQuiz(), stamps: 0, tickets: 0, noTicket: false, played: false, prizes: [] }) })),
       kid,
       tiers: kid.tiers.map((t, i) => ({ label: t.label, pick: go({ tier: i }), bg: i === s.tier ? '#2A1E10' : '#FFFFFF', fg: i === s.tier ? '#FFFFFF' : '#2A1E10' })),
       tierLabel: tier.label,
@@ -1357,7 +1375,34 @@ class Component extends DCLogic {
       labelText: this.opts().label ? '켜짐' : '꺼짐', labelBg: this.opts().label ? '#FFC93C' : '#FFFFFF',
       testText: test ? '켜짐' : '꺼짐', testBg: test ? '#FFB4A8' : '#FFFFFF',
       toggleLabel: () => this.setOpt('label', !this.opts().label),
-      toggleTest: () => this.setOpt('test', !this.opts().test),
+      /* 테스트 모드: 켤 때만 어른용 문제 (두 자리 × 한 자리) */
+      toggleTest: () => {
+        if (this.opts().test) { this.setOpt('test', false); return; }
+        const a = 12 + Math.floor(Math.random() * 78), b = 3 + Math.floor(Math.random() * 7);
+        this.setState({ gate: { q: a + ' × ' + b, ans: a * b, input: '', wrong: false } });
+      },
+      gateOpen: !!s.gate,
+      gateQ: s.gate ? s.gate.q : '', gateText: s.gate ? (s.gate.input || '?') : '',
+      gateBorder: s.gate && s.gate.wrong ? '#E5484D' : '#2A1E10', gateAnim: s.gate && s.gate.wrong ? 'shake 0.4s' : 'none',
+      gateClose: () => this.setState({ gate: null }),
+      gateStop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
+      gateKeys: ['1','2','3','4','5','6','7','8','9','del','0','ok'].map((k) => ({
+        id: 'g' + k, label: k === 'del' ? '지우기' : (k === 'ok' ? '확인' : k),
+        bg: k === 'ok' ? '#2F6FDE' : '#FFF3D6', fg: k === 'ok' ? '#FFFFFF' : '#2A1E10',
+        press: (e) => {
+          if (e && e.stopPropagation) e.stopPropagation();
+          const g = this.state.gate; if (!g) return;
+          this.tone(880, 0, 0.05, 'sine', 0.05);
+          if (k === 'del') return this.setState({ gate: { ...g, input: g.input.slice(0, -1), wrong: false } });
+          if (k === 'ok') {
+            if (!g.input) return;
+            if (Number(g.input) === g.ans) { this.setOpt('test', true); this.setState({ gate: null }); [660, 880].forEach((f, i) => this.tone(f, i * 0.1, 0.12, 'sine', 0.1)); }
+            else { this.setState({ gate: { ...g, input: '', wrong: true } }); this.tone(180, 0, 0.3, 'square', 0.08); }
+            return;
+          }
+          if (g.input.length < 4) this.setState({ gate: { ...g, input: g.input + k, wrong: false } });
+        }
+      })),
       isCollection: s.screen === 'collection',
       prizes: (s.prizes || []).map((p, i) => ({ doll: p.doll || { c: '#FFFFFF', strap: false, isBear: true, isBunny: false, isCat: false, isChick: false, notChick: true }, isDoll: p.kind !== 'note', isNote: p.kind === 'note', closedText: p.kind === 'note' ? '보너스 쪽지 열기' : '눌러서 열어 봐!', opened: p.opened, closed: !p.opened, name: p.reward.name, tag: p.kkwang ? '보너스' : (p.bonus ? '보너스' : '선물'), tagBg: p.bonus ? '#7B5CE0' : '#E5484D', anim: p.opened ? 'none' : 'pulse 1.2s ease-in-out infinite', open: openPrize(i) })),
       collectTitle: kid.name + '이가 오늘 뽑은 선물',
