@@ -396,15 +396,17 @@ class Component extends DCLogic {
     /* 그림자: 다가오기, 맴돌기, 톡 건드리기, 와락 물기, 도망 */
     if (this.sh && this.sh.length) {
       const m = this.shMode, t = now / 1000;
-      const R = { approach: 62, idle: 62, nibble: 16, bite: 10, reel: 8, flee: 420 }[m] || 62;
-      const K = { approach: 1.5, idle: 2.2, nibble: 9, bite: 7, reel: 14, flee: 2.2 }[m] || 2;
+      this.sh = this.sh.filter((h) => !h.gone || now - h.goneT < 1600);
       this.sh.forEach((h) => {
-        const ang = m === 'flee' ? h.i * 2 + 0.6 : h.i * 2.6 + t * (m === 'idle' || m === 'approach' ? 0.9 : 0.2);
+        const hm = h.gone ? 'flee' : m;
+        const R = { approach: 62, idle: 62, nibble: 16, bite: 10, reel: 8, flee: 420 }[hm] || 62;
+        const K = { approach: 1.5, idle: 2.2, nibble: 9, bite: 7, reel: 14, flee: 2.2 }[hm] || 2;
+        const ang = hm === 'flee' ? h.i * 2 + 0.6 : h.i * 2.6 + t * (hm === 'idle' || hm === 'approach' ? 0.9 : 0.2);
         const tx = this.bob.x + Math.cos(ang) * R + (h.i ? 18 : 0), ty = this.bob.y + 14 + Math.sin(ang) * R * 0.38;
         const nx = h.x + (tx - h.x) * Math.min(1, dt * K), ny = h.y + (ty - h.y) * Math.min(1, dt * K);
         if (Math.abs(nx - h.x) > 0.15) h.f = nx < h.x ? 1 : -1;
         h.x = nx; h.y = ny;
-        h.op = m === 'flee' ? Math.max(0, h.op - dt * 1.2) : Math.min(1, h.op + dt * 1.5);
+        h.op = hm === 'flee' ? Math.max(0, h.op - dt * 1.2) : Math.min(1, h.op + dt * 1.5);
       });
       if (m === 'flee' && now - (this.fleeT || now) > 1500) this.sh = [];
       if (s.stage !== 'cast') this.setState({ tick: now });
@@ -447,28 +449,39 @@ class Component extends DCLogic {
     this.tone(330, 0, 0.12, 'sine', 0.12); this.tone(220, 0.06, 0.2, 'sine', 0.08);
     this.ripple(this.bob.x, this.bob.y, 2); this.splash(this.bob.x, this.bob.y, 4);
     this.plungeT0 = performance.now();
-    const crits = this.plan ? this.plan.crits : [];
-    this.sh = crits.map((c, i) => {
-      const a = Math.random() * Math.PI * 2;
-      return { k: c.k, x: this.bob.x + Math.cos(a) * 190, y: this.bob.y + Math.sin(a) * 70, f: 1, op: 0, i };
-    });
-    this.shMode = 'approach';
-    this.later(() => { if (this.shMode === 'approach') this.shMode = 'idle'; }, 1600);
     this.setState({ stage: 'wait', nibble: 0, prompt: '찌를 잘 봐!\n다 잠기면 눌러!' });
-    /* 가짜 입질 0~3번 뒤에 진짜 퐁 */
-    const fakes = this.must() ? Math.floor(Math.random() * 2) : Math.floor(Math.random() * 4);
-    let t = 900 + Math.random() * 900;
-    for (let i = 0; i < fakes; i++) {
-      this.later(() => {
-        if (this.state.stage !== 'wait') return;
-        this.sinkTarget = BAND; this.shMode = 'nibble';
-        this.later(() => { if (this.state.stage === 'wait') { this.sinkTarget = 0; this.shMode = 'idle'; } }, 380);
-        this.setState({ nibble: this.state.nibble + 1 }); this.tone(660, 0, 0.06, 'sine', 0.06); this.ripple(this.bob.x, this.bob.y, 1);
-        this.say('톡!', '#2A1E10', 500);
-      }, t);
-      t += 700 + Math.random() * 1100;
+    /* 찾아오는 친구들: 먼저 몇 친구가 와서 톡 건드리고 가 버리기도 하고, 마지막 친구가 진짜로 묾 */
+    const plan = this.plan || { junk: null, crits: [pickCritter()] };
+    this.sh = []; this.shMode = 'approach';
+    const spawn = (k) => { const a = Math.random() * Math.PI * 2; return { k, x: this.bob.x + Math.cos(a) * 200, y: this.bob.y + Math.sin(a) * 72, f: 1, op: 0, i: this.sh.length }; };
+    const leave = () => { const now = performance.now(); this.sh.forEach((h) => { if (!h.gone) { h.gone = true; h.goneT = now; } }); };
+    const nibble = () => {
+      if (this.state.stage !== 'wait') return;
+      this.sinkTarget = BAND; this.shMode = 'nibble';
+      this.later(() => { if (this.state.stage === 'wait') { this.sinkTarget = 0; this.shMode = 'idle'; } }, 380);
+      this.setState({ nibble: this.state.nibble + 1 }); this.tone(660, 0, 0.06, 'sine', 0.06); this.ripple(this.bob.x, this.bob.y, 1);
+      this.say('톡!', '#2A1E10', 500);
+    };
+    const decoys = this.must() ? 0 : (plan.junk ? 1 + Math.floor(Math.random() * 2) : (Math.random() < 0.6 ? 1 + Math.floor(Math.random() * 2) : 0));
+    let t = 300;
+    for (let d = 0; d < decoys; d++) {
+      const k = pickCritter().k;
+      this.later(() => { if (this.state.stage !== 'wait') return; this.sh = this.sh.filter((h) => !h.gone).concat([spawn(k)]); this.shMode = 'approach'; }, t);
+      this.later(() => { if (this.state.stage === 'wait') this.shMode = 'idle'; }, t + 1400);
+      const nn = 1 + Math.floor(Math.random() * 2);
+      let tt = t + 1700;
+      for (let q = 0; q < nn; q++) { this.later(nibble, tt); tt += 650 + Math.random() * 700; }
+      this.later(() => { if (this.state.stage === 'wait') { leave(); this.say(d === decoys - 1 && plan.junk ? '어? 갔다...' : '휙, 가 버렸다!', '#2A1E10', 800); } }, tt + 200);
+      t = tt + 900;
     }
-    /* 진짜 입질: 한 칸 톡 > 두 칸 쑥(이때부터 지금!) > 꼭지만 남음 */
+    if (!plan.junk) {
+      const ks = plan.crits.map((c) => c.k);
+      this.later(() => { if (this.state.stage !== 'wait') return; this.sh = this.sh.filter((h) => !h.gone).concat(ks.map((k) => spawn(k))); this.shMode = 'approach'; }, t);
+      this.later(() => { if (this.state.stage === 'wait') this.shMode = 'idle'; }, t + 1400);
+      t += 1700;
+      if (Math.random() < 0.5) { this.later(nibble, t); t += 800 + Math.random() * 600; }
+    } else t += 600;
+    /* 진짜 입질: 한 칸, 두 칸, 세 칸 잠기고 > 다 잠기고 흔들흔들 */
     [1, 2, 3].forEach((lv, k) => this.later(() => { if (this.state.stage === 'wait') { this.sinkTarget = BAND * lv; this.shMode = 'nibble'; this.tone(560 + lv * 80, 0, 0.06, 'sine', 0.06); this.ripple(this.bob.x, this.bob.y, 1); } }, t + 300 + k * 420));
     this.later(() => this.bite(), t + 300 + 3 * 420 + 200 + Math.random() * 300);
   }
