@@ -493,8 +493,8 @@ class Component extends DCLogic {
   }
   moveLight(x, y) {
     /* 손가락은 손잡이(손전등 몸통)에, 비추는 곳은 손가락 왼쪽 위: 손이 덜 가림 */
-    this.fx = Math.max(0, Math.min(1280, x)); this.fy = Math.max(90, Math.min(750, y));
-    this.lx = Math.max(0, this.fx - 100); this.ly = Math.max(60, this.fy - 140);
+    this.fx = Math.max(0, Math.min(1380, x)); this.fy = Math.max(90, Math.min(750, y));
+    this.lx = Math.max(0, Math.min(1280, this.fx - 100)); this.ly = Math.max(60, this.fy - 140);
     if (this.lightEl) { this.lightEl.setAttribute('cx', this.lx); this.lightEl.setAttribute('cy', this.ly); }
     if (this.lensEl) this.lensEl.setAttribute('transform', 'translate(' + this.lx + ' ' + this.ly + ')');
     if (this.torchEl) this.torchEl.setAttribute('transform', 'translate(' + this.fx + ' ' + this.fy + ')');
@@ -724,7 +724,7 @@ class Component extends DCLogic {
       saveInv: () => { try { localStorage.setItem('soupInv', JSON.stringify({ inv: this.state.inv, t: Date.now() })); } catch (e) {} },
       lightRef: (el) => { if (el) this.lightEl = el; },
       lx: Math.round(this.lx), ly: Math.round(this.ly),
-      pMove: (e) => { if (this.state.stage !== 'play') return; const p = this.local(e); this.moveLight(p.x, p.y); },
+      pMove: (e) => { if (this.state.stage !== 'play') return; const p = this.local(e); if (e.pointerType === 'pen') this.moveLight(p.x + 100, p.y + 140); else this.moveLight(p.x, p.y); },
       stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
       stars: this.stars, flies: this.flies,
       objs: this.objs.map((o) => { const v = { x: o.x, y: o.y }; Object.keys(this.objDefs).forEach((k) => { v['is_' + k] = o.k === k; }); return v; }),
