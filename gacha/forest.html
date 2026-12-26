@@ -222,8 +222,8 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 <div style="width: 760px; background: #FFF8EC; border: 5px solid #2A1E10; border-radius: 34px; padding: 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 16px; animation: rise 0.5s ease-out">
 <span style="font-family: 'Jua', sans-serif; font-size: 40px">재료를 다 찾았어! 모두 {{invCount}}개</span>
 <span style="font-size: 19px; font-weight: 700">재료 3개면 수프 1그릇! 수프 {{soupCount}}그릇을 만들 수 있어</span>
-<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 680px">
-<sc-for list="{{invList}}" as="iv" hint-placeholder-count="4"><div style="position: relative; width: 74px; height: 86px; display: flex; flex-direction: column; align-items: center; background: #FFFFFF; border: 3px solid #2A1E10; border-radius: 14px"><img src="{{iv.src}}" alt="" style="width: 52px; height: 52px; margin-top: 4px"><span style="font-size: 12px; font-weight: 700; white-space: nowrap">{{iv.name}}</span><span style="position: absolute; right: -8px; top: -9px; min-width: 24px; height: 24px; border-radius: 12px; background: #E5484D; color: #FFFFFF; border: 2px solid #2A1E10; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{iv.n}}</span></div></sc-for>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 700px">
+<sc-for list="{{invCards}}" as="iv" hint-placeholder-count="4"><div style="width: 70px; height: 84px; display: flex; flex-direction: column; align-items: center; background: #FFFFFF; border: 3px solid #2A1E10; border-radius: 14px"><img src="{{iv.src}}" alt="" style="width: 50px; height: 50px; margin-top: 4px"><span style="font-size: 12px; font-weight: 700; white-space: nowrap">{{iv.name}}</span></div></sc-for>
 </div>
 <a href="soup.html" onClick="{{saveInv}}" style="height: 80px; padding: 0 44px; border-radius: 40px; border: 4px solid #2A1E10; background: #B98BFF; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 32px; box-shadow: 0 7px 0 #2A1E10; display: flex; align-items: center; text-decoration: none; animation: pulse 1.2s ease-in-out infinite">꼬마 마녀 오두막으로 가기</a>
 </div></div>
@@ -670,6 +670,7 @@ class Component extends DCLogic {
       searchLabel: test ? '무제한' : String(this.searchesLeft()),
       invCount: this.invTotal(), soupCount: Math.floor(this.invTotal() / 3),
       invList: Object.keys(s.inv).map((id) => ({ id, src: ING_BY[id].src, name: ING_BY[id].name, n: s.inv[id] })),
+      invCards: Object.keys(s.inv).flatMap((id) => Array.from({ length: s.inv[id] }, (_, k) => ({ id: id + '_' + k, src: ING_BY[id].src, name: ING_BY[id].name }))),
       pops: s.pops || [],
       saveInv: () => { try { localStorage.setItem('soupInv', JSON.stringify({ inv: this.state.inv, t: Date.now() })); } catch (e) {} },
       lightRef: (el) => { if (el) this.lightEl = el; },
