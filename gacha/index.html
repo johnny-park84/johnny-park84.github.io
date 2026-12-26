@@ -32,6 +32,7 @@ button{font-family:inherit;cursor:pointer}
 @keyframes nudgeRb{0%{transform:rotate(0)}18%{transform:rotate(6deg)}38%{transform:rotate(-4deg)}58%{transform:rotate(2.5deg)}78%{transform:rotate(-1deg)}100%{transform:rotate(0)}}
 @keyframes nudgeLa{0%{transform:rotate(0)}18%{transform:rotate(-6deg)}38%{transform:rotate(4deg)}58%{transform:rotate(-2.5deg)}78%{transform:rotate(1deg)}100%{transform:rotate(0)}}
 @keyframes nudgeLb{0%{transform:rotate(0)}18%{transform:rotate(-6deg)}38%{transform:rotate(4deg)}58%{transform:rotate(-2.5deg)}78%{transform:rotate(1deg)}100%{transform:rotate(0)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes pop{0%{transform:scale(.4);opacity:0}65%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
 </style>
@@ -181,14 +182,14 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 </div>
 </sc-if>
 <sc-if value="{{isClaw}}" hint-placeholder-val="{{false}}">
-<div style="position: relative; width: 420px; height: 620px">
-<svg style="position: absolute; left: 0; top: -36px; z-index: 3; overflow: visible" width="420" height="100" viewBox="0 0 420 100" aria-hidden="true"><g fill="none"><path d="M58 100 A152 128 0 0 1 362 100" stroke="#FF8FA8" stroke-width="11.5"/><path d="M69 100 A141 117 0 0 1 351 100" stroke="#FFC93C" stroke-width="11.5"/><path d="M80 100 A130 106 0 0 1 340 100" stroke="#8EE08E" stroke-width="11.5"/><path d="M91 100 A119 95 0 0 1 329 100" stroke="#7DD3FC" stroke-width="11.5"/><path d="M102 100 A108 84 0 0 1 318 100" stroke="#A68BFF" stroke-width="11.5"/></g><path d="M52 100 A158 134 0 0 1 368 100" fill="none" stroke="#2A1E10" stroke-width="4"/><path d="M107 100 A103 79 0 0 1 313 100" fill="none" stroke="#2A1E10" stroke-width="3"/><g stroke="#2A1E10" stroke-width="5" stroke-linejoin="round"><g fill="#E4D9FF"><rect x="70" y="46" width="24" height="16"/><rect x="116" y="46" width="24" height="16"/><rect x="162" y="46" width="24" height="16"/><rect x="208" y="46" width="24" height="16"/><rect x="254" y="46" width="24" height="16"/><rect x="300" y="46" width="24" height="16"/><rect x="346" y="46" width="24" height="16"/></g><rect x="58" y="58" width="304" height="44" fill="#E4D9FF"/><rect x="2" y="40" width="62" height="62" fill="#C9B6FF"/><path d="M-3 42 L33 2 L69 42Z" fill="#FF9EB8"/><rect x="356" y="40" width="62" height="62" fill="#C9B6FF"/><path d="M351 42 L387 2 L423 42Z" fill="#FF9EB8"/></g><path d="M33 2 V-14" stroke="#2A1E10" stroke-width="3"/><path d="M33 -14 L49 -9 L33 -4Z" fill="#FF7A9A" stroke="#2A1E10" stroke-width="2.5" stroke-linejoin="round"/><path d="M387 2 V-14" stroke="#2A1E10" stroke-width="3"/><path d="M387 -14 L403 -9 L387 -4Z" fill="#7DD3FC" stroke="#2A1E10" stroke-width="2.5" stroke-linejoin="round"/><path d="M25 70 a8 8 0 0 1 16 0 v16 h-16z M379 70 a8 8 0 0 1 16 0 v16 h-16z" fill="#2A1E10"/><g transform="translate(210 30)" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"><path d="M-28 16 L-32 -10 L-14 4 L0 -16 L14 4 L32 -10 L28 16Z" fill="#FFC93C"/><circle cx="0" cy="-16" r="5" fill="#FF7A9A"/><circle cx="-32" cy="-10" r="4" fill="#7DD3FC"/><circle cx="32" cy="-10" r="4" fill="#7DD3FC"/></g><text x="210" y="92" text-anchor="middle" font-family="Jua, sans-serif" font-size="29" fill="#2A1E10">공주님 인형뽑기</text></svg>
-<div style="position: absolute; top: 62px; left: 0; width: 420px; height: 378px; box-sizing: border-box; background: #C9B6FF; border: 5px solid #2A1E10; border-top: none; padding: 14px">
-<svg style="position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1" width="410" height="373" viewBox="0 0 410 373" aria-hidden="true"><circle cx="4.5" cy="26" r="5.5" fill="#FF8FA8" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.0s infinite"/><circle cx="4.5" cy="74" r="5.5" fill="#FFC93C" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.6s infinite"/><circle cx="4.5" cy="122" r="5.5" fill="#8EE08E" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.0s infinite"/><circle cx="4.5" cy="170" r="5.5" fill="#7DD3FC" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.6s infinite"/><circle cx="4.5" cy="218" r="5.5" fill="#B9A6F2" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.0s infinite"/><circle cx="4.5" cy="266" r="5.5" fill="#FF8FA8" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.6s infinite"/><circle cx="4.5" cy="314" r="5.5" fill="#FFC93C" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.0s infinite"/><circle cx="405.5" cy="26" r="5.5" fill="#8EE08E" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.0s infinite"/><circle cx="405.5" cy="74" r="5.5" fill="#7DD3FC" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.6s infinite"/><circle cx="405.5" cy="122" r="5.5" fill="#B9A6F2" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.0s infinite"/><circle cx="405.5" cy="170" r="5.5" fill="#FF8FA8" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.6s infinite"/><circle cx="405.5" cy="218" r="5.5" fill="#FFC93C" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.0s infinite"/><circle cx="405.5" cy="266" r="5.5" fill="#8EE08E" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.6s infinite"/><circle cx="405.5" cy="314" r="5.5" fill="#7DD3FC" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.0s infinite"/></svg>
-<div data-dollbox="1" style="position: relative; width: 382px; height: 352px; box-sizing: border-box; background: #E3F1FF; border: 6px solid #2A1E10; border-radius: 12px; overflow: hidden">
+<div style="position: relative; width: 578px; height: 620px">
+<svg style="position: absolute; left: 0; top: -36px; z-index: 3; overflow: visible" width="578" height="100" viewBox="0 0 578 100" aria-hidden="true"><g fill="none"><path d="M84.0 100 A205 128 0 0 1 494.0 100" stroke="#FF8FA8" stroke-width="11.5"/><path d="M95.0 100 A194 117 0 0 1 483.0 100" stroke="#FFC93C" stroke-width="11.5"/><path d="M106.0 100 A183 106 0 0 1 472.0 100" stroke="#8EE08E" stroke-width="11.5"/><path d="M117.0 100 A172 95 0 0 1 461.0 100" stroke="#7DD3FC" stroke-width="11.5"/><path d="M128.0 100 A161 84 0 0 1 450.0 100" stroke="#A68BFF" stroke-width="11.5"/></g><path d="M78.0 100 A211 134 0 0 1 500.0 100" fill="none" stroke="#2A1E10" stroke-width="4"/><path d="M133.0 100 A156 79 0 0 1 445.0 100" fill="none" stroke="#2A1E10" stroke-width="3"/><g stroke="#2A1E10" stroke-width="5" stroke-linejoin="round"><g fill="#E4D9FF"><rect x="74" y="46" width="24" height="16"/><rect x="120" y="46" width="24" height="16"/><rect x="166" y="46" width="24" height="16"/><rect x="212" y="46" width="24" height="16"/><rect x="258" y="46" width="24" height="16"/><rect x="304" y="46" width="24" height="16"/><rect x="350" y="46" width="24" height="16"/><rect x="396" y="46" width="24" height="16"/><rect x="442" y="46" width="24" height="16"/><rect x="488" y="46" width="24" height="16"/></g><rect x="58" y="58" width="462" height="44" fill="#E4D9FF"/><rect x="2" y="40" width="62" height="62" fill="#C9B6FF"/><path d="M-3 42 L33 2 L69 42Z" fill="#FF9EB8"/><rect x="514" y="40" width="62" height="62" fill="#C9B6FF"/><path d="M509 42 L545 2 L581 42Z" fill="#FF9EB8"/></g><path d="M33 2 V-14" stroke="#2A1E10" stroke-width="3"/><path d="M33 -14 L49 -9 L33 -4Z" fill="#FF7A9A" stroke="#2A1E10" stroke-width="2.5" stroke-linejoin="round"/><path d="M545 2 V-14" stroke="#2A1E10" stroke-width="3"/><path d="M545 -14 L561 -9 L545 -4Z" fill="#7DD3FC" stroke="#2A1E10" stroke-width="2.5" stroke-linejoin="round"/><path d="M25 70 a8 8 0 0 1 16 0 v16 h-16z M537 70 a8 8 0 0 1 16 0 v16 h-16z" fill="#2A1E10"/><g transform="translate(289.0 30)" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"><path d="M-28 16 L-32 -10 L-14 4 L0 -16 L14 4 L32 -10 L28 16Z" fill="#FFC93C"/><circle cx="0" cy="-16" r="5" fill="#FF7A9A"/><circle cx="-32" cy="-10" r="4" fill="#7DD3FC"/><circle cx="32" cy="-10" r="4" fill="#7DD3FC"/></g><text x="289.0" y="92" text-anchor="middle" font-family="Jua, sans-serif" font-size="29" fill="#2A1E10">공주님 인형뽑기</text></svg>
+<div style="position: absolute; top: 62px; left: 0; width: 578px; height: 378px; box-sizing: border-box; background: #C9B6FF; border: 5px solid #2A1E10; border-top: none; padding: 14px">
+<svg style="position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1" width="568" height="373" viewBox="0 0 568 373" aria-hidden="true"><circle cx="4.5" cy="26" r="5.5" fill="#FF8FA8" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.0s infinite"/><circle cx="4.5" cy="74" r="5.5" fill="#FFC93C" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.6s infinite"/><circle cx="4.5" cy="122" r="5.5" fill="#8EE08E" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.0s infinite"/><circle cx="4.5" cy="170" r="5.5" fill="#7DD3FC" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.6s infinite"/><circle cx="4.5" cy="218" r="5.5" fill="#A68BFF" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.0s infinite"/><circle cx="4.5" cy="266" r="5.5" fill="#FF8FA8" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.6s infinite"/><circle cx="4.5" cy="314" r="5.5" fill="#FFC93C" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.0s infinite"/><circle cx="563.5" cy="26" r="5.5" fill="#8EE08E" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.0s infinite"/><circle cx="563.5" cy="74" r="5.5" fill="#7DD3FC" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.6s infinite"/><circle cx="563.5" cy="122" r="5.5" fill="#A68BFF" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.0s infinite"/><circle cx="563.5" cy="170" r="5.5" fill="#FF8FA8" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.6s infinite"/><circle cx="563.5" cy="218" r="5.5" fill="#FFC93C" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.0s infinite"/><circle cx="563.5" cy="266" r="5.5" fill="#8EE08E" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.6s infinite"/><circle cx="563.5" cy="314" r="5.5" fill="#7DD3FC" stroke="#2A1E10" stroke-width="2" style="animation: twinkle 1.2s ease-in-out 0.0s infinite"/></svg>
+<div data-dollbox="1" style="position: relative; width: 540px; height: 352px; box-sizing: border-box; background: #E3F1FF; border: 6px solid #2A1E10; border-radius: 12px; overflow: hidden">
 <div style="position: absolute; top: 0; left: 0; right: 0; height: 12px; background: #2A1E10"></div>
 <div style="position: absolute; left: 0; bottom: 0; width: 64px; height: 14px; background: #2A1E10"></div>
-<div style="position: absolute; left: 0; top: 206px; width: 64px; text-align: center; font-size: 15px; font-weight: 700">출구</div>
+<div style="position: absolute; left: 3px; top: 180px; width: 58px; height: 56px; pointer-events: none"><svg style="position: absolute; left: 0; top: 0; overflow: visible" width="58" height="34" viewBox="0 0 58 34" aria-hidden="true"><rect x="2" y="4" width="54" height="28" rx="14" fill="#2A1E10"/><rect x="2" y="1" width="54" height="28" rx="14" fill="#FF7AA8" stroke="#2A1E10" stroke-width="3"/><path d="M8 7 l1.6 3.2 3.4 .5 -2.5 2.3 .6 3.4 -3.1 -1.6 -3.1 1.6 .6 -3.4 -2.5 -2.3 3.4 -.5z" fill="#FFF3C4" stroke="#2A1E10" stroke-width="1.2" transform="translate(1 1) scale(0.8)"/><text x="31" y="21.5" text-anchor="middle" font-family="Jua, sans-serif" font-size="17" fill="#FFFFFF" stroke="#2A1E10" stroke-width="3.5" paint-order="stroke">출구</text></svg><svg style="position: absolute; left: 19px; top: 34px; animation: bob 0.9s ease-in-out infinite" width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path d="M3 3 L10 12 L17 3" fill="none" stroke="#FF7AA8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3 L10 12 L17 3" fill="none" stroke="#2A1E10" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/></svg></div>
 <sc-for list="{{dolls}}" as="d" hint-placeholder-count="9">
 <div style="position: absolute; left: {{d.x}}px; top: {{d.y}}px; z-index: {{d.z}}; transform: rotate({{d.r}}deg); transform-origin: 30px 34px">
 <div style="position: relative; width: 60px; height: 60px">
@@ -279,7 +280,7 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 </div>
 </div>
 </div>
-<div style="position: absolute; top: 436px; left: 0; width: 420px; height: 184px; box-sizing: border-box; background: #C9B6FF; border: 5px solid #2A1E10; border-radius: 8px 8px 24px 24px">
+<div style="position: absolute; top: 436px; left: 0; width: 578px; height: 184px; box-sizing: border-box; background: #C9B6FF; border: 5px solid #2A1E10; border-radius: 8px 8px 24px 24px">
 <div style="position: absolute; left: 0; top: 0; right: 0; height: 14px; display: flex; border-bottom: 3px solid #2A1E10"><div style="flex: 1; background: #FF8FA8"></div><div style="flex: 1; background: #FFC93C"></div><div style="flex: 1; background: #8EE08E"></div><div style="flex: 1; background: #7DD3FC"></div><div style="flex: 1; background: #A68BFF"></div></div>
 <div style="position: absolute; left: 18px; top: 32px; width: 140px; height: 112px; border-radius: 16px; background: #2A1E10; box-shadow: 0 0 0 5px #FF9EB8, 0 0 0 8px #2A1E10; display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding-bottom: 10px; box-sizing: border-box">
 <sc-if value="{{dropped}}" hint-placeholder-val="{{false}}">
@@ -322,8 +323,7 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 </sc-for>
 </sc-if>
 </div>
-<button onPointerDown="{{startLeft}}" onPointerUp="{{stopMove}}" onPointerLeave="{{stopMove}}" onPointerCancel="{{stopMove}}" onContextMenu="{{noMenu}}" aria-label="왼쪽으로" style="position: absolute; left: 186px; top: 46px; width: 84px; height: 84px; border-radius: 50%; border: 5px solid #2A1E10; background: #FFF3C4; padding: 0; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 0 #2A1E10; touch-action: none; user-select: none; -webkit-user-select: none"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2A1E10" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-<button onPointerDown="{{startRight}}" onPointerUp="{{stopMove}}" onPointerLeave="{{stopMove}}" onPointerCancel="{{stopMove}}" onContextMenu="{{noMenu}}" aria-label="오른쪽으로" style="position: absolute; left: 292px; top: 46px; width: 84px; height: 84px; border-radius: 50%; border: 5px solid #2A1E10; background: #FFF3C4; padding: 0; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 0 #2A1E10; touch-action: none; user-select: none; -webkit-user-select: none"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2A1E10" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<div style="position: absolute; left: 180px; top: 22px; width: 220px; height: 150px"><svg style="position: absolute; left: 0; top: 0; pointer-events: none" width="220" height="150" viewBox="0 0 220 150" aria-hidden="true"><ellipse cx="110" cy="124" rx="100" ry="22" fill="#2A1E10" opacity="0.18"/><path d="M12 106 A98 30 0 0 1 110 76 V136 A98 30 0 0 1 12 106Z" fill="{{joyLFill}}" stroke="#2A1E10" stroke-width="5"/><path d="M208 106 A98 30 0 0 0 110 76 V136 A98 30 0 0 0 208 106Z" fill="{{joyRFill}}" stroke="#2A1E10" stroke-width="5"/><path d="M42 106 l14 -9 v18z" fill="#2A1E10"/><path d="M178 106 l-14 -9 v18z" fill="#2A1E10"/><g style="transform: rotate({{joyTilt}}deg); transform-origin: 110px 104px; transition: transform 0.14s ease-out"><rect x="102" y="34" width="16" height="72" rx="8" fill="#9C8BB8" stroke="#2A1E10" stroke-width="5"/><circle cx="110" cy="32" r="26" fill="#FF7A9A" stroke="#2A1E10" stroke-width="5"/><circle cx="101" cy="23" r="7" fill="#FFFFFF" opacity="0.8"/></g><ellipse cx="110" cy="106" rx="22" ry="8" fill="#6B5A40" stroke="#2A1E10" stroke-width="4"/></svg><button onPointerDown="{{startLeft}}" onPointerUp="{{stopMove}}" onPointerLeave="{{stopMove}}" onPointerCancel="{{stopMove}}" onContextMenu="{{noMenu}}" aria-label="왼쪽으로" style="position: absolute; left: 0; top: 0; width: 110px; height: 150px; padding: 0; border: none; background: transparent; touch-action: none; user-select: none; -webkit-user-select: none"></button><button onPointerDown="{{startRight}}" onPointerUp="{{stopMove}}" onPointerLeave="{{stopMove}}" onPointerCancel="{{stopMove}}" onContextMenu="{{noMenu}}" aria-label="오른쪽으로" style="position: absolute; left: 110px; top: 0; width: 110px; height: 150px; padding: 0; border: none; background: transparent; touch-action: none; user-select: none; -webkit-user-select: none"></button></div><button onClick="{{starAction}}" aria-label="잡기" style="position: absolute; left: 410px; top: 10px; width: 156px; height: 156px; padding: 0; border: none; background: transparent; transform: translateY({{starDy}}px); transition: transform 0.1s"><svg style="position: absolute; left: 0; top: 0; overflow: visible" width="156" height="156" viewBox="0 0 156 156" aria-hidden="true"><path d="M78 14 L95.5 54 L139 58 L106 87 L116 130 L78 107.5 L40 130 L50 87 L17 58 L60.5 54Z" transform="translate(0 7)" fill="#2A1E10" stroke="#2A1E10" stroke-width="7" stroke-linejoin="round"/><path d="M78 14 L95.5 54 L139 58 L106 87 L116 130 L78 107.5 L40 130 L50 87 L17 58 L60.5 54Z" fill="{{starFill}}" stroke="#2A1E10" stroke-width="7" stroke-linejoin="round"/><path d="M78 30 L90 58 L120 61 L97 81 L104 111 L78 95.5 L52 111 L59 81 L36 61 L66 58Z" fill="{{starInner}}"/><ellipse cx="72" cy="40" rx="6" ry="3.5" fill="#FFFFFF" opacity="0.7" transform="rotate(-60 72 40)"/><text x="78" y="88" text-anchor="middle" font-family="Jua, sans-serif" font-size="30" fill="#FFFFFF" stroke="#2A1E10" stroke-width="5" paint-order="stroke">{{starLabel}}</text></svg></button>
 </div>
 </div>
 </sc-if>
@@ -344,7 +344,7 @@ html,body,#stage{touch-action:none;-webkit-user-select:none;user-select:none;-we
 </div>
 <h1 style="margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 48px; line-height: 1.2; white-space: pre-line">{{prompt}}</h1>
 <sc-if value="{{canStop}}" hint-placeholder-val="{{false}}"><button onClick="{{stopAndOpen}}" style="height: 60px; border-radius: 30px; border: 4px solid #2A1E10; background: #FFFFFF; color: #2A1E10; font-family: 'Jua', sans-serif; font-size: 24px; order: 2">선물 다 찾았다! 그만하고 열기</button></sc-if>
-<button onClick="{{mainAction}}" style="height: 88px; border-radius: 44px; border: 4px solid #2A1E10; background: {{actionBg}}; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 34px; box-shadow: 0 7px 0 #2A1E10">{{actionLabel}}</button>
+<sc-if value="{{showSideAction}}" hint-placeholder-val="{{true}}"><button onClick="{{mainAction}}" style="height: 88px; border-radius: 44px; border: 4px solid #2A1E10; background: {{actionBg}}; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 34px; box-shadow: 0 7px 0 #2A1E10">{{actionLabel}}</button></sc-if>
 </div>
 </div>
 </sc-if>
@@ -529,7 +529,7 @@ if (!window.__rewardAudio) {
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { screen: 'home', kid: 0, tier: 0, pin: '', knob: 0, phase: 'idle', result: null, bonuses: [], capColor: '#FFC93C', used: { kids: 2, toy: 1 }, sound: true, game: 'claw', clawX: 186, clawDur: 0.4, ropeH: 30, clawOpen: false, miss: false, missKind: '', tries: 0, swing: false, nudge: '', moving: false, slotDolls: [], heldView: [] };
+    this.state = { screen: 'home', kid: 0, tier: 0, pin: '', knob: 0, phase: 'idle', result: null, bonuses: [], capColor: '#FFC93C', used: { kids: 2, toy: 1 }, sound: true, game: 'claw', clawX: 232, clawDur: 0.4, ropeH: 30, clawOpen: false, miss: false, missKind: '', tries: 0, swing: false, nudge: '', moving: false, slotDolls: [], heldView: [] };
     this.nid = 0;
     this.bodies = this.makeBodies();
     this.held = [];
@@ -577,10 +577,10 @@ class Component extends DCLogic {
     const heap = false;
     const perch = Math.random() < 0.12;
     const bodies = [];
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 19; i++) {
       const HP = [[104, 308], [104, 250], [160, 308], [216, 308]];
       const hp = heap && i < HP.length ? HP[i] : null;
-      const cx = hp ? hp[0] + (Math.random() - 0.5) * 2 : 96 + Math.random() * 240;
+      const cx = hp ? hp[0] + (Math.random() - 0.5) * 2 : 96 + Math.random() * 398;
       const cy = hp ? hp[1] : 250 - i * 60 - Math.random() * 30;
       const r = Math.random();
       const deg = r < 0.45 ? (Math.random() - 0.5) * 50 : (r < 0.8 ? (Math.random() < 0.5 ? -1 : 1) * (35 + Math.random() * 60) : 180 + (Math.random() - 0.5) * 50);
@@ -590,7 +590,7 @@ class Component extends DCLogic {
       const lost = [];
       for (let k = 0; k < 1500; k++) this.physStep(bodies, (b) => lost.push(b));
       if (!lost.length) break;
-      lost.forEach((b, i) => { b.cx = 280 + i * 20; b.cy = -40 - i * 60; b.pcx = b.cx; b.pcy = b.cy; bodies.push(b); });
+      lost.forEach((b, i) => { b.cx = 420 + i * 20; b.cy = -40 - i * 60; b.pcx = b.cx; b.pcy = b.cy; bodies.push(b); });
     }
     if (perch) {
       const Bd = bodies.filter((o) => o.cx < 120 && o.cy > 226 && o.cy < 275).sort((p, q) => p.cx - q.cx)[0];
@@ -644,7 +644,7 @@ class Component extends DCLogic {
         }
         if (b.cx >= GX && b.cy > 310) { b.cy = 310; b.pcx = b.cx - (b.cx - b.pcx) * 0.85; }
         if (b.cx < 28) { b.cx = 28; b.pcx = 28; }
-        if (b.cx > 342) { b.cx = 342; b.pcx = 342; }
+        if (b.cx > 500) { b.cx = 500; b.pcx = 500; }
       }
     }
     for (const b of B) {
@@ -938,7 +938,7 @@ class Component extends DCLogic {
     this.bodies = this.makeBodies();
     this.held = [];
     this.delivered = [];
-    return { wallHit: false, prizes: [], openIdx: -1, resultBonus: false, clawX: 186, clawDur: 0.4, ropeH: 30, clawOpen: false, miss: false, missKind: '', tries: 0, swing: false, nudge: '', moving: false, slotDolls: [], heldView: [], holdOff: 0, bonuses: [] };
+    return { wallHit: false, prizes: [], openIdx: -1, resultBonus: false, clawX: 232, clawDur: 0.4, ropeH: 30, clawOpen: false, miss: false, missKind: '', tries: 0, swing: false, nudge: '', moving: false, slotDolls: [], heldView: [], holdOff: 0, bonuses: [] };
   }
 
   renderVals() {
@@ -1024,10 +1024,10 @@ class Component extends DCLogic {
         if (m !== '-') { this.tone(N[m], 0, 0.13, 'triangle', 0.09); this.tone(N[m] * 2, 0, 0.05, 'square', 0.012); }
         if (i % 4 === 0) this.tone(N[BASS[(i / 4) % BASS.length]], 0, 0.2, 'square', 0.03);
       };
-      this.setState({ moving: true, miss: false, nudge: '', clawDur: 0 });
+      this.setState({ moving: true, joyDir: dir, miss: false, nudge: '', clawDur: 0 });
       const tick = () => {
         const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
-        const nx = Math.max(-10, Math.min(298, this.state.clawX + dir * 84 * dt));
+        const nx = Math.max(-10, Math.min(456, this.state.clawX + dir * 100 * dt));
         acc += dt;
         if (acc > 0.14) { acc = 0; step(); }
         this.setState({ clawX: nx });
@@ -1039,7 +1039,7 @@ class Component extends DCLogic {
       if (!this.moveRaf) return;
       cancelAnimationFrame(this.moveRaf); this.moveRaf = null;
       const flip = this.state.nudgeFlip ? 'a' : 'b';
-      this.setState({ moving: false, clawDur: 0.4, nudge: 'nudge' + (this.moveDir > 0 ? 'R' : 'L') + flip + ' 1.3s ease-out', nudgeFlip: !this.state.nudgeFlip });
+      this.setState({ moving: false, joyDir: 0, clawDur: 0.4, nudge: 'nudge' + (this.moveDir > 0 ? 'R' : 'L') + flip + ' 1.3s ease-out', nudgeFlip: !this.state.nudgeFlip });
     };
 
     /* 집게 잡기 */
@@ -1182,7 +1182,7 @@ class Component extends DCLogic {
               const seen = this.heldScreenPos(it);
               if (seen) { x = seen.x; cy = seen.y; }
               if (it.mode === 'strap') b.a = (it.tilt || 0) / 57.3;
-              b.cx = Math.max(28, Math.min(342, x)); b.cy = cy; b.pcx = b.cx - vx; b.pcy = cy;
+              b.cx = Math.max(28, Math.min(500, x)); b.cy = cy; b.pcx = b.cx - vx; b.pcy = cy;
               this.held = this.held.filter((h) => h !== it);
               this.placeFree(b);
               this.bodies = this.bodies.concat([b]);
@@ -1241,7 +1241,7 @@ class Component extends DCLogic {
     const two = (s.slotDolls || []).length > 1;
     const giftsGot = (s.prizes || []).filter((p) => p.gift).length;
     const prompts = isClaw
-      ? { idle: !s.played ? kid.call + ',\n화살표를 꾹 누르고\n잡기를 눌러 봐!' : (s.lastGot > 0 ? '인형 획득!\n선물 ' + giftsGot + ' / ' + (s.tickets || 0) + (test ? '\n동전은 무제한!' : '\n동전 ' + (s.ticketsLeft || 0) + '개 남았어') : (this.refunded ? '아깝다!\n이번 동전은\n돌려줄게!' : (test ? '아깝다!\n다시 해 보자!' : '아깝다!\n동전 ' + (s.ticketsLeft || 0) + '개 남았어'))), grabbing: '쑤우욱...\n두근두근!', got: '인형 획득!\n무슨 선물이\n들었을까?', reveal: '두근두근...', split: '짜잔!', allDone: '동전을 다 썼어!\n오늘 뽑은 인형을\n한꺼번에 열어 보자!' }
+      ? { idle: !s.played ? kid.call + ',\n조이스틱으로 옮기고\n별 버튼을 꾹!' : (s.lastGot > 0 ? '인형 획득!\n선물 ' + giftsGot + ' / ' + (s.tickets || 0) + (test ? '\n동전은 무제한!' : '\n동전 ' + (s.ticketsLeft || 0) + '개 남았어') : (this.refunded ? '아깝다!\n이번 동전은\n돌려줄게!' : (test ? '아깝다!\n다시 해 보자!' : '아깝다!\n동전 ' + (s.ticketsLeft || 0) + '개 남았어'))), grabbing: '쑤우욱...\n두근두근!', got: '인형 획득!\n무슨 선물이\n들었을까?', reveal: '두근두근...', split: '짜잔!', allDone: '동전을 다 썼어!\n오늘 뽑은 인형을\n한꺼번에 열어 보자!' }
       : { idle: kid.call + ',\n손잡이를\n돌려 봐!', turning: '드르륵\n드르륵...', dropped: '캡슐이\n나왔어!\n눌러서 열어 봐!' };
     const first = this.delivered[0];
     const flip = (dir) => startMove(dir);
@@ -1303,6 +1303,15 @@ class Component extends DCLogic {
       capColor: s.capColor,
       turn, openCap,
       prompt: prompts[ph] || prompts.idle,
+      joyTilt: s.moving ? (s.joyDir || 0) * 22 : 0,
+      joyLFill: s.moving && s.joyDir < 0 ? '#FFB8CC' : '#FFF3C4',
+      joyRFill: s.moving && s.joyDir > 0 ? '#FFB8CC' : '#FFF3C4',
+      starAction: isClaw && ph === 'idle' ? grab : () => {},
+      starFill: isClaw && ph === 'idle' ? '#FF7AA8' : '#C9B6D6',
+      starInner: isClaw && ph === 'idle' ? '#FFB3CD' : '#DCD0E6',
+      starLabel: isClaw && ph === 'idle' ? '잡기!' : '...',
+      starDy: isClaw && ph === 'idle' ? 0 : 4,
+      showSideAction: !isClaw || ph === 'allDone' || ph === 'dropped',
       mainAction: ph === 'allDone' ? () => this.setState({ screen: 'collection', phase: 'idle' }) : (ph === 'dropped' ? openCap : (isClaw ? grab : turn)),
       actionLabel: ph === 'allDone' ? '한꺼번에 열기' : (ph === 'dropped' ? (isClaw ? '인형 열기' : '캡슐 열기') : (ph === 'idle' ? (isClaw ? '잡기!' : '돌리기') : '두근두근...')),
       actionBg: (ph === 'turning' || ph === 'grabbing' || ph === 'got' || ph === 'reveal' || ph === 'split') ? '#8C7B66' : ((ph === 'dropped' || ph === 'allDone') ? '#E5484D' : '#2F6FDE'),
