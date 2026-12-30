@@ -579,7 +579,7 @@ class Component extends DCLogic {
       if (w && w.back && Date.now() - w.t < 6 * 3600 * 1000) {
         const k = this.data().kids.findIndex((q) => q.name === w.kid);
         w.back = false; this.saveWallet(w);
-        if (k >= 0 && ((w.coins || 0) > 0 || w.test)) Object.assign(this.state, { kid: k, tier: 0 }, this.fromWallet(w), { visited: true });
+        if (k >= 0 && (((w.coins || 0) > 0 && this.sameDay(w)) || w.test)) Object.assign(this.state, { kid: k, tier: 0 }, this.fromWallet(w), { visited: true });
       }
     } catch (e) {}
     this.state.wrong = false;
@@ -823,12 +823,22 @@ class Component extends DCLogic {
   }
   wallet() { try { return JSON.parse(localStorage.getItem('rewardToday') || 'null'); } catch (e) { return null; } }
   saveWallet(w) { try { localStorage.setItem('rewardToday', JSON.stringify({ ...w, t: Date.now() })); } catch (e) {} }
-  /* 오늘 쓰다 남은 코인이 있는 지갑 */
-  walletOf(name) { const w = this.wallet(); return w && w.kid === name && !w.test && (w.coins || 0) > 0 && new Date(w.t).toDateString() === new Date().toDateString() ? w : null; }
+  /* 지갑은 아이마다 하나씩(rewardWallets), 지금 노는 아이 것은 rewardToday. 날짜가 바뀌면 남은 코인은 사라짐 */
+  dayOf(t) { return new Date(t).toDateString(); }
+  sameDay(w) { return !!w && (w.day || this.dayOf(w.t)) === this.dayOf(Date.now()); }
+  others() { try { return JSON.parse(localStorage.getItem('rewardWallets') || '{}') || {}; } catch (e) { return {}; } }
+  stash() {
+    const w = this.wallet(), all = this.others(); Object.keys(all).forEach((k) => { if (!this.sameDay(all[k])) delete all[k]; });
+    if (w && w.kid && !w.test && this.sameDay(w)) all[w.kid] = { ...w, back: false };
+    try { localStorage.setItem('rewardWallets', JSON.stringify(all)); } catch (e) {}
+  }
+  walletOf(name) { const c = this.wallet(), w = c && c.kid === name && !c.test ? c : this.others()[name]; return w && !w.test && (w.coins || 0) > 0 && this.sameDay(w) ? w : null; }
+  resume(name) { const w = this.walletOf(name); if (!w) return false; this.stash(); this.saveWallet({ ...w, back: false }); this.setState({ ...this.fromWallet(w), visited: true }); return true; }
   fromWallet(w) { return { screen: 'choose', stamps: w.stamps || 0, coins: w.coins || 0, tickets: Math.max(0, (w.max || 0) - (w.gifts || 0)), prizes: [], played: false, phase: 'idle', pin: '', wrong: false, noTicket: false }; }
   startWallet() {
     const n = this.state.stamps || 0;
-    const w = { kid: this.data().kids[this.state.kid].name, stamps: n, coins: n, max: this.giftsFor(n), gifts: 0, test: !!this.opts().test };
+    const w = { kid: this.data().kids[this.state.kid].name, stamps: n, coins: n, max: this.giftsFor(n), gifts: 0, test: !!this.opts().test, day: this.dayOf(Date.now()) };
+    this.stash();
     this.saveWallet(w); this.setState({ ...this.fromWallet(w), visited: false });
   }
   /* 인형뽑기에서 쓴 코인과 나온 선물을 지갑에 적음 */
@@ -839,7 +849,7 @@ class Component extends DCLogic {
     w.coins = this.state.ticketsLeft || 0; w.gifts = (this.gift0 || 0) + (this.state.prizes || []).filter((p) => p.gift && p.opened).length;
     this.saveWallet(w);
   }
-  leaveClaw() { this.syncClawNow(); const rr = this.resetClaw(); const w = this.wallet(); this.setState({ ...rr, ...(w ? this.fromWallet(w) : { screen: 'home' }), visited: true }); }
+  leaveClaw() { this.syncClawNow(); const rr = this.resetClaw(); const w = this.wallet(); this.setState({ ...rr, ...(w && (w.test || this.sameDay(w)) ? this.fromWallet(w) : { screen: 'home' }), visited: true }); }
   giftsFor(n) { return n >= 10 ? 3 : (n >= 6 ? 2 : (n >= 1 ? 1 : 0)); }
   canPlay(g) { return !!this.opts().test || (this.state.coins || 0) >= this.minCoins()[g]; }
   sayNo(g) {
@@ -1440,7 +1450,7 @@ class Component extends DCLogic {
       soundLabel: s.sound ? '소리 켜짐' : '소리 꺼짐',
       kids: kids.map((k, i) => ({ ...k, board: !test && this.walletOf(k.name) ? '남은 코인 ' + this.walletOf(k.name).coins + '개가 있어!' : k.board, pick: test
         ? () => { go({ kid: i, tier: 0, quiz: this.genQuiz(), stamps: 10 })(); this.startWallet(); }
-        : this.walletOf(k.name) ? () => { go({ kid: i, tier: 0, quiz: this.genQuiz() })(); this.setState({ ...this.fromWallet(this.walletOf(k.name)), visited: true }); }
+        : this.walletOf(k.name) ? () => { go({ kid: i, tier: 0, quiz: this.genQuiz() })(); if (!this.resume(k.name)) this.setState({ optTick: (this.state.optTick || 0) + 1 }); }
         : go({ screen: 'pin', kid: i, tier: 0, pin: '', wrong: false, quiz: this.genQuiz(), marks: {}, stamps: 0, tickets: 0, noTicket: false, played: false, prizes: [] }) })),
       kid,
       tiers: kid.tiers.map((t, i) => ({ label: t.label, pick: go({ tier: i }), bg: i === s.tier ? '#2A1E10' : '#FFFFFF', fg: i === s.tier ? '#FFFFFF' : '#2A1E10' })),

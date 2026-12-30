@@ -35,3 +35,20 @@
   document.addEventListener('touchcancel', function (e) { cur = null; lastEnd = e.timeStamp; }, opt);
   document.addEventListener('dblclick', stop, opt);
 })();
+
+/* 켜 둔 채로 날짜가 바뀌면: 어제 코인으로 놀지 않게 처음 화면으로 (열지 않은 선물이 있으면 그대로 둠) */
+(function () {
+  function check() {
+    try {
+      var w = JSON.parse(localStorage.getItem('rewardToday') || 'null'), b = window.__board;
+      if (!w || w.test || !w.day || w.day === new Date().toDateString() || !b || !b.state) return;
+      if ((b.state.prizes || []).some(function (p) { return !p.opened; })) return;
+      var home = /(index\.html|\/)$/.test(location.pathname);
+      if (home && ['choose', 'machine', 'collection', 'result'].indexOf(b.state.screen) < 0) return;
+      location.replace('index.html');
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  setInterval(check, 20000);
+  window.__dayCheck = check;
+})();
