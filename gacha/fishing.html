@@ -672,7 +672,7 @@ class Component extends DCLogic {
       const left = need - gifts;
       const forceGift = this.must() && left > 0;
       const bonus = left <= 0 || (!forceGift && Math.random() < 0.25);
-      const reward = bonus ? bonusPool[Math.floor(Math.random() * bonusPool.length)] : this.draw(pools.mix);
+      const reward = bonus ? bonusPool[Math.floor(Math.random() * bonusPool.length)] : this.draw(pools.mix, fresh);
       if (!bonus) gifts++;
       const cr = crits[i];
       fresh.push({ reward, bonus, opened: false, k: cr.k, kname: cr.name, c: cr.cs[Math.floor(Math.random() * cr.cs.length)] });
@@ -778,8 +778,13 @@ class Component extends DCLogic {
   }
 
 
-  draw(pool) {
-    const used = { ...this.state.used };
+  /* 이번 달에 받은 선물 수: 아이마다 따로 저장, 달이 바뀌면 처음부터 */
+  monthAll() { try { const m = JSON.parse(localStorage.getItem('rewardMonth') || 'null'), d = new Date(), k = d.getFullYear() + '-' + (d.getMonth() + 1); return m && m.month === k ? m : { month: k, kids: {} }; } catch (e) { return { month: '', kids: {} }; } }
+  monthUsed() { return !this.real ? {} : { ...(this.monthAll().kids[this.real.kid] || {}) }; }
+  monthAdd(id) { if (!id || !this.real || this.state.test) return; const m = this.monthAll(), k = this.real.kid; m.kids[k] = m.kids[k] || {}; m.kids[k][id] = (m.kids[k][id] || 0) + 1; try { localStorage.setItem('rewardMonth', JSON.stringify(m)); } catch (e) {} }
+  draw(pool, extra) {
+    const used = this.monthUsed();
+    (this.state.prizes || []).filter((q) => !q.opened).concat(extra || []).forEach((q) => { if (!q.bonus && q.reward && q.reward.id) used[q.reward.id] = (used[q.reward.id] || 0) + 1; });
     const open = pool.filter((r) => !r.max || (used[r.id] || 0) < r.max);
     const total = open.reduce((a, r) => a + r.w, 0);
     let x = Math.random() * total;
@@ -837,14 +842,14 @@ class Component extends DCLogic {
         this.buzz([60, 40, 120]);
       }, 1300);
       this.later(() => {
-        const prizes = this.state.prizes.map((q, k) => k === i ? { ...q, opened: true } : q);
+        const prizes = this.state.prizes.map((q, k) => k === i ? { ...q, opened: true } : q); if (!p.bonus) this.monthAdd(p.reward.id);
         this.setState({ reveal: null, prizes, stage: 'result', result: p.reward, resultBonus: p.bonus, resultKind: p.kname });
       }, 2000);
     };
     const rvp = s.reveal ? s.prizes[s.reveal.i] : null;
     const r = s.result || { name: '', icon: '' };
     let resultNote = '언제 할지 엄마 아빠랑 정해요';
-    if (r.max) resultNote = '이번 달 남은 횟수 ' + Math.max(0, r.max - (s.used[r.id] || 0)) + '번';
+    if (r.max) resultNote = '이번 달 남은 횟수 ' + Math.max(0, r.max - (this.monthUsed()[r.id] || 0)) + '번';
     if (s.resultBonus) resultNote = '지금 바로 해 줘요!';
     const labelIds = s.prizes.filter((p) => !p.bonus && p.reward && p.reward.id).map((p) => p.reward.id);
     const kidName = this.real && this.real.kid;
