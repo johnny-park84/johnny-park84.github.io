@@ -815,11 +815,10 @@ class Component extends DCLogic {
     const w = this.wallet() || {}; this.saveWallet({ ...w, game, kid: kid.name, coins: this.state.coins || 0, test: !!this.opts().test, back: false });
   }
   /* 스티커 1개 = 코인 1개. 게임마다 필요한 코인, 코인 수에 따른 진짜 선물 최대 수 */
-  /* 하루 시작은 스티커 6개부터. 그다음엔 남은 코인으로 자유롭게: 수프는 재료 3개가 되어야 함(지난번 남은 재료 포함) */
+  /* 하루 시작은 스티커 6개부터. 그다음엔 남은 코인으로 자유롭게: 세 게임 모두 코인 1개부터 (수프 1그릇 = 코인 1개) */
   startMin() { return 6; }
   minCoins() {
-    let keep = 0; try { const kid = this.data().kids[this.state.kid].name; keep = Object.values((JSON.parse(localStorage.getItem('soupLeft') || '{}') || {})[kid] || {}).reduce((a, b) => a + b, 0); } catch (e) {}
-    return { claw: 1, fish: 1, soup: Math.max(1, 3 - keep) };
+    return { claw: 1, fish: 1, soup: 1 };
   }
   wallet() { try { return JSON.parse(localStorage.getItem('rewardToday') || 'null'); } catch (e) { return null; } }
   saveWallet(w) { try { localStorage.setItem('rewardToday', JSON.stringify({ ...w, t: Date.now() })); } catch (e) {} }
