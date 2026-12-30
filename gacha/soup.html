@@ -215,6 +215,7 @@ button,a,[tabindex]{outline:none}
 <text x="78" y="95" text-anchor="middle" font-family="Jua, sans-serif" font-size="28" fill="#FFFFFF" stroke="#2A1E10" stroke-width="5" paint-order="stroke">{{starLabel}}</text></svg></button>
 <div style="font-size: 16px; font-weight: 700; text-align: center; line-height: 1.6">아래 재료를 누르면 솥에 퐁당! 넣은 재료를 누르면 다시 꺼내요<br>비밀 레시피를 맞히면 두 병! 가끔은 펑! 탄 수프</div>
 </sc-if>
+<sc-if value="{{canStop}}" hint-placeholder-val="{{false}}"><button onClick="{{stopNow}}" style="height: 56px; padding: 0 26px; border-radius: 28px; border: 4px solid #2A1E10; background: #FFFFFF; color: #2A1E10; font-family: 'Jua', sans-serif; font-size: 22px">그만하고 열어 볼래!</button></sc-if>
 <sc-if value="{{isDone}}" hint-placeholder-val="{{false}}"><button onClick="{{toCollection}}" style="height: 84px; padding: 0 40px; border-radius: 42px; border: 4px solid #2A1E10; background: #E5484D; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 32px; box-shadow: 0 7px 0 #2A1E10; animation: pulse 1.2s ease-in-out infinite">마법 병 열어 보기</button></sc-if>
 </div>
 </sc-if>
@@ -245,7 +246,8 @@ button,a,[tabindex]{outline:none}
 <sc-if value="{{showLabelBtn}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
 <button onClick="{{printLabels}}" style="height: 60px; padding: 0 30px; border-radius: 30px; border: 4px solid #2A1E10; background: #FFC93C; font-family: 'Jua', sans-serif; font-size: 24px; color: #2A1E10">선물 라벨 뽑기 ({{labelCount}}장)</button>
 <span style="font-size: 16px; font-weight: 700">{{labelMsg}}</span></div></sc-if>
-<a href="index.html" style="height: 70px; padding: 0 40px; border-radius: 35px; border: 4px solid #2A1E10; background: #2F6FDE; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 28px; box-shadow: 0 6px 0 #2A1E10; display: flex; align-items: center; text-decoration: none">처음으로</a>
+<sc-if value="{{leftMore}}" hint-placeholder-val="{{false}}"><a href="index.html" onClick="{{goBack}}" style="height: 70px; padding: 0 40px; border-radius: 35px; border: 4px solid #2A1E10; background: #2F6FDE; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 28px; box-shadow: 0 6px 0 #2A1E10; display: flex; align-items: center; text-decoration: none">{{nextGameLabel}}</a></sc-if>
+<a href="index.html" style="height: 70px; padding: 0 40px; border-radius: 35px; border: 4px solid #2A1E10; background: #FFFFFF; color: #2A1E10; font-family: 'Jua', sans-serif; font-size: 28px; box-shadow: 0 6px 0 #2A1E10; display: flex; align-items: center; text-decoration: none">처음으로</a>
 </sc-if>
 </div></sc-if>
 <sc-if value="{{isResult}}" hint-placeholder-val="{{false}}">
@@ -355,7 +357,7 @@ class Component extends DCLogic {
     this.clearLater();
     this.real = this.today('soup');
     const test = !!this.opts().test || !!(this.real && this.real.test);
-    const tickets = this.real ? Math.max(1, Math.min(3, this.real.tickets || 1)) : Math.max(1, Math.min(3, Number(this.props.tickets) || 3));
+    const tickets = this.real ? Math.max(0, Math.min(3, (this.real.max === undefined ? (this.real.tickets || 1) : this.real.max) - (this.real.gifts || 0))) : Math.max(1, Math.min(3, Number(this.props.tickets) || 3));
     const searches = this.real ? Math.max(tickets * 2, this.real.stamps || tickets * 3) : 6;
     /* 이번 판에 숨은 재료: 50가지 중 12가지 */
     const pool = ING.map((g) => g.id).sort(() => Math.random() - 0.5).slice(0, 12);
@@ -373,11 +375,21 @@ class Component extends DCLogic {
       showBook: false, prompt: (this.real ? this.real.kid + '아,\n' : '') + '재료 세 개를 골라\n솥에 퐁당 넣어 봐!', result: null, resultBonus: false, reveal: null, labelMsg: '', soupMsg: ''
     };
   }
+  /* 코인 지갑(rewardToday): 남은 코인과 지금까지 열어 본 선물 수를 세 게임이 같이 씀 */
+  syncWallet(coins, gifts) {
+    if (!this.real || this.state.test) return;
+    const g = (this.real.gifts || 0) + gifts, k = coins + '|' + g; if (k === this.walletKey) return; this.walletKey = k;
+    try { const t = JSON.parse(localStorage.getItem('rewardToday') || 'null'); if (t) { t.coins = coins; t.gifts = g; t.t = Date.now(); localStorage.setItem('rewardToday', JSON.stringify(t)); } } catch (e) {}
+  }
+  giftsOpened() { return (this.state.prizes || []).filter((p) => !p.bonus && p.opened).length; }
+  goBack() { try { const t = JSON.parse(localStorage.getItem('rewardToday') || 'null'); if (t) { t.back = true; t.t = Date.now(); localStorage.setItem('rewardToday', JSON.stringify(t)); } } catch (e) {} }
+  walletCoins() { return this.real ? (this.real.coins || 0) : 0; }
   invTotal(inv) { return Object.values(inv || this.state.inv).reduce((a, b) => a + b, 0); }
   searchesLeft() { return this.state.test ? 99 : this.state.searches - this.state.used; }
   giftsGot() { return this.state.prizes.filter((p) => !p.bonus).length; }
 
   loop() {
+    if (this.real) this.syncWallet(this.walletCoins(), this.giftsOpened());
     if (this.state.stage === 'kitchen' || this.state.reveal) this.setState({ tick: performance.now() });
     this.raf = requestAnimationFrame(() => this.loop());
   }
@@ -529,9 +541,9 @@ class Component extends DCLogic {
     }, 1300);
   }
   /* 수프를 못 끓이고 남은 재료는 아이별로 보관했다가 다음 숲에서 이어 씀 */
-  keepLeft() {
+  keepLeft(more) {
     if (!this.real || this.state.test) return;
-    try { const all = JSON.parse(localStorage.getItem('soupLeft') || '{}') || {}; const inv = { ...this.state.inv }; this.state.sel.forEach((id) => { inv[id] = (inv[id] || 0) + 1; }); all[this.real.kid] = inv; localStorage.setItem('soupLeft', JSON.stringify(all)); localStorage.removeItem('soupInv'); } catch (e) {}
+    try { const all = JSON.parse(localStorage.getItem('soupLeft') || '{}') || {}; const inv = { ...this.state.inv }; this.state.sel.forEach((id) => { inv[id] = (inv[id] || 0) + 1; }); all[this.real.kid] = inv; localStorage.setItem('soupLeft', JSON.stringify(all)); if (more) localStorage.setItem('soupInv', JSON.stringify({ inv, t: Date.now() })); else localStorage.removeItem('soupInv'); } catch (e) {}
   }
   afterSoup() {
     this.cooking = false;
@@ -540,6 +552,7 @@ class Component extends DCLogic {
     const need = s.tickets - this.giftsGot();
     this.setState({ smoke: false, sparkle: false, rareFx: false, witch: 'idle', soupMsg: '', soupColor: '#8EE6C8' });
     if (left <= 0) { this.setState({ stage: 'done', prompt: (this.invTotal() > 0 ? '남은 재료 ' + this.invTotal() + '개는\n다음에 또 쓰자!' : '재료를 다 썼어!') + '\n마법 병을 열어 보자!' }); this.keepLeft(); return; }
+    this.keepLeft(true);
     this.setState({ prompt: '좋았어!\n다음 재료를 골라 봐!' });
   }
 
@@ -646,6 +659,10 @@ class Component extends DCLogic {
       prompt: s.prompt,
       isForest: st === 'forest', isKitchen: st === 'kitchen' || st === 'done', isDone: st === 'done',
       ...(() => { const n = s.prizes.length; let z = 1; while (z > 0.25 && Math.ceil(n / Math.floor((1220 / z + 18) / 218)) * 265 * z > 440) z -= 0.02; return { pzZoom: z.toFixed(2), pzW: Math.floor(1220 / z) }; })(),
+      canStop: st === 'kitchen' && !this.cooking && s.sel.length === 0 && s.prizes.length > 0,
+      stopNow: () => { this.keepLeft(); this.setState({ stage: 'done', prompt: '남은 재료 ' + this.invTotal() + '개는\n다음에 또 쓰자!\n마법 병을 열어 보자!' }); },
+      leftMore: test || this.walletCoins() > 0, nextGameLabel: test ? '다른 게임 하러 가기' : '남은 코인 ' + this.walletCoins() + '개로 다른 게임 하기',
+      goBack: () => { this.syncWallet(this.walletCoins(), this.giftsOpened()); this.goBack(); },
       isCollection: st === 'collection', isResult: st === 'result',
       title: st === 'forest' ? '마법 숲 재료 찾기' : '꼬마 마녀 수프',
       /* 숲 */
