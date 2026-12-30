@@ -10,3 +10,10 @@
 
 `main`에 `android/` 변경이 올라오면 GitHub Actions가 APK와 AAB를 만들어 Releases에 올려요.
 비밀값: `SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `PLAY_SERVICE_ACCOUNT_JSON`
+
+## 숲속 볼링장
+
+웹캠 앞에서 팔을 휘둘러 공을 굴리는 가족 볼링 게임이에요. 노트북 크롬에서 열고 TV로 띄워서 해요.
+
+* 웹 앱: https://johnny-park84.github.io/bowling/ (`bowling/` 폴더)
+* three.js, Rapier, MediaPipe Pose 사용
