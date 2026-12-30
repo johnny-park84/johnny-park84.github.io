@@ -69,10 +69,10 @@ button,a,[tabindex]{outline:none}
 <button onClick="{{goHome}}" style="height: 52px; padding: 0 22px; border-radius: 26px; border: 3px solid #2A1E10; background: #FFFFFF; font-size: 18px; font-weight: 700; color: #2A1E10">처음으로</button>
 </sc-if>
 <sc-if value="{{isHome}}" hint-placeholder-val="{{true}}">
-<button onClick="{{toggleLabel}}" style="height: 52px; padding: 0 18px; border-radius: 26px; border: 3px solid #2A1E10; background: {{labelBg}}; font-size: 17px; font-weight: 700; color: #2A1E10">라벨 뽑기 {{labelText}}</button>
+
 <button onClick="{{toggleTest}}" style="height: 52px; padding: 0 18px; border-radius: 26px; border: 3px solid #2A1E10; background: {{testBg}}; font-size: 17px; font-weight: 700; color: #2A1E10">테스트 모드 {{testText}}</button>
 </sc-if>
-<sc-if value="{{navFree}}" hint-placeholder-val="{{true}}"><a href="settings.html" style="height: 52px; padding: 0 22px; border-radius: 26px; border: 3px solid #2A1E10; background: #FFFFFF; font-size: 18px; font-weight: 700; display: flex; align-items: center; text-decoration: none; box-sizing: border-box">보상 설정</a></sc-if>
+
 </div>
 </div>
 
@@ -419,7 +419,7 @@ button,a,[tabindex]{outline:none}
 </div>
 </sc-if>
 <sc-if value="{{pz.opened}}" hint-placeholder-val="{{false}}">
-<span style="padding: 5px 14px; border-radius: 14px; background: {{pz.tagBg}}; color: #FFFFFF; font-size: 16px; font-weight: 700">{{pz.tag}}</span>
+<svg width="58" height="58" viewBox="0 0 24 24" style="overflow: visible" stroke="#2A1E10" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{pz.icon}}" fill="{{pz.fill}}" stroke-width="1.2"/><path d="{{pz.face}}" fill="none" stroke-width="1.1"/></svg>
 <span style="font-family: 'Jua', sans-serif; font-size: 24px; text-align: center; line-height: 1.2">{{pz.name}}</span>
 </sc-if>
 <sc-if value="{{pz.closed}}" hint-placeholder-val="{{true}}">
@@ -506,9 +506,7 @@ button,a,[tabindex]{outline:none}
 <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding-bottom: 40px; position: relative; z-index: 2">
 <span style="font-family: 'Jua', sans-serif; font-size: 36px; background: #FFF3D6; padding: 4px 20px; border-radius: 20px">{{resultTitle}}</span>
 <div style="width: 620px; box-sizing: border-box; background: #FFFFFF; border: 5px solid #2A1E10; border-radius: 36px; padding: 32px 40px; display: flex; flex-direction: column; align-items: center; gap: 18px; box-shadow: 0 10px 0 #2A1E10; animation: pop 0.6s ease-out">
-<div style="width: 140px; height: 140px; border-radius: 50%; border: 5px solid #2A1E10; box-sizing: border-box; background: {{capColor}}; display: flex; align-items: center; justify-content: center">
-<svg width="76" height="76" viewBox="0 0 24 24" fill="none" stroke="#2A1E10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{result.icon}}"/></svg>
-</div>
+<svg width="190" height="190" viewBox="0 0 24 24" style="overflow: visible" stroke="#2A1E10" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{result.icon}}" fill="{{result.fill}}" stroke-width="1.2"/><path d="{{result.face}}" fill="none" stroke-width="1.1"/></svg>
 <span style="font-family: 'Jua', sans-serif; font-size: 60px; text-align: center; line-height: 1.15">{{result.name}}</span>
 <span style="font-size: 20px; font-weight: 700">{{resultNote}}</span>
 </div>
@@ -834,7 +832,7 @@ class Component extends DCLogic {
   }
   walletOf(name) { const c = this.wallet(), w = c && c.kid === name && !c.test ? c : this.others()[name]; return w && !w.test && (w.coins || 0) > 0 && this.sameDay(w) ? w : null; }
   resume(name) { const w = this.walletOf(name); if (!w) return false; this.stash(); this.saveWallet({ ...w, back: false }); this.setState({ ...this.fromWallet(w), visited: true }); return true; }
-  fromWallet(w) { return { screen: 'choose', stamps: w.stamps || 0, coins: w.coins || 0, tickets: Math.max(0, (w.max || 0) - (w.gifts || 0)), prizes: [], played: false, phase: 'idle', pin: '', wrong: false, noTicket: false }; }
+  fromWallet(w) { return { screen: 'choose', stamps: w.stamps || 0, coins: w.coins || 0, tickets: 0, prizes: [], played: false, phase: 'idle', pin: '', wrong: false, noTicket: false }; }
   startWallet() {
     const n = this.state.stamps || 0;
     const w = { kid: this.data().kids[this.state.kid].name, stamps: n, coins: n, max: this.giftsFor(n), gifts: 0, test: !!this.opts().test, day: this.dayOf(Date.now()) };
@@ -850,7 +848,7 @@ class Component extends DCLogic {
     this.saveWallet(w);
   }
   leaveClaw() { this.syncClawNow(); const rr = this.resetClaw(); const w = this.wallet(); this.setState({ ...rr, ...(w && (w.test || this.sameDay(w)) ? this.fromWallet(w) : { screen: 'home' }), visited: true }); }
-  giftsFor(n) { return n >= 10 ? 3 : (n >= 6 ? 2 : (n >= 1 ? 1 : 0)); }
+  giftsFor(n) { return 0; } /* 지금은 선물 없이 모양만 */
   canPlay(g) { return !!this.opts().test || (this.state.coins || 0) >= this.minCoins()[g]; }
   sayNo(g) {
     this.tone(260, 0, 0.12, 'sine', 0.09); this.tone(210, 0.14, 0.2, 'sine', 0.09);
@@ -966,10 +964,7 @@ class Component extends DCLogic {
         { id: 'plane', name: '아빠 비행기 태우기', w: 30, icon: I.plane }
       ]
     };
-    const bonusPool = [
-      { name: '뽀뽀해 주기', icon: I.heart }, { name: '하이파이브 하기', icon: I.star }, { name: '꼭 안아 주기', icon: I.heart },
-      { name: '간지럼 10초', icon: I.smile }, { name: '칭찬 한마디', icon: I.star }, { name: '박수 짝짝짝', icon: I.star }
-    ];
+    const bonusPool = [{"name": "노란 별", "icon": "M12 2.4l2.95 6.1 6.65.9-4.85 4.65 1.2 6.6L12 17.45l-5.95 3.2 1.2-6.6L2.4 9.4l6.65-.9z", "fill": "#FFD34D", "face": "M9.7 11.6h.01M14.3 11.6h.01M10.9 13.1q1.1 1.1 2.2 0"}, {"name": "분홍 별", "icon": "M12 2.4l2.95 6.1 6.65.9-4.85 4.65 1.2 6.6L12 17.45l-5.95 3.2 1.2-6.6L2.4 9.4l6.65-.9z", "fill": "#FF9EC2", "face": "M9.7 11.6h.01M14.3 11.6h.01M10.9 13.1q1.1 1.1 2.2 0"}, {"name": "하늘색 별", "icon": "M12 2.4l2.95 6.1 6.65.9-4.85 4.65 1.2 6.6L12 17.45l-5.95 3.2 1.2-6.6L2.4 9.4l6.65-.9z", "fill": "#8FD3FF", "face": "M9.7 11.6h.01M14.3 11.6h.01M10.9 13.1q1.1 1.1 2.2 0"}, {"name": "빨간 하트", "icon": "M12 21C5 16.2 2.3 12.6 2.3 8.7 2.3 5.6 4.6 3.4 7.4 3.4c1.9 0 3.6 1 4.6 2.7 1-1.7 2.7-2.7 4.6-2.7 2.8 0 5.1 2.2 5.1 5.3 0 3.9-2.7 7.5-9.7 12.3z", "fill": "#FF6B6B", "face": "M9.7 10.6h.01M14.3 10.6h.01M10.9 12.1q1.1 1.1 2.2 0"}, {"name": "분홍 하트", "icon": "M12 21C5 16.2 2.3 12.6 2.3 8.7 2.3 5.6 4.6 3.4 7.4 3.4c1.9 0 3.6 1 4.6 2.7 1-1.7 2.7-2.7 4.6-2.7 2.8 0 5.1 2.2 5.1 5.3 0 3.9-2.7 7.5-9.7 12.3z", "fill": "#FF9EC2", "face": "M9.7 10.6h.01M14.3 10.6h.01M10.9 12.1q1.1 1.1 2.2 0"}, {"name": "보라 하트", "icon": "M12 21C5 16.2 2.3 12.6 2.3 8.7 2.3 5.6 4.6 3.4 7.4 3.4c1.9 0 3.6 1 4.6 2.7 1-1.7 2.7-2.7 4.6-2.7 2.8 0 5.1 2.2 5.1 5.3 0 3.9-2.7 7.5-9.7 12.3z", "fill": "#C3A2FF", "face": "M9.7 10.6h.01M14.3 10.6h.01M10.9 12.1q1.1 1.1 2.2 0"}, {"name": "노란 달", "icon": "M20.5 14.8A9 9 0 1 1 9.6 3.2 7.2 7.2 0 0 0 20.5 14.8z", "fill": "#FFD34D", "face": ""}, {"name": "주황 해", "icon": "M12.00 2.00 L13.92 4.85 L17.00 3.34 L17.23 6.77 L20.66 7.00 L19.15 10.08 L22.00 12.00 L19.15 13.92 L20.66 17.00 L17.23 17.23 L17.00 20.66 L13.92 19.15 L12.00 22.00 L10.08 19.15 L7.00 20.66 L6.77 17.23 L3.34 17.00 L4.85 13.92 L2.00 12.00 L4.85 10.08 L3.34 7.00 L6.77 6.77 L7.00 3.34 L10.08 4.85Z", "fill": "#FFB04D", "face": "M9.7 11.6h.01M14.3 11.6h.01M10.9 13.1q1.1 1.1 2.2 0"}, {"name": "분홍 꽃", "icon": "M15.10 6.63A3.6 3.6 0 1 1 18.20 12.00A3.6 3.6 0 1 1 15.10 17.37A3.6 3.6 0 1 1 8.90 17.37A3.6 3.6 0 1 1 5.80 12.00A3.6 3.6 0 1 1 8.90 6.63A3.6 3.6 0 1 1 15.10 6.63Z", "fill": "#FF9EC2", "face": "M9.7 11.6h.01M14.3 11.6h.01M10.9 13.1q1.1 1.1 2.2 0"}, {"name": "노란 꽃", "icon": "M15.10 6.63A3.6 3.6 0 1 1 18.20 12.00A3.6 3.6 0 1 1 15.10 17.37A3.6 3.6 0 1 1 8.90 17.37A3.6 3.6 0 1 1 5.80 12.00A3.6 3.6 0 1 1 8.90 6.63A3.6 3.6 0 1 1 15.10 6.63Z", "fill": "#FFD34D", "face": "M9.7 11.6h.01M14.3 11.6h.01M10.9 13.1q1.1 1.1 2.2 0"}, {"name": "보라 꽃", "icon": "M15.10 6.63A3.6 3.6 0 1 1 18.20 12.00A3.6 3.6 0 1 1 15.10 17.37A3.6 3.6 0 1 1 8.90 17.37A3.6 3.6 0 1 1 5.80 12.00A3.6 3.6 0 1 1 8.90 6.63A3.6 3.6 0 1 1 15.10 6.63Z", "fill": "#C3A2FF", "face": "M9.7 11.6h.01M14.3 11.6h.01M10.9 13.1q1.1 1.1 2.2 0"}, {"name": "하늘색 구름", "icon": "M7 19a4.6 4.6 0 0 1-.6-9.2A6 6 0 0 1 17.8 9 5 5 0 0 1 17.5 19z", "fill": "#8FD3FF", "face": "M9.7 13.4h.01M14.3 13.4h.01M10.9 14.9q1.1 1.1 2.2 0"}, {"name": "파란 물방울", "icon": "M12 2.5c3.6 4.6 6.5 8 6.5 11.8a6.5 6.5 0 0 1-13 0c0-3.8 2.9-7.2 6.5-11.8z", "fill": "#6FB6FF", "face": "M9.7 14h.01M14.3 14h.01M10.9 15.5q1.1 1.1 2.2 0"}, {"name": "초록 보석", "icon": "M7 4h10l4.5 5.5L12 21 2.5 9.5z", "fill": "#7FD98A", "face": "M9.7 10h.01M14.3 10h.01M10.9 11.5q1.1 1.1 2.2 0"}, {"name": "분홍 보석", "icon": "M7 4h10l4.5 5.5L12 21 2.5 9.5z", "fill": "#FF9EC2", "face": "M9.7 10h.01M14.3 10h.01M10.9 11.5q1.1 1.1 2.2 0"}, {"name": "노란 왕관", "icon": "M3 19V7.5l4.8 4L12 4.5l4.2 7 4.8-4V19z", "fill": "#FFD34D", "face": "M9.7 14.4h.01M14.3 14.4h.01M10.9 15.9q1.1 1.1 2.2 0"}];
     const kids = [
       { name: '혜빈', initial: '혜', call: '혜빈아', color: '#FFB4A8', board: '스티커 1개 = 코인 1개', pool: 'mix', tiers: [{ label: '오늘 뽑기', pool: 'mix' }] },
       { name: '수빈', initial: '수', call: '수빈아', color: '#A8D8FF', board: '스티커 1개 = 코인 1개', pool: 'mix', tiers: [{ label: '오늘 뽑기', pool: 'mix' }] },
@@ -1411,7 +1406,7 @@ class Component extends DCLogic {
     const r = s.result || pools.small[0];
     let resultNote = '언제 할지 엄마 아빠랑 정해요';
     if (r.max) resultNote = '이번 달 남은 횟수 ' + Math.max(0, r.max - (this.monthUsed()[r.id] || 0)) + '번';
-    if (s.resultBonus) resultNote = '지금 바로 해 줘요!';
+    if (s.resultBonus) resultNote = '참 예쁘다!';
     const balls = [
       [20, 180, '#FFC93C'], [78, 200, '#7CC4FF'], [138, 210, '#FF8A80'], [196, 196, '#9BE38A'], [250, 170, '#C9A4FF'],
       [48, 124, '#FF8A80'], [108, 146, '#C9A4FF'], [168, 140, '#FFC93C'], [226, 112, '#7CC4FF'], [140, 84, '#9BE38A']
@@ -1419,7 +1414,7 @@ class Component extends DCLogic {
     const two = (s.slotDolls || []).length > 1;
     const giftsGot = (s.prizes || []).filter((p) => p.gift).length;
     const prompts = isClaw
-      ? { idle: s.coinIn ? '좋아!\n조이스틱으로 옮기고\n별 버튼을 꾹!' : (!s.played || s.lastGot < 0 ? kid.call + ',\n코인을 투입구에\n쏙 넣어 봐!' : (s.lastGot > 0 ? '인형 획득!\n코인을 또 넣어 봐!' : (this.refunded ? '아깝다!\n이번 코인은\n돌려줄게!' : '아깝다!\n코인을 또 넣어 봐!'))), grabbing: '쑤우욱...\n두근두근!', got: '인형 획득!\n무슨 선물이\n들었을까?', reveal: '두근두근...', split: '짜잔!', allDone: '코인을 다 썼어!\n오늘 뽑은 인형을\n한꺼번에 열어 보자!' }
+      ? { idle: s.coinIn ? '좋아!\n조이스틱으로 옮기고\n별 버튼을 꾹!' : (!s.played || s.lastGot < 0 ? kid.call + ',\n코인을 투입구에\n쏙 넣어 봐!' : (s.lastGot > 0 ? '인형 획득!\n코인을 또 넣어 봐!' : (this.refunded ? '아깝다!\n이번 코인은\n돌려줄게!' : '아깝다!\n코인을 또 넣어 봐!'))), grabbing: '쑤우욱...\n두근두근!', got: '인형 획득!\n무슨 모양이\n들었을까?', reveal: '두근두근...', split: '짜잔!', allDone: '코인을 다 썼어!\n오늘 뽑은 인형을\n한꺼번에 열어 보자!' }
       : { idle: kid.call + ',\n손잡이를\n돌려 봐!', turning: '드르륵\n드르륵...', dropped: '캡슐이\n나왔어!\n눌러서 열어 봐!' };
     const first = this.delivered[0];
     const flip = (dir) => startMove(dir);
@@ -1522,7 +1517,7 @@ class Component extends DCLogic {
       confetti: this.confetti,
       result: r,
       resultNote,
-      showLabelBtn: !!this.opts().label && labelIds.length > 0 && s.screen === 'collection' && (s.prizes || []).every((p) => p.opened),
+      showLabelBtn: false,
       labelCount: labelIds.length,
       labelMsg: s.labelMsg || '라벨 프린터를 켜 두세요',
       printLabels: () => this.printLabels(labelIds),
@@ -1560,16 +1555,16 @@ class Component extends DCLogic {
       })),
       isCollection: s.screen === 'collection',
       ...(() => { /* 카드 220x337, 놓을 자리 1200x500 */ const n = (s.prizes || []).length; let z = 1; while (z > 0.3 && Math.ceil(n / Math.floor((1200 / z + 20) / 240)) * 357 * z > 520) z -= 0.02; return { pzZoom: z.toFixed(2), pzW: Math.floor(1200 / z) }; })(),
-      prizes: (s.prizes || []).map((p, i) => ({ doll: p.doll || { c: '#FFFFFF', strap: false, isBear: true, isBunny: false, isCat: false, isChick: false, notChick: true }, isDoll: p.kind !== 'note', isNote: p.kind === 'note', closedText: p.kind === 'note' ? '보너스 쪽지 열기' : '눌러서 열어 봐!', opened: p.opened, closed: !p.opened, name: p.reward.name, tag: p.kkwang ? '보너스' : (p.bonus ? '보너스' : '선물'), tagBg: p.bonus ? '#7B5CE0' : '#E5484D', anim: p.opened ? 'none' : 'pulse 1.2s ease-in-out infinite', open: openPrize(i) })),
-      collectTitle: kid.name + '이가 오늘 뽑은 선물',
-      collectHint: (s.prizes || []).some((p) => !p.opened) ? '인형을 하나씩 눌러서 열어 봐!' : '언제 할지 엄마 아빠랑 정해요. 보너스는 지금 바로!',
+      prizes: (s.prizes || []).map((p, i) => ({ doll: p.doll || { c: '#FFFFFF', strap: false, isBear: true, isBunny: false, isCat: false, isChick: false, notChick: true }, isDoll: p.kind !== 'note', isNote: p.kind === 'note', closedText: p.kind === 'note' ? '쪽지 열기' : '눌러서 열어 봐!', opened: p.opened, closed: !p.opened, name: p.reward.name, icon: p.reward.icon, fill: p.reward.fill, face: p.reward.face, tag: p.kkwang ? '보너스' : (p.bonus ? '보너스' : '선물'), tagBg: p.bonus ? '#7B5CE0' : '#E5484D', anim: p.opened ? 'none' : 'pulse 1.2s ease-in-out infinite', open: openPrize(i) })),
+      collectTitle: kid.name + '이가 오늘 모은 모양',
+      collectHint: (s.prizes || []).some((p) => !p.opened) ? '인형을 하나씩 눌러서 열어 봐!' : '예쁜 모양을 모두 모았어!',
       showBackToCollection: isClaw,
       showHomeOnResult: !isClaw,
-      resultNextLabel: (s.prizes || []).some((p) => !p.opened) ? '다른 인형 열기' : '오늘 선물 모아 보기',
+      resultNextLabel: (s.prizes || []).some((p) => !p.opened) ? '다른 인형 열기' : '오늘 모양 모아 보기',
       resultNext: () => this.setState({ screen: 'collection', phase: 'idle' }),
       allOpened: (s.prizes || []).every((p) => p.opened),
       backToCollection: () => this.setState({ screen: 'collection' }),
-      resultTitle: s.resultNoteKind === 'note' ? '보너스 선물은' : (s.resultBonus ? '보너스 선물은' : kid.name + '이가 뽑은 선물은'),
+      resultTitle: '인형이 들고 있던 모양은',
       hasBonus: false,
       bonuses: s.bonuses || []
     };
