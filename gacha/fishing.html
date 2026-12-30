@@ -379,7 +379,7 @@ class Component extends DCLogic {
   giftsGot() { return this.state.prizes.filter((p) => !p.bonus).length; }
   baitLeft() { return this.state.test ? 99 : this.state.bait - this.state.baitUsed; }
   /* 코인이 남은 선물 수만큼만 남았으면 꼭 잡히게 함 */
-  must() { const need = this.state.tickets - this.giftsGot(); return !this.state.test && need > 0 && this.baitLeft() <= need; }
+  must() { const need = this.state.tickets - this.giftsGot(); return !this.state.test && (this.baitLeft() <= 1 || (need > 0 && this.baitLeft() <= need)); } /* 마지막 미끼도 무조건 성공 */
 
   /* 매 프레임: 찌 움직임, 감기 줄다리기 */
   loop() {

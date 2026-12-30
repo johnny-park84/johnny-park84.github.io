@@ -833,7 +833,7 @@ class Component extends DCLogic {
     else {
       /* 선물 수만큼은 꼭 뽑히게: 남은 코인으로 모자라면 코인을 돌려줌 */
       const need = (this.state.tickets || 0) - (this.state.prizes || []).filter((p) => p.gift).length;
-      if (need > left) { left += 1; refund = true; }
+      if (need > left || this.lastGrab) { left += 1; refund = true; }
       this.setState({ tries: (this.state.tries || 0) + 1, ticketsLeft: left });
     }
     this.refunded = refund;
@@ -1155,14 +1155,17 @@ class Component extends DCLogic {
     /* 집게 잡기 */
     const attempt = (s.tries || 0) + 1;
     const rate = attempt === 1 ? 0.1 : (attempt === 2 ? 0.22 : 0.5);
-    const grab = () => {
-      if (this.state.phase !== 'idle' || this.moveRaf) return;
+    const grab = (auto) => {
+      if (auto !== 'auto' && (this.state.phase !== 'idle' || this.moveRaf)) return;
       if (!this.state.coinIn) { needCoin(); return; }
       const coins = (this.state.ticketsLeft || 0) + 1; /* 지금 넣은 코인 포함 */
       const need = (this.state.tickets || 0) - (this.state.prizes || []).filter((p) => p.gift).length;
-      const must = need > 0 && coins <= need;
+      const last = !this.opts().test && coins <= 1; /* 마지막 코인은 무조건 성공 */
+      const must = last || (need > 0 && coins <= need);
+      this.lastGrab = last;
       const B = this.bodies;
       const X = this.state.clawX + 32;
+      const reachAt = (X) => {
       const cands = [];
       B.forEach((b) => {
         if (Math.abs(b.cx - X) <= 18) cands.push({ b, mode: 'body', top: b.cy - 28 });
@@ -1171,12 +1174,25 @@ class Component extends DCLogic {
           if (Math.abs(sx - X) <= 16 && sy < b.cy + 28) cands.push({ b, mode: 'strap', top: sy - 8 });
         }
       });
+      const maxRope = Math.abs(X - 70) < 32 ? 168 : 262;
+      return cands.filter((c) => c.top - 26 <= maxRope);
+      };
       const nearWall = Math.abs(X - 70) < 32;
       const maxRope = nearWall ? 168 : 262;
-      const reach = cands.filter((c) => c.top - 26 <= maxRope);
+      const reach = reachAt(X);
       /* 고리는 집게 발이 살짝 파고들어 걸 수 있어서 12px 더 아래에 있어도 먼저 걸림 */
       reach.sort((p, q) => (p.top - (p.mode === 'strap' ? 12 : 0)) - (q.top - (q.mode === 'strap' ? 12 : 0)));
       const primary = reach[0] || null;
+      if (must && !primary && auto !== 'auto') {
+        /* 꼭 잡아야 하는데 아래에 인형이 없으면 가장 가까운 인형 위로 살짝 옮겨 감 */
+        const xs = B.filter((b) => b.cx > 90).map((b) => Math.max(-10, Math.min(456, b.cx - 32))).filter((x) => reachAt(x + 32).length).sort((a, b) => Math.abs(a + 32 - X) - Math.abs(b + 32 - X));
+        if (xs.length) {
+          this.setState({ phase: 'grabbing', miss: false, nudge: '', clawDur: 0.6, clawX: xs[0] });
+          this.tone(660, 0, 0.1, 'triangle', 0.08); this.tone(880, 0.12, 0.14, 'triangle', 0.08);
+          this.later(() => grab('auto'), 700);
+          return;
+        }
+      }
       let second = null;
       if (primary) {
         second = reach.find((c) => c.b !== primary.b && c.top <= primary.top + 36 && (c.mode === 'strap' || primary.mode === 'strap')) || null;
@@ -1427,13 +1443,13 @@ class Component extends DCLogic {
       prompt: prompts[ph] || prompts.idle,
       joyTilt: s.moving ? (s.joyTiltV || 0) : 0,
       joyBase: s.moving ? '#FFD3E0' : '#FFF3C4',
-      starAction: isClaw && ph === 'idle' ? grab : () => {},
+      starAction: isClaw && ph === 'idle' ? () => grab() : () => {},
       starFill: isClaw && ph === 'idle' && s.coinIn ? '#FF7AA8' : '#C9B6D6',
       starInner: isClaw && ph === 'idle' && s.coinIn ? '#FFB3CD' : '#DCD0E6',
       starLabel: isClaw && ph === 'idle' ? '잡기!' : '...',
       starDy: isClaw && ph === 'idle' && s.coinIn ? 0 : 4,
       showSideAction: !isClaw || ph === 'allDone' || ph === 'dropped',
-      mainAction: ph === 'allDone' ? () => this.setState({ screen: 'collection', phase: 'idle' }) : (ph === 'dropped' ? openCap : (isClaw ? grab : turn)),
+      mainAction: ph === 'allDone' ? () => this.setState({ screen: 'collection', phase: 'idle' }) : (ph === 'dropped' ? openCap : (isClaw ? () => grab() : turn)),
       actionLabel: ph === 'allDone' ? '한꺼번에 열기' : (ph === 'dropped' ? (isClaw ? '인형 열기' : '캡슐 열기') : (ph === 'idle' ? (isClaw ? '잡기!' : '돌리기') : '두근두근...')),
       actionBg: (ph === 'turning' || ph === 'grabbing' || ph === 'got' || ph === 'reveal' || ph === 'split') ? '#8C7B66' : ((ph === 'dropped' || ph === 'allDone') ? '#E5484D' : '#2F6FDE'),
       showReveal: ph === 'reveal' || ph === 'split',
