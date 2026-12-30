@@ -37,6 +37,8 @@ button{font-family:inherit;cursor:pointer}
 @keyframes drift{0%{transform:translate(0,0)}100%{transform:translate(-90px,30px)}}
 @keyframes cloud{0%{transform:translateX(0)}100%{transform:translateX(40px)}}
 @keyframes rise{0%{transform:translateY(30px) scale(.4);opacity:0}60%{transform:translateY(-14px) scale(1.1);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes wormHint{0%{transform:translate(0,0);opacity:0}15%{opacity:1}80%{transform:translate(80px,-86px);opacity:1}100%{transform:translate(80px,-86px);opacity:0}}
+@keyframes castHint{0%,100%{transform:translate(8px,0)}50%{transform:translate(-14px,6px)}}
 @keyframes shakeBar{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 </style>
 
@@ -145,18 +147,29 @@ button,a,[tabindex]{outline:none}
 </svg>
 <div style="position: absolute; left: 140px; top: 52px; white-space: nowrap; font-family: 'Jua', sans-serif; font-size: 22px">잡은 친구 {{fishCount}}마리</div>
 </div>
+<sc-if value="{{showHook}}" hint-placeholder-val="{{true}}"><svg style="position: absolute; left: 0; top: 0; overflow: visible; z-index: 12" width="760" height="650" viewBox="0 0 760 650" aria-hidden="true"><g style="transform: translate({{hookPX}}px, {{hookPY}}px)">
+<sc-if value="{{showTarget}}" hint-placeholder-val="{{true}}"><circle cx="0" cy="8" r="34" fill="#FFF3C4" opacity="0.75"/><circle cx="0" cy="8" r="34" fill="none" stroke="#E5484D" stroke-width="4" stroke-dasharray="9 7" style="transform-box: fill-box; transform-origin: center; animation: spin 7s linear infinite"/></sc-if>
+<path d="M0 -4 V10 A8 8 0 0 1 -16 10 V4 L-11 9" fill="none" stroke="#2A1E10" stroke-width="7" stroke-linecap="round"/><path d="M0 -4 V10 A8 8 0 0 1 -16 10 V4 L-11 9" fill="none" stroke="#D8DEE6" stroke-width="3" stroke-linecap="round"/>
+<sc-if value="{{baited}}" hint-placeholder-val="{{false}}"><g transform="translate(-26 6)"><path d="M4 20 Q10 4 18 14 T32 12" fill="none" stroke="#2A1E10" stroke-width="12" stroke-linecap="round"/><path d="M4 20 Q10 4 18 14 T32 12" fill="none" stroke="#FF9EB8" stroke-width="7" stroke-linecap="round"/><circle cx="31" cy="10" r="1.6" fill="#2A1E10"/></g></sc-if></g></svg></sc-if>
+<div style="position: absolute; left: 432px; top: 520px; width: 92px; height: 84px; z-index: 11; animation: {{tinAnim}}">
+<svg style="position: absolute; left: 0; top: 12px" width="92" height="30" viewBox="0 0 92 30" aria-hidden="true"><ellipse cx="46" cy="15" rx="42" ry="12" fill="#6B4423" stroke="#2A1E10" stroke-width="4"/></svg>
+<sc-for list="{{tinWorms}}" as="tw" hint-placeholder-count="6"><div style="position: absolute; left: {{tw.x}}px; top: {{tw.y}}px; animation: wiggle 1.3s ease-in-out {{tw.dl}}s infinite"><svg width="36" height="28" viewBox="0 0 36 28" aria-hidden="true"><path d="M4 20 Q10 4 18 14 T32 12" fill="none" stroke="#2A1E10" stroke-width="12" stroke-linecap="round"/><path d="M4 20 Q10 4 18 14 T32 12" fill="none" stroke="#FF9EB8" stroke-width="7" stroke-linecap="round"/><circle cx="31" cy="10" r="1.6" fill="#2A1E10"/></svg></div></sc-for>
+<svg style="position: absolute; left: 0; top: 24px" width="92" height="60" viewBox="0 0 92 60" aria-hidden="true"><path d="M4 4 Q46 24 88 4 L82 48 Q46 62 10 48Z" fill="#9CC9F5" stroke="#2A1E10" stroke-width="4" stroke-linejoin="round"/><text x="46" y="42" text-anchor="middle" font-family="Jua, sans-serif" font-size="21" fill="#2A1E10">미끼</text></svg></div>
+<sc-if value="{{showWormArrow}}" hint-placeholder-val="{{true}}"><svg style="position: absolute; left: 0; top: 0; z-index: 12" width="760" height="650" viewBox="0 0 760 650" aria-hidden="true"><path d="M482 508 Q490 440 536 420" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 17"/><path d="M482 508 Q490 440 536 420" fill="none" stroke="#E5484D" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 17"/><g style="animation: wormHint 1.8s ease-in-out infinite"><g transform="translate(460 492)"><path d="M4 20 Q10 4 18 14 T32 12" fill="none" stroke="#2A1E10" stroke-width="12" stroke-linecap="round"/><path d="M4 20 Q10 4 18 14 T32 12" fill="none" stroke="#FF9EB8" stroke-width="7" stroke-linecap="round"/><circle cx="31" cy="10" r="1.6" fill="#2A1E10"/></g></g></svg></sc-if>
+<sc-if value="{{showCastArrow}}" hint-placeholder-val="{{false}}"><svg style="position: absolute; left: 0; top: 0; z-index: 12; animation: castHint 1.3s ease-in-out infinite" width="760" height="650" viewBox="0 0 760 650" aria-hidden="true"><path d="M560 235 Q470 170 385 262" fill="none" stroke="#2A1E10" stroke-width="17" stroke-linecap="round"/><path d="M418 236 L380 270 L384 218" fill="none" stroke="#2A1E10" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M560 235 Q470 170 385 262" fill="none" stroke="#FFC93C" stroke-width="8" stroke-linecap="round"/><path d="M418 236 L380 270 L384 218" fill="none" stroke="#FFC93C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
+<sc-if value="{{hasWorm}}" hint-placeholder-val="{{false}}"><svg style="position: absolute; left: {{wormX}}px; top: {{wormY}}px; margin: -34px 0 0 -36px; z-index: 14" width="72" height="56" viewBox="0 0 36 28" aria-hidden="true"><path d="M4 20 Q10 4 18 14 T32 12" fill="none" stroke="#2A1E10" stroke-width="12" stroke-linecap="round"/><path d="M4 20 Q10 4 18 14 T32 12" fill="none" stroke="#FF9EB8" stroke-width="7" stroke-linecap="round"/><circle cx="31" cy="10" r="1.6" fill="#2A1E10"/></svg></sc-if>
 </div>
+<div onPointerDown="{{sceneDown}}" onPointerMove="{{sceneMove}}" onPointerUp="{{sceneUp}}" onPointerCancel="{{sceneUp}}" onContextMenu="{{noMenu}}" aria-label="미끼 끼우고 던지는 곳" style="position: absolute; left: -5px; top: -5px; width: 760px; height: 650px; z-index: 20; touch-action: none"></div>
 </div>
 <div style="position: absolute; left: 830px; top: 118px; width: 420px; display: flex; flex-direction: column; align-items: center; gap: 14px; z-index: 20">
 <div style="display: flex; align-items: center; gap: 12px; align-self: flex-start">
 <div style="width: 72px; height: 72px; border-radius: 50%; border: 4px solid #2A1E10; box-sizing: border-box; background: {{kidColor}}; display: flex; align-items: center; justify-content: center; font-family: 'Jua', sans-serif; font-size: 36px">{{kidInitial}}</div>
 <div style="display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 22px; background: #2A1E10; color: #FFFFFF; font-size: 17px; font-weight: 700">
-<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14c0-5 4-9 8-9 3 0 5 2 5 4s-2 3-4 3-3 1-3 3 1 3 3 3" fill="none" stroke="#FF9EB8" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="7.5" r="1.2" fill="#2A1E10"/></svg>
-<span>미끼 {{baitLabel}}</span><span style="opacity: 0.4">|</span><span>선물</span>
-<sc-for list="{{ticketDots}}" as="td" hint-placeholder-count="3"><svg width="28" height="21" viewBox="0 0 30 22" aria-hidden="true"><path d="M2 2h26v6a3 3 0 0 0 0 6v6H2v-6a3 3 0 0 0 0-6z" fill="{{td.fill}}" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/></svg></sc-for>
+<svg width="26" height="26" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#FFC93C" stroke="#FFFFFF" stroke-width="4"/><path d="M30 14l4.6 9.4 10.2 1.4-7.4 7.2 1.8 10.2-9.2-4.8-9.2 4.8 1.8-10.2-7.4-7.2 10.2-1.4z" fill="#FFF6C8"/></svg>
+<span>코인 {{baitLabel}}</span>
 </div>
 </div>
-<h1 style="margin: 4px 0 0; align-self: flex-start; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 42px; line-height: 1.25; white-space: pre-line; min-height: 106px">{{prompt}}</h1>
+<h1 style="margin: 4px 0 0; align-self: flex-start; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 42px; line-height: 1.25; white-space: pre-line; min-height: 158px">{{prompt}}</h1>
 <sc-if value="{{showGauge}}" hint-placeholder-val="{{false}}">
 <div style="width: 380px; display: flex; flex-direction: column; gap: 6px; animation: {{gaugeAnim}}">
 <div style="display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700"><span>다 감기까지</span>
@@ -175,14 +188,14 @@ button,a,[tabindex]{outline:none}
 <text x="78" y="95" text-anchor="middle" font-family="Jua, sans-serif" font-size="30" fill="#FFFFFF" stroke="#2A1E10" stroke-width="5" paint-order="stroke">{{starLabel}}</text>
 </svg></button>
 <sc-if value="{{showLegend}}" hint-placeholder-val="{{true}}"><div style="display: flex; gap: 10px"><div style="display: flex; flex-direction: column; align-items: center; gap: 2px; width: 108px; border: 3px solid #2A1E10; border-radius: 14px; background: #FFFFFF; padding: 4px 0 6px; overflow: hidden"><svg width="60" height="110" viewBox="-30 -70 60 110" aria-hidden="true"><defs><clipPath id="mc0" clipPathUnits="userSpaceOnUse"><rect x="-30" y="-80" width="60" height="80"/></clipPath></defs><rect x="-30" y="0" width="60" height="40" fill="#7FCBF2"/><g opacity="0.28"><g transform="translate(0 0)"><rect x="-4" y="-56" width="8" height="14" rx="4" fill="#E5484D" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-42" width="8" height="14" fill="#FFC93C" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-28" width="8" height="14" fill="#5BBF6A" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-14" width="8" height="14" fill="#FFFFFF" stroke="#2A1E10" stroke-width="2.5"/><ellipse cx="0" cy="16" rx="7" ry="16" fill="#FF8A3D" stroke="#2A1E10" stroke-width="2.5"/><path d="M0 32 V44" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round"/></g></g><g clip-path="url(#mc0)"><g transform="translate(0 0)"><rect x="-4" y="-56" width="8" height="14" rx="4" fill="#E5484D" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-42" width="8" height="14" fill="#FFC93C" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-28" width="8" height="14" fill="#5BBF6A" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-14" width="8" height="14" fill="#FFFFFF" stroke="#2A1E10" stroke-width="2.5"/><ellipse cx="0" cy="16" rx="7" ry="16" fill="#FF8A3D" stroke="#2A1E10" stroke-width="2.5"/><path d="M0 32 V44" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round"/></g></g><path d="M-30 0 H30" stroke="#FFFFFF" stroke-width="3"/></svg><span style="font-size: 14px; font-weight: 700">가만히</span><span style="font-family: 'Jua', sans-serif; font-size: 18px; color: #2A1E10">기다려</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 2px; width: 108px; border: 3px solid #2A1E10; border-radius: 14px; background: #FFFFFF; padding: 4px 0 6px; overflow: hidden"><svg width="60" height="110" viewBox="-30 -70 60 110" aria-hidden="true"><defs><clipPath id="mc28" clipPathUnits="userSpaceOnUse"><rect x="-30" y="-80" width="60" height="80"/></clipPath></defs><rect x="-30" y="0" width="60" height="40" fill="#7FCBF2"/><g opacity="0.28"><g transform="translate(0 28)"><rect x="-4" y="-56" width="8" height="14" rx="4" fill="#E5484D" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-42" width="8" height="14" fill="#FFC93C" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-28" width="8" height="14" fill="#5BBF6A" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-14" width="8" height="14" fill="#FFFFFF" stroke="#2A1E10" stroke-width="2.5"/><ellipse cx="0" cy="16" rx="7" ry="16" fill="#FF8A3D" stroke="#2A1E10" stroke-width="2.5"/><path d="M0 32 V44" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round"/></g></g><g clip-path="url(#mc28)"><g transform="translate(0 28)"><rect x="-4" y="-56" width="8" height="14" rx="4" fill="#E5484D" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-42" width="8" height="14" fill="#FFC93C" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-28" width="8" height="14" fill="#5BBF6A" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-14" width="8" height="14" fill="#FFFFFF" stroke="#2A1E10" stroke-width="2.5"/><ellipse cx="0" cy="16" rx="7" ry="16" fill="#FF8A3D" stroke="#2A1E10" stroke-width="2.5"/><path d="M0 32 V44" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round"/></g></g><path d="M-30 0 H30" stroke="#FFFFFF" stroke-width="3"/></svg><span style="font-size: 14px; font-weight: 700">반쯤 잠김</span><span style="font-family: 'Jua', sans-serif; font-size: 18px; color: #2A1E10">아직!</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 2px; width: 108px; border: 3px solid #2A1E10; border-radius: 14px; background: #FFFFFF; padding: 4px 0 6px; overflow: hidden"><svg width="60" height="110" viewBox="-30 -70 60 110" aria-hidden="true"><defs><clipPath id="mc66" clipPathUnits="userSpaceOnUse"><rect x="-30" y="-80" width="60" height="80"/></clipPath></defs><rect x="-30" y="0" width="60" height="40" fill="#7FCBF2"/><g opacity="0.28"><g transform="translate(2 66)"><rect x="-4" y="-56" width="8" height="14" rx="4" fill="#E5484D" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-42" width="8" height="14" fill="#FFC93C" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-28" width="8" height="14" fill="#5BBF6A" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-14" width="8" height="14" fill="#FFFFFF" stroke="#2A1E10" stroke-width="2.5"/><ellipse cx="0" cy="16" rx="7" ry="16" fill="#FF8A3D" stroke="#2A1E10" stroke-width="2.5"/><path d="M0 32 V44" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round"/></g></g><g clip-path="url(#mc66)"><g transform="translate(0 66)"><rect x="-4" y="-56" width="8" height="14" rx="4" fill="#E5484D" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-42" width="8" height="14" fill="#FFC93C" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-28" width="8" height="14" fill="#5BBF6A" stroke="#2A1E10" stroke-width="2.5"/><rect x="-4" y="-14" width="8" height="14" fill="#FFFFFF" stroke="#2A1E10" stroke-width="2.5"/><ellipse cx="0" cy="16" rx="7" ry="16" fill="#FF8A3D" stroke="#2A1E10" stroke-width="2.5"/><path d="M0 32 V44" stroke="#2A1E10" stroke-width="2.5" stroke-linecap="round"/></g></g><path d="M-30 0 H30" stroke="#FFFFFF" stroke-width="3"/><ellipse cx="0" cy="0" rx="10" ry="3" fill="none" stroke="#FFFFFF" stroke-width="2.5"/><ellipse cx="0" cy="0" rx="20" ry="6" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.7"/></svg><span style="font-size: 14px; font-weight: 700">다 잠기고 흔들</span><span style="font-family: 'Jua', sans-serif; font-size: 18px; color: #E5484D">지금!</span></div></div></sc-if>
-<sc-if value="{{canStop}}" hint-placeholder-val="{{false}}"><button onClick="{{toDone}}" style="height: 60px; padding: 0 28px; border-radius: 30px; border: 4px solid #2A1E10; background: #FFFFFF; color: #2A1E10; font-family: 'Jua', sans-serif; font-size: 24px">선물 다 낚았다! 그만하고 열기</button></sc-if>
+<sc-if value="{{canStop}}" hint-placeholder-val="{{false}}"><button onClick="{{toDone}}" style="height: 60px; padding: 0 28px; border-radius: 30px; border: 4px solid #2A1E10; background: #FFFFFF; color: #2A1E10; font-family: 'Jua', sans-serif; font-size: 24px">이제 그만하고 열어 볼래!</button></sc-if>
 <sc-if value="{{isDone}}" hint-placeholder-val="{{false}}"><button onClick="{{toCollection}}" style="height: 84px; padding: 0 40px; border-radius: 42px; border: 4px solid #2A1E10; background: #E5484D; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 32px; box-shadow: 0 7px 0 #2A1E10; animation: pulse 1.2s ease-in-out infinite">바구니 열어 보기</button></sc-if>
 </div>
 <sc-if value="{{isCollection}}" hint-placeholder-val="{{false}}">
 <div style="position: absolute; inset: 0; z-index: 30; background: #FFF3D6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px">
 <h1 style="margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 48px">오늘 낚은 친구들</h1>
 <span style="font-size: 20px; font-weight: 700">{{collectHint}}</span>
-<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 1220px">
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; width: {{pzW}}px; zoom: {{pzZoom}}">
 <sc-for list="{{prizes}}" as="pz" hint-placeholder-count="3">
 <button onClick="{{pz.open}}" style="width: 200px; height: 240px; border-radius: 28px; border: 4px solid #2A1E10; background: #FFFFFF; box-shadow: 0 7px 0 #2A1E10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 10px; color: #2A1E10">
 <sc-if value="{{pz.closed}}" hint-placeholder-val="{{true}}">
@@ -247,17 +260,20 @@ if (!window.__rewardAudio) {
   };
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (ev) { window.addEventListener(ev, wake, { capture: true, passive: true }); });
 }
-/* 연못 낚시: 미끼 = 도장 수, 선물 = 티켓 수, 보너스 25%.
-   흐름: 던지기 > 기다리기(가짜 입질) > 퐁! > 톡톡 감기(물고기가 버틸 땐 쉬기) > 잡기 또는 줄 끊김 */
+/* 연못 낚시: 코인 = 던지는 횟수, 선물은 정해진 최대 수까지, 보너스 25%.
+   흐름: 미끼를 바늘에 끌어다 끼우기 > 낚싯대를 잡고 연못 쪽으로 밀어 던지기 > 기다리기(가짜 입질) > 퐁! > 톡톡 감기(물고기가 버틸 땐 쉬기) > 잡기 또는 줄 끊김 */
 const TIP0 = { x: 574, y: 272 }, BASE = { x: 730, y: 610 };
 const SHORE = { x: 575, y: 468 };
+const TIN = { x: 478, y: 560 }; /* 미끼통 */
 const HANG = 86; /* 낚싯대 끝에서 찌 물높이 기준점까지 */
 const BAND = 14;
 const ROT_UP = { fish: 90, squid: 90, shrimp: 70 };
 /* 낚싯대를 deg만큼 들었을 때 끝 위치 */
 const tipAt = (deg) => { const a = deg * Math.PI / 180; return { x: BASE.x + (TIP0.x - BASE.x) * Math.cos(a) - (TIP0.y - BASE.y) * Math.sin(a), y: BASE.y + (TIP0.x - BASE.x) * Math.sin(a) + (TIP0.y - BASE.y) * Math.cos(a) }; };
 /* 던질 자리: 연못 안 여기저기, 연잎과 낚싯대 쪽은 피함 */
-const pickSpot = () => {
+const pickSpot = (wantX) => {
+  /* 세게 밀수록 멀리(왼쪽), 그래도 자리는 조금씩 다르게 */
+  if (wantX !== undefined) { let best = null; for (let i = 0; i < 4; i++) { const q = pickSpot(); if (!best || Math.abs(q.x - wantX) < Math.abs(best.x - wantX)) best = q; } return best; }
   for (let i = 0; i < 60; i++) {
     const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random());
     const x = 370 + Math.cos(a) * 230 * r, y = 372 + Math.sin(a) * 84 * r;
@@ -356,13 +372,13 @@ class Component extends DCLogic {
     return {
       stage: 'ready', test, tickets, bait, baitUsed: 0, caught: [], prizes: [], ripples: [], drops: [], jumpers: [], hanging: [],
       bubble: null, nibble: 0, dist: 1, pulling: false, snapped: false, rodDeg: 0, reelDeg: 0,
-      prompt: (this.real ? this.kidCall() + ',\n' : '') + '별을 눌러서\n낚싯대를 던져 봐!', result: null, resultBonus: false, labelMsg: ''
+      prompt: (this.real ? this.kidCall() + ',\n' : '') + '미끼를 잡아서\n바늘에 끼워 봐!', baited: false, worm: null, wormOn: 0, rodPull: null, result: null, resultBonus: false, labelMsg: ''
     };
   }
   kidCall() { return this.real && this.real.kid ? this.real.kid + (this.real.kid === '수빈' || this.real.kid === '혜빈' ? '아' : '') : ''; }
   giftsGot() { return this.state.prizes.filter((p) => !p.bonus).length; }
   baitLeft() { return this.state.test ? 99 : this.state.bait - this.state.baitUsed; }
-  /* 미끼가 남은 선물 수만큼만 남았으면 꼭 잡히게 함 */
+  /* 코인이 남은 선물 수만큼만 남았으면 꼭 잡히게 함 */
   must() { const need = this.state.tickets - this.giftsGot(); return !this.state.test && need > 0 && this.baitLeft() <= need; }
 
   /* 매 프레임: 찌 움직임, 감기 줄다리기 */
@@ -371,7 +387,7 @@ class Component extends DCLogic {
     const s = this.state;
     if (s.stage === 'cast' && this.castT0) {
       const k = Math.min(1, (now - this.castT0) / 750);
-      const sx = TIP0.x, sy = TIP0.y + HANG, B = this.spot;
+      const sx = this.castFrom ? this.castFrom.x : TIP0.x, sy = this.castFrom ? this.castFrom.y : TIP0.y + HANG, B = this.spot;
       this.bob = { x: sx + (B.x - sx) * k, y: sy + (B.y - sy) * k - Math.sin(k * Math.PI) * 130 };
       if (k >= 1) { this.castT0 = null; this.land(); }
       this.setState({ tick: now });
@@ -446,10 +462,57 @@ class Component extends DCLogic {
     if (ms) this.bubT = setTimeout(() => this.setState({ bubble: null }), ms);
   }
 
-  cast() {
-    if (this.state.stage !== 'ready' || this.baitLeft() <= 0) return;
-    this.castT0 = performance.now();
-    this.spot = pickSpot(); this.sinkTarget = 0; this.sink = 0;
+  /* 장면 좌표(760x650)로 바꾸기 */
+  scenePt(e) { const r = e.currentTarget.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 760, y: (e.clientY - r.top) / r.height * 650 }; }
+  hookPt() { return { x: this.bob.x, y: this.bob.y + 52 }; }
+  sceneDown(e) {
+    if (e.preventDefault) e.preventDefault();
+    const s = this.state; if (s.stage !== 'ready' || this.baitLeft() <= 0) return;
+    const q = this.scenePt(e);
+    if (!s.baited) {
+      /* 미끼통 근처를 잡으면 지렁이가 손가락을 따라옴 */
+      if (Math.hypot(q.x - TIN.x, q.y - TIN.y) > 85) { this.tone(300, 0, 0.1, 'sine', 0.07); this.setState({ tinShake: true }); this.later(() => this.setState({ tinShake: false }), 450); return; }
+      this.pid = e.pointerId; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {}
+      this.tone(620, 0, 0.07, 'sine', 0.08); this.setState({ worm: q });
+      return;
+    }
+    if (q.x < 440) return; /* 낚싯대 쪽을 잡아야 함 */
+    this.pid = e.pointerId; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {}
+    this.setState({ rodPull: { x0: q.x, y0: q.y, maxX: q.x, x: q.x, y: q.y } });
+  }
+  sceneMove(e) {
+    if (this.pid !== e.pointerId) return;
+    const s = this.state, q = this.scenePt(e);
+    if (s.worm) { this.setState({ worm: q }); return; }
+    if (s.rodPull) {
+      const r = s.rodPull, deg = Math.max(-16, Math.min(20, (q.x - r.x0) * 0.16));
+      const t = tipAt(deg); this.bob = { x: t.x, y: t.y + HANG };
+      this.setState({ rodPull: { ...r, x: q.x, y: q.y, maxX: Math.max(r.maxX, q.x) }, rodDeg: deg });
+    }
+  }
+  sceneUp(e) {
+    if (this.pid !== e.pointerId) return;
+    this.pid = undefined;
+    const s = this.state;
+    if (s.worm) {
+      const h = this.hookPt(), ok = e.type !== 'pointercancel' && Math.hypot(s.worm.x - h.x, s.worm.y - h.y) < 75;
+      if (ok) {
+        [660, 880, 1175].forEach((f, i) => this.tone(f, i * 0.07, 0.12, 'triangle', 0.1)); this.buzz(40);
+        this.setState({ worm: null, baited: true, prompt: '미끼를 끼웠어!\n낚싯대를 잡고\n연못으로 휙 밀어!' });
+      } else { this.tone(330, 0, 0.1, 'sine', 0.06); this.setState({ worm: null }); }
+      return;
+    }
+    if (s.rodPull) {
+      const r = s.rodPull, push = (r.maxX - r.x) + Math.max(0, r.y0 - r.y) * 0.4;
+      this.setState({ rodPull: null });
+      if (e.type !== 'pointercancel' && push >= 55) return this.cast(Math.min(1, (push - 55) / 260));
+      this.bob = { x: TIP0.x, y: TIP0.y + HANG }; this.setState({ rodDeg: 0, prompt: '낚싯대를 잡고\n연못 쪽으로\n더 길게 밀어 봐!' });
+    }
+  }
+  cast(power) {
+    if (this.state.stage !== 'ready' || this.baitLeft() <= 0 || !this.state.baited) return;
+    this.castT0 = performance.now(); this.castFrom = { ...this.bob };
+    this.spot = pickSpot(540 - (power === undefined ? 0.5 : power) * 370); this.sinkTarget = 0; this.sink = 0;
     /* 던질 때 무엇이 물지 미리 정함: 꽝(그림자 없음) 또는 친구 1~2마리(그림자가 다가옴) */
     const junk = !this.must() && Math.random() < 0.16 ? JUNKS[Math.floor(Math.random() * JUNKS.length)] : null;
     this.plan = junk ? { junk, crits: [] } : { junk: null, crits: Math.random() < 0.2 ? [pickCritter(), pickCritter()] : [pickCritter()] };
@@ -511,13 +574,13 @@ class Component extends DCLogic {
     this.say('흔들흔들! 지금!', '#E5484D');
     /* 막대찌가 다 잠기고 물속에서 흔들흔들: 이때만 낚을 수 있음 */
     this.sinkTarget = BAND * 4 + 10; this.shMode = 'bite';
-    this.setState({ stage: 'bite', prompt: '찌가 다 잠기고 흔들흔들!\n지금 별을 눌러!' });
+    this.setState({ stage: 'bite', prompt: '찌가 다 잠기고 흔들흔들!\n지금 버튼을 눌러!' });
     const win = this.must() ? 4200 : (this.young ? 2600 : 1700);
     this.biteT = this.later(() => {
       if (this.state.stage !== 'bite') return;
       [392, 330].forEach((f, i) => this.tone(f, i * 0.14, 0.16, 'sine', 0.08));
       this.say('놓쳤다!', '#2A1E10', 900); this.shMode = 'flee'; this.fleeT = performance.now();
-      this.backToReady('찌가 다시 올라왔어.\n미끼는 그대로야, 다시 던져!');
+      this.backToReady('찌가 다시 올라왔어.\n미끼는 그대로야.\n다시 휙 던져 봐!');
     }, win);
   }
   tooEarly() {
@@ -525,7 +588,7 @@ class Component extends DCLogic {
     [392, 330].forEach((f, i) => this.tone(f, i * 0.14, 0.16, 'sine', 0.08));
     this.splash(this.bob.x, this.bob.y, 3);
     this.say('앗, 너무 빨랐어!', '#2A1E10', 1000);
-    this.backToReady('물고기가 놀라서 도망갔어.\n찌가 다 잠길 때까지 기다려!');
+    this.backToReady('물고기가 놀라서 도망갔어.\n다시 던지고, 찌가\n다 잠길 때까지 기다려!');
   }
   backToReady(msg) {
     this.sinkTarget = 0;
@@ -543,7 +606,7 @@ class Component extends DCLogic {
     this.tone(523, 0, 0.08, 'square', 0.05); this.tone(1047, 0.06, 0.12, 'triangle', 0.1); this.buzz(60);
     this.say(isJunk ? '어? 가볍네...' : (big ? '앗, 커다란 물고기!' : '걸렸다!'), '#E5484D', 1100);
     this.shMode = 'reel';
-    this.setState({ stage: 'reel', dist: 1, pulling: false, prompt: '걸렸다!\n별을 톡톡 눌러 감아!' });
+    this.setState({ stage: 'reel', dist: 1, pulling: false, prompt: '걸렸다!\n버튼을 톡톡 눌러 감아!' });
   }
   reelTap() {
     const s = this.state; if (s.stage !== 'reel') return;
@@ -561,7 +624,7 @@ class Component extends DCLogic {
     this.splash(this.bob.x, this.bob.y, 6);
     this.say('툭! 줄이 끊어졌어!', '#E5484D', 1600);
     this.setState({ stage: 'snap', snapped: true, rodDeg: 4, baitUsed: this.state.test ? 0 : this.state.baitUsed + 1, prompt: '툭! 낚싯줄이 끊어졌어!\n아깝다!' });
-    this.later(() => this.afterTurn('힘센 물고기였나 봐.\n다시 던져 볼까?'), 2200);
+    this.later(() => this.afterTurn('힘센 물고기였나 봐.'), 2200);
   }
   /* 잡았다: 가끔 두 마리 */
   land2() {
@@ -638,9 +701,8 @@ class Component extends DCLogic {
   afterTurn(msg) {
     const got = this.giftsGot(), need = this.state.tickets - got;
     this.bob = { x: TIP0.x, y: TIP0.y + HANG };
-    if (this.baitLeft() <= 0) { this.setState({ stage: 'done', snapped: false, rodDeg: 0, prompt: '미끼를 다 썼어!\n바구니를 열어 보자!' }); return; }
-    const head = need > 0 ? '선물이 ' + need + '개 더 있어!' : '선물을 다 낚았어!';
-    this.setState({ stage: 'ready', snapped: false, rodDeg: 0, prompt: msg || (head + '\n또 던져 볼까?') });
+    if (this.baitLeft() <= 0) { this.setState({ stage: 'done', snapped: false, rodDeg: 0, prompt: '코인을 다 썼어!\n바구니를 열어 보자!' }); return; }
+    this.setState({ stage: 'ready', baited: false, worm: null, snapped: false, rodDeg: 0, prompt: (msg || '좋았어!') + '\n새 미끼를 끼워 봐!' });
   }
 
   data() {
@@ -726,12 +788,12 @@ class Component extends DCLogic {
     const inWater = s.stage === 'wait' || s.stage === 'bite' || s.stage === 'reel';
     let bobAnim = 'float 1.6s ease-in-out infinite';
     if (s.stage === 'bite') bobAnim = 'none';
-    if (s.stage === 'ready' || s.stage === 'miss' || s.stage === 'cast') bobAnim = 'wiggle 2s ease-in-out infinite';
+    if (s.stage === 'ready' || s.stage === 'miss' || s.stage === 'cast') bobAnim = 'none';
     if (s.stage === 'reel') bobAnim = s.pulling ? 'thrash 0.3s linear infinite' : 'none';
     const bobY = by;
     const st = s.stage;
-    const starOn = st === 'ready' || st === 'wait' || st === 'bite' || st === 'reel';
-    const label = { ready: '던지기!', wait: '기다려', bite: '지금!', reel: '감기!' }[st] || '...';
+    const starOn = st === 'wait' || st === 'bite' || st === 'reel';
+    const label = { ready: '잡기', wait: '기다려', bite: '지금!', reel: '감기!' }[st] || '...';
     /* 인형뽑기처럼: 크게 나타나 두근두근 흔들리다 짠! 하고 선물 */
     const openPrize = (i) => () => {
       const p = this.state.prizes[i];
@@ -766,7 +828,14 @@ class Component extends DCLogic {
       restart: () => { this.reel = null; this.setState(this.fresh()); },
       kidColor, kidInitial: kidName ? kidName[0] : '시',
       baitLabel: test ? '무제한' : String(this.baitLeft()),
-      ticketDots: Array.from({ length: s.tickets }, (_, i) => ({ fill: i < gift ? '#FFC93C' : '#FFFFFF' })),
+      sceneDown: (e) => this.sceneDown(e), sceneMove: (e) => this.sceneMove(e), sceneUp: (e) => this.sceneUp(e),
+      showHook: st === 'ready' || st === 'miss' && !water || st === 'cast', hookPX: bx.toFixed(1), hookPY: (by + 44).toFixed(1), baited: !!s.baited,
+      showTarget: st === 'ready' && !s.baited && this.baitLeft() > 0, showWormArrow: st === 'ready' && !s.baited && !s.worm && this.baitLeft() > 0,
+      showCastArrow: st === 'ready' && !!s.baited && !s.rodPull,
+      hasWorm: !!s.worm, wormX: Math.round(s.worm ? s.worm.x : 0), wormY: Math.round(s.worm ? s.worm.y : 0),
+      tinWorms: Array.from({ length: Math.max(0, Math.min(6, this.baitLeft() - (s.baited || s.worm ? 1 : 0))) }, (_, i) => ({ id: 'tw' + i, x: 6 + (i % 3) * 25 + (i > 2 ? 10 : 0), y: i > 2 ? -6 : 6, dl: (i * 0.3).toFixed(1) })),
+      tinAnim: s.tinShake ? 'shakeBar 0.15s linear 3' : 'none',
+      ...(() => { /* 카드 200x247, 자리 1220x430 */ const n = s.prizes.length; let z = 1; while (z > 0.25 && Math.ceil(n / Math.floor((1220 / z + 18) / 218)) * 265 * z > 440) z -= 0.02; return { pzZoom: z.toFixed(2), pzW: Math.floor(1220 / z) }; })(),
       prompt: s.prompt,
       shadowOp: st === 'caught' ? 0.4 : 1,
       hooked: st === 'reel', hookX: Math.round(bx + 4), hookY: Math.round(by + 18), hookAnim: s.pulling ? 'thrash 0.25s linear infinite' : 'wiggle 0.8s ease-in-out infinite',
@@ -787,13 +856,13 @@ class Component extends DCLogic {
       gaugeAnim: s.pulling ? 'shakeBar 0.15s linear infinite' : 'none',
       starAction: (e) => {
         if (e && e.preventDefault) e.preventDefault();
-        if (st === 'ready') this.cast(); else if (st === 'wait') this.tooEarly(); else if (st === 'bite') this.hook(); else if (st === 'reel') this.reelTap();
+        if (st === 'wait') this.tooEarly(); else if (st === 'bite') this.hook(); else if (st === 'reel') this.reelTap();
       },
       noMenu: (e) => { if (e && e.preventDefault) e.preventDefault(); },
       starFill: starOn ? (st === 'bite' ? '#FF4F8B' : '#FF7AA8') : '#C9B6D6',
       starInner: starOn ? (st === 'bite' ? '#FF9EC2' : '#FFB3CD') : '#DCD0E6',
       starLabel: label, starDy: starOn ? 0 : 4, starScale: st === 'bite' ? 1.08 : 1,
-      canStop: st === 'ready' && gift >= s.tickets && s.prizes.length > 0,
+      canStop: st === 'ready' && !s.baited && !s.worm && gift >= s.tickets && s.prizes.length > 0,
       toDone: () => this.setState({ stage: 'done', prompt: '오늘 낚시 끝!\n바구니를 열어 보자!' }),
       isDone: st === 'done',
       toCollection: () => this.setState({ stage: 'collection' }),

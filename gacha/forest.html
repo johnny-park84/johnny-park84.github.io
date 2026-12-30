@@ -205,7 +205,7 @@ button,a,[tabindex]{outline:none}
 <span style="font-family: 'Jua', sans-serif; font-size: 32px; color: {{titleColor}}">{{title}}</span>
 </div>
 <div style="display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.95); border: 3px solid #2A1E10; border-radius: 28px; padding: 8px 18px; animation: {{barAnim}}">
-<span style="font-size: 18px; font-weight: 700">찾기 {{searchLabel}}</span><span style="width: 2px; height: 28px; background: #2A1E10; opacity: 0.25"></span><svg width="34" height="30" viewBox="0 0 130 110" aria-hidden="true"><path d="M5 30 Q65 50 125 30 L114 98 Q65 110 16 98Z" fill="#C98A4B" stroke="#2A1E10" stroke-width="8" stroke-linejoin="round"/></svg><span style="font-family: 'Jua', sans-serif; font-size: 24px">재료 {{invCount}}개</span>
+<span style="font-size: 18px; font-weight: 700">코인 {{searchLabel}}</span><span style="width: 2px; height: 28px; background: #2A1E10; opacity: 0.25"></span><svg width="34" height="30" viewBox="0 0 130 110" aria-hidden="true"><path d="M5 30 Q65 50 125 30 L114 98 Q65 110 16 98Z" fill="#C98A4B" stroke="#2A1E10" stroke-width="8" stroke-linejoin="round"/></svg><span style="font-family: 'Jua', sans-serif; font-size: 24px">재료 {{invCount}}개</span>
 </div>
 <div style="display: flex; gap: 10px">
 <sc-if value="{{canMode}}" hint-placeholder-val="{{true}}"><button onClick="{{toggleMode}}" onPointerDown="{{stop}}" style="height: 50px; padding: 0 18px; border-radius: 25px; border: 3px solid #2A1E10; background: {{modeBg}}; font-size: 17px; font-weight: 700; color: {{modeFg}}">{{modeLabel}}</button></sc-if>
@@ -349,7 +349,9 @@ class Component extends DCLogic {
     this.real = this.today('soup');
     const test = !!this.opts().test || !!(this.real && this.real.test);
     const tickets = this.real ? Math.max(1, Math.min(3, this.real.tickets || 1)) : Math.max(1, Math.min(3, Number(this.props.tickets) || 3));
-    const searches = this.real ? Math.max(tickets * 2, this.real.stamps || tickets * 3) : 6;
+    const searches = this.real ? Math.max(3, this.real.stamps || 3) : 10;
+    let keep = {}; try { if (this.real && !test) keep = (JSON.parse(localStorage.getItem('soupLeft') || '{}') || {})[this.real.kid] || {}; } catch (e) {}
+    const keepN = Object.values(keep).reduce((a, b) => a + b, 0);
     let mode = 'night'; try { mode = localStorage.getItem('forestMode') || 'night'; } catch (e) {}
     this.mode = mode;
     /* 이번 판에 숨은 재료: 50가지 중 12가지 */
@@ -360,8 +362,8 @@ class Component extends DCLogic {
     this.pool = commons.slice(0, 12 - nr).concat(rares.slice(0, nr));
     const round = this.newRound();
     this.later(() => this.meteorLater(), 0);
-    return { ...round, opening: {}, meteor: false, meteorX: 0, darkOp: mode === 'day' ? 0 : 0.93, thief: null, stage: 'play', test, tickets, searches, used: 0, inv: {}, pops: [], hint: null, glints: [], barBump: 0, prizes: [],
-      prompt: mode === 'day' ? '돋보기로 숲을 살펴봐!' : '손전등으로 숲을 비춰 봐!' };
+    return { ...round, opening: {}, meteor: false, meteorX: 0, darkOp: mode === 'day' ? 0 : 0.93, thief: null, stage: 'play', test, tickets, searches, used: 0, inv: { ...keep }, pops: [], hint: null, glints: [], barBump: 0, prizes: [],
+      prompt: (keepN ? '지난번 재료 ' + keepN + '개도 있어! ' : '') + (mode === 'day' ? '돋보기로 숲을 살펴봐!' : '손전등으로 숲을 비춰 봐!') };
   }
   /* 재료 무더기 5~8곳, 애벌레 1~2곳, 동물 친구 힌트 */
   newRound() {
@@ -373,7 +375,7 @@ class Component extends DCLogic {
       if (i < piles) {
         content[id] = 'chest';
         const r = Math.random(), n = r < 0.62 ? 1 : (r < 0.9 ? 2 : 3);
-        items[id] = Array.from({ length: n }, () => this.pickIng());
+        items[id] = [this.pickIng()];
       } else if (i < piles + bugs) content[id] = 'bug';
       else if (i < piles + bugs + 4) content[id] = this.animals[(i - piles - bugs) % this.animals.length];
       else content[id] = 'none';
@@ -587,12 +589,6 @@ class Component extends DCLogic {
     const s = this.state;
     if (s.stage !== 'play' || s.collected[sp.id] || this.searchesLeft() <= 0) return;
     let got = (s.items[sp.id] || []).slice();
-    /* 남은 찾기로 티켓 수만큼 수프(재료 3개씩)를 못 만들게 되면 더 많이 나옴 */
-    const need = s.tickets * 3 - this.invTotal(), leftAfter = this.searchesLeft() - 1;
-    if (!s.test && need > 0) {
-      const needNow = need - leftAfter * 2;
-      while (got.length < Math.min(3, needNow)) got.push(this.pickIng());
-    }
     const inv = { ...s.inv }; got.forEach((id) => { inv[id] = (inv[id] || 0) + 1; });
     const b = this.book(); got.forEach((id) => { if (b.ings.indexOf(id) < 0) b.ings.push(id); }); try { localStorage.setItem('soupBook', JSON.stringify(b)); } catch (e) {}
     const pops = got.map((id, i) => ({ id: 'p' + Date.now() + i, src: ING_BY[id].src, x: sp.x + 55 + (i - (got.length - 1) / 2) * 50, y: sp.y + 40, dx: Math.round(560 - (sp.x + 55 + (i - (got.length - 1) / 2) * 50)), dy: Math.round(42 - (sp.y + 40)), delay: (i * 0.12).toFixed(2) }));
@@ -717,7 +713,7 @@ class Component extends DCLogic {
       fx: Math.round(this.fx || this.lx + 100), fy: Math.round(this.fy || this.ly + 140),
       canFinish: s.stage === 'play' && test && this.invTotal() >= 3,
       finish: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ stage: 'done', hint: null, glints: [] }); },
-      searchLabel: test ? '무제한' : this.searchesLeft() + '번',
+      searchLabel: test ? '무제한' : this.searchesLeft() + '개',
       invCount: this.invTotal(), soupCount: Math.floor(this.invTotal() / 3),
       invList: Object.keys(s.inv).map((id) => ({ id, src: ING_BY[id].src, name: ING_BY[id].name, n: s.inv[id] })),
       invCards: Object.keys(s.inv).flatMap((id) => Array.from({ length: s.inv[id] }, (_, k) => ({ id: id + '_' + k, src: ING_BY[id].src, name: ING_BY[id].name }))),
