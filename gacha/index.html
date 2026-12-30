@@ -771,7 +771,7 @@ class Component extends DCLogic {
     try { localStorage.setItem('rewardToday', JSON.stringify({ game, kid: kid.name, stamps: this.state.stamps || 0, tickets: this.state.tickets || 0, test: !!this.opts().test, t: Date.now() })); } catch (e) {}
   }
   /* 스티커 1개 = 코인 1개. 게임마다 필요한 코인, 코인 수에 따른 진짜 선물 최대 수 */
-  minCoins() { return { claw: 6, fish: 6, soup: 3 }; }
+  minCoins() { return { claw: 6, fish: 6, soup: 6 }; }
   giftsFor(n) { return n >= 10 ? 3 : (n >= 6 ? 2 : (n >= 1 ? 1 : 0)); }
   canPlay(g) { return !!this.opts().test || (this.state.stamps || 0) >= this.minCoins()[g]; }
   sayNo(g) {
@@ -1359,8 +1359,8 @@ class Component extends DCLogic {
       stampPlus: () => setStickers((this.state.stamps || 0) + 1),
       stampMinus: () => setStickers((this.state.stamps || 0) - 1),
       stickerGrid: Array.from({ length: 20 }, (_, i) => { const on = i < (s.stamps || 0); return { id: 'sg' + i, label: on ? '★' : String(i + 1), aria: '스티커 ' + (i + 1) + '개', bg: on ? '#FFC93C' : '#FFFFFF', fg: on ? '#2A1E10' : '#A8977F', bd: on ? '3px solid #2A1E10' : '2px dashed #A8977F', set: () => setStickers((this.state.stamps || 0) === i + 1 ? i : i + 1) }; }),
-      ruleText: s.noTicket ? '아직 게임을 할 수 없어요. 스티커를 3개부터 모아 봐요!' : '스티커판을 보고 칸을 눌러 주세요 (최대 20개)',
-      gameChips: [['마법 수프', 'soup'], ['인형뽑기', 'claw'], ['연못 낚시', 'fish']].map(([n, g]) => { const ok = (s.stamps || 0) >= this.minCoins()[g]; return { id: g, label: n + (ok ? ' 할 수 있어요' : ' ' + this.minCoins()[g] + '개부터'), bg: ok ? '#BFEFC0' : '#FFFFFF', op: ok ? 1 : 0.55 }; }),
+      ruleText: s.noTicket ? '아직 게임을 할 수 없어요. 스티커를 6개 모아 봐요!' : '스티커판을 보고 칸을 눌러 주세요 (최대 20개)',
+      gameChips: (() => { const n = s.stamps || 0, m = this.minCoins().claw, ok = n >= m; return [{ id: 'go', label: ok ? '게임을 할 수 있어요!' : '게임은 스티커 6개부터! ' + (m - n) + '개 더 모으면 돼요', bg: ok ? '#BFEFC0' : '#FFFFFF', op: 1 }]; })(),
       gClaw: gameCard('claw'), gFish: gameCard('fish'), gSoup: gameCard('soup'),
       chooseHint: ['claw', 'fish', 'soup'].filter((g) => this.canPlay(g)).length > 1 ? '하나만 고를 수 있어요' : '오늘은 마법 수프를 할 수 있어!',
       showCoins: isClaw && (ph === 'idle' || ph === 'grabbing'), showCoin1: isClaw && ph === 'idle' && !s.coinIn && (test || (s.ticketsLeft || 0) > 0),
