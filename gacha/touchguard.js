@@ -45,7 +45,7 @@
       if ((b.state.prizes || []).some(function (p) { return !p.opened; })) return;
       var home = /(index\.html|\/)$/.test(location.pathname);
       if (home && ['choose', 'machine', 'collection', 'result'].indexOf(b.state.screen) < 0) return;
-      location.replace('index.html');
+      if (window.__go) window.__go('index.html'); else location.replace('index.html');
     } catch (e) {}
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
