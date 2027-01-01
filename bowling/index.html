@@ -63,7 +63,7 @@ button[aria-pressed=true]{background:var(--sun);color:var(--deep)}
 <div id="hud" hidden>
 <header id="board" class="panel"><div id="who"><h2></h2><p></p></div><div id="cells"></div><div id="sum">합계<b></b></div></header>
 <p id="tip" role="status"></p>
-<div id="tools"><button id="full">전체 화면</button><button id="snd" aria-pressed="true">소리</button><button id="quit">처음으로</button></div>
+<div id="tools"><button class="full">전체 화면</button><button id="snd" aria-pressed="true">소리</button><button id="quit">처음으로</button></div>
 <section id="list" class="panel" aria-label="가족 점수"></section>
 <section id="side" class="panel"><div id="guide" hidden><svg viewBox="0 -18 220 204" role="img" aria-label="팔을 내리고, 뒤로 뺐다가, 앞으로 휘두르는 그림"><ellipse cx="100" cy="176" rx="58" ry="7" fill="#0a2f34"/>
 <path id="gBack" d="M58 150C34 138 26 118 30 98M30 98l-9 13M30 98l11 10" fill="none" stroke="#8fd3ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path id="gFwd" d="M112 160C156 158 188 128 190 88M190 88l-13 11M190 88l10 13" fill="none" stroke="#ffc93f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -109,13 +109,13 @@ button[aria-pressed=true]{background:var(--sun);color:var(--deep)}
 @media (orientation:portrait){#menu header{margin:.6rem;padding:1rem}#menu h1{flex:1 0 100%}#start{flex:1}#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;padding:.6rem}.card{width:100%}.pick{width:min(70%,17vh)}}
 </style>
 <div id="menu">
-<header class="panel"><h1>누가 굴릴까요?</h1><div class="seg" id="rounds" role="group" aria-label="판 수"></div><button id="camBtn2">웹캠 켜기</button><button id="start" class="go">게임 시작</button></header>
+<header class="panel"><h1>누가 굴릴까요?</h1><div class="seg" id="rounds" role="group" aria-label="판 수"></div><button class="full">전체 화면</button><button id="camBtn2">웹캠 켜기</button><button id="start" class="go">게임 시작</button></header>
 <div id="cards"></div>
 </div>
 <div id="veil" aria-hidden="true"></div>
 <svg id="shout" viewBox="0 0 1000 210" role="img" aria-label=""><g font-family="Jua,sans-serif" text-anchor="middle" stroke-linejoin="round" transform="rotate(-3 500 105)"><text x="500" y="160" fill="#7d1d10" stroke="#7d1d10" stroke-width="30"></text><text x="500" y="150" fill="#e0432c" stroke="#e0432c" stroke-width="28"></text><text x="500" y="148" fill="#fff6e3"></text></g></svg>
 <canvas id="fx"></canvas>
-<div id="over" hidden><h2 role="status"></h2><div id="tags"></div><footer><button class="go" id="again">한 번 더</button><button id="home">처음으로</button></footer></div>
+<div id="over" hidden><h2 role="status"></h2><div id="tags"></div><footer><button class="go" id="again">한 번 더</button><button id="home">처음으로</button><button class="full">전체 화면</button></footer></div>
 <div id="prep" hidden><section class="panel"><h2></h2><div id="prepView"><div id="raise"><svg viewBox="0 -14 220 200" role="img" aria-label="토끼가 손을 번쩍 드는 그림"><ellipse cx="104" cy="178" rx="52" ry="6" fill="#0a2f34"/>
 <circle cx="168" cy="30" r="25" fill="none" stroke="#2b666d" stroke-width="7"/><circle id="ring" cx="168" cy="30" r="25" fill="none" stroke="#ffc93f" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 168 30)"/>
 <path d="M92 134V172M116 134V172" stroke="#e9d9c0" stroke-width="15" stroke-linecap="round"/><path d="M84 175h15M109 175h15" stroke="#e9d9c0" stroke-width="10" stroke-linecap="round"/><path d="M82 100L62 134" stroke="#fff6e3" stroke-width="14" stroke-linecap="round"/><path d="M80 96C82 84 126 84 128 96L132 138C132 147 76 147 76 138Z" fill="#e0432c"/>

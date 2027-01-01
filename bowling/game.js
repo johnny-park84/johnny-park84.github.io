@@ -388,8 +388,11 @@ addEventListener('camoff', () => { if (prep) { endPrep(); S.phase = 'aim'; tip(P
 $('camBtn').onclick = $('camBtn2').onclick = camera;
 $('start').onclick = begin; $('again').onclick = begin; $('home').onclick = $('quit').onclick = home;
 $('prepGo').onclick = go;
-$('full').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {}); };
-if (!document.fullscreenEnabled) $('full').hidden = true;
+const fulls = [...document.querySelectorAll('.full')], fullUi = () => { for (const b of fulls) { b.hidden = !document.fullscreenEnabled; b.textContent = document.fullscreenElement ? '전체 화면 끄기' : '전체 화면'; } };
+const fullToggle = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }))?.catch?.(() => {}); };
+for (const b of fulls) b.onclick = () => { fullToggle(); b.blur(); };
+document.addEventListener('fullscreenchange', fullUi); fullUi();
+addEventListener('keydown', (e) => { if (e.code === 'KeyF' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) fullToggle(); });
 const sndUi = () => { $('snd').setAttribute('aria-pressed', S.sound); $('snd').textContent = S.sound ? '소리 켜짐' : '소리 꺼짐'; };
 $('snd').onclick = () => { S.sound = !S.sound; sndUi(); save(); };
 
