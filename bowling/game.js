@@ -304,8 +304,8 @@ function stat(p) {
 }
 function cards() {
   $('cards').replaceChildren(...S.players.map((p, i) => {
-    const c = el('section', undefined, 'card panel' + (p.on ? '' : ' off')), n = el('input'), row = el('div'), on = el('button', p.on ? '참가' : '쉬기'), r = el('button', '도랑 막기');
-    n.id = 'name' + i; n.value = p.name; n.maxLength = 6; n.setAttribute('aria-label', '이름'); n.oninput = () => { p.name = n.value.trim() || '선수 ' + (i + 1); save(); };
+    const c = el('section', undefined, 'card panel' + (p.on ? '' : ' off')), n = el('button', undefined, 'name'), row = el('div'), on = el('button', p.on ? '참가' : '쉬기'), r = el('button', '도랑 막기');
+    n.id = 'name' + i; n.append(el('span', p.name)); n.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.2 4.3a1.8 1.8 0 0 1 2.5 0l1 1a1.8 1.8 0 0 1 0 2.5L8.5 19z"/></svg>'); n.setAttribute('aria-label', p.name + ' 이름 바꾸기'); n.onclick = () => rename(i);
     on.setAttribute('aria-pressed', p.on); on.onclick = () => { p.on = !p.on; save(); cards(); }; r.setAttribute('aria-pressed', p.rail); r.onclick = () => { p.rail = !p.rail; save(); cards(); };
     const pick = el('button', undefined, 'pick'), im = el('img'); im.src = pics[p.ball] || ''; im.alt = BALLS[p.ball].name; pick.append(im, el('span', '공 바꾸기')); pick.onclick = () => picker(i); pick.disabled = !pics.length; const pp = el('button', undefined, 'pinpick'), pi = el('img'); pi.src = pinPics[p.pin || 0] || ''; pi.alt = PINS[p.pin || 0].name + ' 핀'; pp.append(pi, el('span', '핀 바꾸기')); pp.onclick = () => picker(i, 'pin'); pp.disabled = !pinPics.length; const top = el('div', undefined, 'gear'); top.append(pick, pp);
     row.append(on, r); c.append(n, row); const w = el('div', undefined, 'slot'); w.append(top, c); return w;
@@ -313,6 +313,16 @@ function cards() {
   $('rounds').replaceChildren(...[3, 5, 10].map((k) => { const b = el('button', k + '판'); b.setAttribute('aria-pressed', S.nf === k); b.onclick = () => { S.nf = k; save(); cards(); }; return b; }));
   $('start').disabled = !active().length;
 }
+// 이름 편집창. 태블릿 키보드에 가리지 않게 화면 맨 위에 띄운다
+let naming = -1;
+function rename(i) { const p = S.players[i], n = $('nameIn'); naming = i; $('nameBall').src = pics[p.ball] || ''; n.value = p.name; $('namer').hidden = false; n.focus({ preventScroll: true }); n.select(); }
+function renamed(keep) {
+  if (naming < 0) return; const i = naming; naming = -1; if (keep) { S.players[i].name = $('nameIn').value.trim().slice(0, 6) || '선수 ' + (i + 1); save(); }
+  $('nameIn').blur(); $('namer').hidden = true; cards(); scrollTo(0, 0);
+}
+$('namer').querySelector('form').onsubmit = (e) => { e.preventDefault(); renamed(true); };
+$('nameNo').onclick = () => renamed(false); $('namer').onclick = (e) => { if (e.target === $('namer')) renamed(true); };
+$('nameIn').onkeydown = (e) => { if (e.key === 'Escape' && !e.isComposing) renamed(false); };
 function picker(i, what = 'ball') {
   const p = S.players[i], d = $('picker'), list = what === 'pin' ? PINS : BALLS, art = what === 'pin' ? pinPics : pics; d.querySelector('h2').textContent = p.name + (what === 'pin' ? '의 핀 고르기' : '의 공 고르기');
   d.querySelector('div').replaceChildren(...list.map((b, k) => { const e = el('button'), im = el('img'); im.src = art[k]; im.alt = ''; if (what === 'pin') im.className = 'tall'; e.append(im, el('span', b.name)); e.setAttribute('aria-pressed', k === p[what]); e.onclick = () => { p[what] = k; save(); d.hidden = true; cards(); }; return e; }));
@@ -355,7 +365,7 @@ function hint() { if (camOn() && S.phase === 'aim') tip(TEXT[camState] || TEXT.n
 const swing = new Swing({
   aim: (x) => { if (S.phase === 'aim' && !drag) { aim.x += (clamp(x * 2.5 * A.aimMax, -A.aimMax, A.aimMax) - aim.x) * 0.18; placeBall(); } },
   throw: (o) => throwBall({ power: o.power, target: aim.x + o.side * 1.3 * A.half / 1.25, spin: o.spin }),
-  raise: () => { if (prep) { if (prep.t > 1) go(); } else if (S.phase === 'menu') begin(); else if (S.phase === 'over' && doneAt && performance.now() - doneAt > 6000) begin(); },
+  raise: () => { if (prep) { if (prep.t > 1) go(); } else if (S.phase === 'menu') { if (naming < 0) begin(); } else if (S.phase === 'over' && doneAt && performance.now() - doneAt > 6000) begin(); },
   state: (s) => { if (s !== camState) { camState = s; $('camMsg').textContent = ['ready', 'back', 'slow', 'short'].includes(s) ? '손을 점선 위로 휙!' : TEXT[s]; hint(); } },
 });
 // 그림 안내: 지금 할 동작을 토끼가 보여 준다
