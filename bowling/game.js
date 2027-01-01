@@ -263,8 +263,8 @@ function prepare() { S.phase = 'prep'; prep = { t: 0 }; swing.live = false; swin
 function endPrep() { prep = null; $('prep').hidden = true; dock(false); swing.live = true; document.body.classList.remove('fest'); }
 function go() { if (!prep) return; endPrep(); S.phase = 'aim'; swing.reset(); swing.block = performance.now() + 300; camState = ''; tune([72, 79]); hint(); }
 function prepTick(dt) {
-  if (!prep) return; prep.t += dt; const here = camState && camState !== 'nobody' && camState !== 'far', held = here && swing.up ? clamp((performance.now() - swing.up) / 550, 0, 1) : 0;
-  $('ring').setAttribute('stroke-dasharray', `${held * 100} 100`); $('ring').style.opacity = held > 0.02 ? 1 : 0; $('prepMsg').textContent = here ? '준비되면 손을 번쩍 들어 주세요' : camState === 'far' ? '조금만 가까이 와 주세요' : '머리부터 다리까지 보이게 서 주세요';
+  if (!prep) return; prep.t += dt; const here = camState && camState !== 'nobody' && camState !== 'center' && camState !== 'far', held = here && swing.up ? clamp((performance.now() - swing.up) / 550, 0, 1) : 0;
+  $('ring').setAttribute('stroke-dasharray', `${held * 100} 100`); $('ring').style.opacity = held > 0.02 ? 1 : 0; $('prepMsg').textContent = here ? '준비되면 손을 번쩍 들어 주세요' : camState === 'far' ? '조금만 가까이 와 주세요' : '가운데 밝은 칸에 몸이 다 보이게 서 주세요';
 }
 let doneAt = 0; // 시상식이 끝난 시각. 만세를 해도 시상식이 끊기지 않게 한다
 function end() {
@@ -350,7 +350,7 @@ const power = () => { const t = ((performance.now() - charge) / 1100) % 2; retur
 
 /* ---------- 웹캠 ---------- */
 let camState = '';
-const TEXT = { back: '좋아요! 이제 앞으로 휙!', slow: '조금만 더 빠르게 휙!', short: '팔을 어깨 가까이까지 올려요!', nobody: '몸이 화면에 다 보이게 서 주세요', settle: '제자리에 서 주세요', edge: '화면 가운데로 조금 와 주세요', far: '조금만 가까이 와 주세요', lower: '팔을 편하게 내려 주세요', ready: '팔을 뒤로 뺐다가 앞으로 굴려요!' };
+const TEXT = { back: '좋아요! 이제 앞으로 휙!', slow: '조금만 더 빠르게 휙!', short: '팔을 어깨 가까이까지 올려요!', nobody: '화면 가운데에 몸이 다 보이게 서 주세요', center: '화면 가운데 밝은 칸에 서 주세요', settle: '제자리에 서 주세요', edge: '화면 가운데로 조금 와 주세요', far: '조금만 가까이 와 주세요', lower: '팔을 편하게 내려 주세요', ready: '팔을 뒤로 뺐다가 앞으로 굴려요!' };
 function hint() { if (camOn() && S.phase === 'aim') tip(TEXT[camState] || TEXT.nobody); }
 const swing = new Swing({
   aim: (x) => { if (S.phase === 'aim' && !drag) { aim.x += (clamp(x * 2.5 * A.aimMax, -A.aimMax, A.aimMax) - aim.x) * 0.18; placeBall(); } },

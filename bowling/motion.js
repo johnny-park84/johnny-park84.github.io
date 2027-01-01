@@ -55,20 +55,41 @@ export class Swing {
   }
 }
 
+// 화면 가운데에 선 사람을 골라 그 사람만 따라간다. 창(c ± w) 밖은 가려서 옆 사람이 잡히지 않게 한다
+export class Focus {
+  constructor(again) { this.again = again; this.free(); } // again: 사람을 새로 찾게 한다
+  free() { this.on = false; this.c = 0.5; this.w = 0.2; this.x = 0.5; this.seen = 0; this.miss = 0; }
+  retry(t) { if (t - (this.last ?? -1e9) > 350) { this.last = t; this.again(); } }
+  // 돌려주는 값: ok = 이 사람, lost = 안 보임, off = 가운데가 아님, skip = 잠깐 다른 사람으로 튐
+  pick(lm, t, live, aspect = 4 / 3) {
+    const good = lm && [11, 12, 23, 24].every((i) => (lm[i].visibility ?? 1) > 0.35);
+    if (!good) { if (this.on && t - this.seen > 900) { this.free(); this.again(); } return 'lost'; }
+    const x = (lm[23].x + lm[24].x) / 2, torso = Math.hypot(((lm[11].x + lm[12].x) / 2 - x) * aspect, (lm[11].y + lm[12].y - lm[23].y - lm[24].y) / 2);
+    if (!this.on) { if (Math.abs(x - 0.5) > 0.14) { this.retry(t); return 'off'; } this.on = true; this.x = x; this.seen = t; }
+    else if (!live && Math.abs(x - 0.5) > 0.2) { this.free(); this.again(); return 'off'; } // 차례를 기다릴 때 가운데를 떠나면 놓아준다
+    else if (Math.abs(x - this.x) * aspect > Math.max(0.1, torso * 0.55) && t - this.seen < 350) { if (++this.miss > 2) this.retry(t); return 'skip'; }
+    this.miss = 0; this.seen = t; this.x = x; this.c = x; this.w = Math.max(0.24, 1.6 * torso / aspect); return 'ok';
+  }
+}
+
 const loadScript = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('load ' + src)); document.head.append(s); });
-let pose, stream;
+let pose, stream; const focus = new Focus(() => pose?.reset?.()), eye = document.createElement('canvas');
 export const camOn = () => !!stream;
 export async function startCam(video, canvas, swing, say) {
   stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, frameRate: { ideal: 60 }, facingMode: 'user' } });
   stream.getTracks()[0].addEventListener('ended', stopCam);
   video.srcObject = stream; await video.play();
   const g = canvas.getContext('2d');
-  let res = null;
+  let res = null, vc = 0.5, vw2 = 0.2; focus.free();
   const draw = () => {
     if (!stream) return;
     const W = canvas.width, H = canvas.height, vw = video.videoWidth, vh = video.videoHeight, k = Math.max(W / vw, H / vh);
     const px = (p) => [W / 2 - (p.x - 0.5) * vw * k, H / 2 + (p.y - 0.5) * vh * k];
     g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(video, (W - vw * k) / 2, (H - vh * k) / 2, vw * k, vh * k); g.restore();
+    // 지금 보고 있는 구역만 밝게 보여 준다
+    vc += (focus.c - vc) * 0.15; vw2 += (focus.w - vw2) * 0.15; const L = px({ x: vc + vw2 })[0], R = px({ x: vc - vw2 })[0];
+    g.fillStyle = 'rgba(8,30,28,.62)'; g.fillRect(0, 0, L, H); g.fillRect(R, 0, W - R, H);
+    if (!focus.on) { g.strokeStyle = '#ffd23f'; g.lineWidth = 5; g.strokeRect(L, 3, R - L, H - 6); }
     const lm = res && res.poseLandmarks;
     if (lm && swing.live && swing.line) { const y = px({ x: 0, y: swing.line })[1]; g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.setLineDash([12, 10]); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.setLineDash([]); } // 손이 넘어야 하는 높이
     if (lm) {
@@ -85,16 +106,24 @@ export async function startCam(video, canvas, swing, say) {
     await loadScript(base + 'pose.js');
     const p = new window.Pose({ locateFile: (f) => base + (window.POSE_NAMES?.[f] ?? f) });
     p.setOptions({ modelComplexity: 0, smoothLandmarks: true, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
-    p.onResults((r) => { res = r; pose.cb?.(r); });
+    p.onResults((r) => pose.cb?.(r));
     await p.initialize(); pose = p;
   }
-  pose.cb = (r) => { res = r; swing.feed(r.poseLandmarks, r.poseWorldLandmarks, performance.now(), video.videoWidth / video.videoHeight); };
+  pose.cb = (r) => {
+    const t = performance.now(), asp = video.videoWidth / video.videoHeight, k = focus.pick(r.poseLandmarks, t, swing.live, asp);
+    if (k === 'skip') return; res = k === 'ok' ? r : null;
+    if (k === 'off') { swing.gone(); swing.line = 0; swing.on.state('center'); } else swing.feed(k === 'ok' ? r.poseLandmarks : null, r.poseWorldLandmarks, t, asp);
+  };
+  const look = () => { // 보는 구역 밖을 회색으로 가린 그림을 인식기에 준다
+    const w = (eye.width = video.videoWidth), h = (eye.height = video.videoHeight), e = eye.getContext('2d'), a = Math.max(0, (focus.c - focus.w) * w), b = Math.min(w, (focus.c + focus.w) * w);
+    e.fillStyle = '#808080'; e.fillRect(0, 0, w, h); e.drawImage(video, a, 0, b - a, h, a, 0, b - a, h); return eye;
+  };
   const loop = async () => {
     if (!stream) return;
-    if (video.readyState >= 2 && !document.hidden) { try { await pose.send({ image: video }); } catch (e) { console.error(e); stopCam(); say('동작 인식이 멈췄어요. 다시 켜 주세요'); return; } }
+    if (video.readyState >= 2 && !document.hidden) { try { await pose.send({ image: look() }); } catch (e) { console.error(e); stopCam(); say('동작 인식이 멈췄어요. 다시 켜 주세요'); return; } }
     setTimeout(loop, 8);
   };
   loop();
 }
-export function fresh() { pose?.reset?.(); } // 차례가 바뀌면 사람을 새로 찾는다
+export function fresh() { focus.free(); pose?.reset?.(); } // 차례가 바뀌면 사람을 새로 찾는다
 export function stopCam() { stream?.getTracks().forEach((t) => t.stop()); stream = null; dispatchEvent(new Event('camoff')); }
